@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Stick Hero hoquei patins beta</title>
+<meta name="claude:search" content="Versión beta de un juego 3D de hockey sobre patines (hoquei patins, cuatro ruedas) por niveles, al estilo de los juegos de fútbol en los que dibujas el pase o el tiro con el dedo. La cámara va detrás del jugador: acabas el trazo en la portería para tirar a esa altura o en la pista para pasar, y un trazo en arco levanta la bola. Pista azul con valla de madera, portería naranja, portero en cuclillas con stick que para con paso de valla y pantalla, estrellas por nivel, faltas directas y penaltis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070f1e;--ink:#f4f1e8;--acc:#ffc61a;--red:#d8262f;--panel:#0f2442}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,.cond{font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--panel);z-index:3}
+header .t{flex:1;line-height:1.1}
+header .t b{font-family:"Barlow Condensed";font-size:20px;font-weight:800;display:block}
+header .t span{font-size:13px;opacity:.75}
+.ib{background:#1c3760;min-width:44px;padding:0 12px;font-weight:600}
+#goals{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;font-size:13px;background:#0c1d37;z-index:3}
+#goals i{font-style:normal;padding:3px 8px;border-radius:20px;background:#16305a;opacity:.85}
+#goals i.ok{background:var(--acc);color:#1a1200;opacity:1}
+#stage{flex:1;position:relative;touch-action:none;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#chip{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(7,15,30,.85);padding:6px 14px;border-radius:20px;font-family:"Barlow Condensed";font-size:20px;font-weight:600;white-space:nowrap;display:none;pointer-events:none;z-index:2}
+#chip .w{color:#ff6b6b}
+#big{position:absolute;left:0;right:0;top:38%;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:min(22vw,110px);color:var(--acc);text-shadow:0 4px 0 #070f1e,0 0 30px rgba(0,0,0,.6);display:none;pointer-events:none;z-index:2}
+#big.f{font-size:34px;color:#fff}
+footer{display:flex;gap:8px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--panel);z-index:3}
+#read{flex:1;font-size:14px;opacity:.9}
+#kicks{font-family:"Barlow Condensed";font-size:20px;font-weight:600;min-width:84px;text-align:right}
+.ov{position:absolute;inset:0;background:rgba(5,12,24,.9);display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:22px 18px 30px;z-index:5}
+.ov.show{display:flex}
+.ov .in{width:100%;max-width:460px}
+.ov h1{font-size:46px;color:var(--acc)}
+.ov h2{font-size:30px;margin-bottom:6px}
+.ov p{margin:8px 0;opacity:.92}
+.sub{opacity:.7;font-size:14px}
+.big{display:block;width:100%;background:var(--red);font-weight:600;font-size:18px;margin-top:12px}
+.alt{display:block;width:100%;background:#1c3760;font-weight:600;margin-top:10px}
+#lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:16px}
+.lv{background:#13294b;padding:10px;text-align:left;border-radius:12px;min-height:84px}
+.lv b{font-family:"Barlow Condensed";font-size:19px;display:block}
+.lv small{opacity:.7;display:block}
+.lv .st{color:var(--acc);letter-spacing:2px;font-size:16px}
+.lv[disabled]{opacity:.35}
+.stars{font-size:42px;color:var(--acc);letter-spacing:6px;margin:8px 0}
+.stars .off{color:#2a416a}
+ul.obj{list-style:none;margin:12px 0}
+ul.obj li{padding:8px 10px;background:#13294b;border-radius:8px;margin:6px 0}
+.rules li{margin:6px 0 6px 18px}
+.hint{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;font-size:14px;pointer-events:none;background:rgba(7,15,30,.85);padding:6px 10px;border-radius:10px;z-index:2}
+</style>
+<div id="app">
+  <header>
+    <button class="ib" id="bMenu" aria-label="Menú">☰</button>
+    <div class="t"><b id="hTitle">Stick Hero</b><span id="hSub">Hoquei patins</span></div>
+    <button class="ib" id="bRetry" aria-label="Reintentar">↺</button>
+  </header>
+  <div id="goals"></div>
+  <div id="stage">
+    <canvas id="c2d"></canvas>
+    <div id="chip"></div>
+    <div id="big"></div>
+    <div class="hint" id="hint">Dibuja la jugada desde la bola. Acaba el trazo en la portería para tirar (más arriba = tiro más alto) o en la pista para pasar. Trazo rápido = más fuerza. Trazo en arco = pase por el aire.</div>
+
+    <div class="ov show" id="ovMenu"><div class="in">
+      <h1>STICK HERO</h1>
+      <p class="cond" style="font-size:22px">Hoquei patins · versión beta</p>
+      <p>Gracias por probarlo. Juega los niveles que quieras, tantas veces como quieras. Cuando acabes, escribe tus impresiones abajo, pulsa <b>Copiar mis resultados</b> y pégalos en un mensaje a quien te pasó el juego.</p>
+      <p class="sub" id="loadMsg">Cargando el motor 3D…</p><p class="sub">Todos los niveles están abiertos. Funciona mejor en el móvil, en vertical.</p>
+      <div id="lvls"></div>
+      <button class="alt" id="bRules">Cómo se juega y reglas</button>
+      <h2 style="margin-top:22px;font-size:24px">Tu opinión</h2>
+      <label for="fb" class="sub">¿Qué te ha gustado, qué te ha costado, qué no se entiende?</label>
+      <textarea id="fb" rows="4" style="width:100%;margin-top:6px;font:16px Barlow,sans-serif;padding:10px;border-radius:10px;border:0;background:#13294b;color:#f4f1e8"></textarea>
+      <button class="big" id="bCopy">Copiar mis resultados</button>
+      <textarea id="fbOut" rows="8" readonly style="display:none;width:100%;margin-top:8px;font:13px monospace;padding:8px;border-radius:10px;border:0;background:#0b1a33;color:#f4f1e8"></textarea>
+      <p class="sub" id="copyMsg"></p>
+    </div></div>
+
+    <div class="ov" id="ovIntro"><div class="in">
+      <p class="sub" id="iCat"></p>
+      <h2 id="iName"></h2>
+      <p id="iBrief"></p>
+      <ul class="obj" id="iObj"></ul>
+      <button class="big" id="bPlay">Jugar</button>
+      <button class="alt" id="bBack1">Niveles</button>
+    </div></div>
+
+    <div class="ov" id="ovRes"><div class="in" style="text-align:center">
+      <h1 id="rTitle">¡GOL!</h1>
+      <p id="rMsg"></p>
+      <div class="stars" id="rStars"></div>
+      <button class="big" id="bNext">Siguiente nivel</button>
+      <button class="alt" id="bAgain">Reintentar</button>
+      <button class="alt" id="bBack2">Niveles</button>
+    </div></div>
+
+    <div class="ov" id="ovRules"><div class="in">
+      <h2>Cómo se juega</h2>
+      <ul class="rules">
+        <li>El juego se pausa cuando tu equipo tiene la bola. La cámara se pone detrás de tu jugador.</li>
+        <li><b>Tiro</b>: acaba el trazo encima de la portería. El punto donde lo acabas es donde va la bola: abajo es raso, arriba es alto. Si lo acabas por encima del larguero, la bola se va fuera.</li>
+        <li><b>Pase</b>: acaba el trazo en la pista, donde quieres que llegue la bola. Puedes apuntar a la valla para jugar al rebote.</li>
+        <li><b>Fuerza</b>: depende de lo rápido que dibujes. Un trazo rápido da un tiro fuerte o un pase tenso, más difícil de interceptar.</li>
+        <li><b>Pase por el aire</b>: dibuja el trazo en arco hacia arriba y la bola pasará por encima de los sticks.</li>
+        <li>Mientras dibujas, los puntos te enseñan la trayectoria: blancos a ras de suelo, amarillos en el aire.</li>
+        <li>El portero es diestro: stick apoyado en el suelo con la mano derecha y la izquierda libre. De lejos espera en <b>cuclillas</b> sobre los patines; con la bola cerca baja a <b>media salida</b> (rodilla derecha en el suelo, pierna izquierda abierta).</li><li>No atrapa la bola: la rechaza con las protecciones y sale amortiguada. Un compañero puede ir a por el rechace; si se queda muerto a sus pies, la jugada se pierde. El stick va siempre tumbado a ras de suelo.</li><li>Si le da tiempo a leer el tiro, para con <b>paso de valla</b> hacia el lado del guante libre, se tira en <b>pantalla</b> (medio tumbado, las dos guardas juntas) hacia el lado del stick, o sube los brazos si va alto. Un tiro muy fuerte no le deja reaccionar.</li>
+      </ul>
+      <h2 style="margin-top:14px">Reglas que usa el juego</h2>
+      <ul class="rules">
+        <li>Cuatro jugadores de pista y un portero por equipo. La bola solo se juega con el stick.</li>
+        <li>Pista con valla de 1 m y esquinas redondeadas; la bola rebota en ella.</li>
+        <li>Portería de 1,70 × 1,05 m con red interior que amortigua la bola. Área de 9 × 5,4 m y semicírculo del portero de 1,5 m.</li>
+        <li>Penalti a 5,4 m; falta directa a 7,4 m. En la falta directa el portero empieza en cuclillas y no se mueve hasta que el lanzador toca la bola.</li>
+      </ul>
+      <button class="big" id="bRulesOk">Entendido</button>
+    </div></div>
+  </div>
+  <footer>
+    <div id="read">Pausa: dibuja tu jugada</div>
+    <div id="kicks">0 toques</div>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+addEventListener('error',e=>{ const m=$('loadMsg'); if(m){ m.textContent='Error del juego: '+(e.message||'desconocido')+'. Hazme una captura de esto.'; } $('ovMenu').classList.add('show'); });
+if(!window.THREE){ $('loadMsg').textContent='No se ha podido cargar el motor 3D. Revisa la conexión y recarga.'; throw new Error('three'); }
+$('loadMsg').textContent='Prototipo de mecánica. Pista de 40×20 m, cuatro jugadores y portero, bola de corcho de 155 g.';
+
+// ---------- mundo (metros, física 2D + altura). x: ancho 0..20 · y: largo, 0 = valla de fondo · z: altura ----------
+const W=20, L=22, GX=10, GY=3, PW=1.7, GD=0.9, BR=0.05, CB=1.05, NET=GY-.45;
+// El corcho se comprime: cuanto más fuerte llega, menos devuelve (entre 0,48 y 0,22)
+const rest=vn=>Math.max(.22,Math.min(.48,.48-.012*Math.abs(vn)));
+const P1=GX-PW/2, P2=GX+PW/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hyp=Math.hypot;
+
+const LEVELS=[
+ {name:'Primer gol',cat:'Infantil',brief:'Sin defensas. Estás lejos y el portero espera en cuclillas: acaba el trazo pegado a un palo, abajo, y dibújalo rápido.',
+  team:[{x:11.5,y:12.5,n:7}],riv:[],gk:{q:.42,react:.38,spd:2.2,read:16},max:1,sp:'low',spl:'Gol con tiro raso'},
+ {name:'Dar y ir',cat:'Infantil',brief:'El cierre presiona la bola. Pásala al 10, el 7 arranca hacia el área y el 10 se la devuelve. El portero tendrá que desplazarse.',
+  team:[{x:6,y:13,n:7,runs:[[8,7.2]]},{x:14.5,y:10,n:10,runs:[[14.5,9.5],[14,9]]}],
+  riv:[{x:9.5,y:10.5,m:'ball'}],gk:{q:.6,react:.28,spd:2.8,read:17},max:3,sp:'wall',spl:'Gol del 7 tras la pared'},
+ {name:'Juego de valla',cat:'Juvenil',brief:'Dos defensas tapan las líneas de pase. Apunta el pase a la valla de fondo: la bola rebota y le llega al 11. O pásala por el aire.',
+  team:[{x:3.5,y:15,n:9},{x:15.5,y:7,n:11,runs:[[14.5,6.5]]}],
+  riv:[{x:9.5,y:11.2,m:'hold'},{x:12.5,y:9.5,m:'hold'}],gk:{q:.65,react:.26,spd:3,read:18},max:2,sp:'board',spl:'Un pase o tiro toca la valla'},
+ {name:'Por detrás de la portería',cat:'Juvenil',brief:'El 10 espera detrás de la portería. Dale la bola y que sirva al 4, que entra por el otro lado.',
+  team:[{x:16,y:12,n:8},{x:12.8,y:1.3,n:10},{x:5,y:12,n:4,runs:[[7,7.5],[8.2,6.2]]}],
+  riv:[{x:12.6,y:8,m:'ball'},{x:6,y:10,m:'mark',t:2}],gk:{q:.7,react:.25,spd:3.1,read:18},max:3,sp:'behind',spl:'Pase desde detrás de la portería'},
+ {name:'Falta directa',cat:'Júnior',brief:'Décima falta de equipo del rival: falta directa a 7,4 m. El portero empieza en cuclillas y solo reacciona cuando tocas la bola.',
+  set:'fd',team:[{x:GX,y:GY+7.4,n:9}],riv:[],gk:{q:.8,react:.22,spd:3.4,read:19},max:1,sp:'lift',spl:'Gol con tiro alto'},
+ {name:'Penalti decisivo',cat:'Júnior',brief:'Penalti a 5,4 m. Poca distancia, poco tiempo para el portero y poco hueco para ti.',
+  set:'pen',team:[{x:GX,y:GY+5.4,n:9}],riv:[],gk:{q:.85,react:.2,spd:3.6,read:20},max:1,sp:'corner',spl:'Gol pegado al palo'},
+ {name:'Contraataque 3 contra 2',cat:'Sènior',brief:'Robas en tu campo y salís tres contra dos. Abre a una banda, atrae y busca al que llega libre.',
+  team:[{x:10,y:19,n:10,runs:[[10,13],[10.5,9.5]]},{x:4,y:17,n:7,runs:[[4.5,10],[6,6.8],[6.6,6.2]]},{x:16,y:17,n:11,runs:[[15.5,10],[14,6.8],[13.4,6.2]]}],
+  riv:[{x:10,y:13,m:'ball'},{x:10,y:8,m:'hold'}],gk:{q:.8,react:.22,spd:3.4,read:19},max:3,sp:'assist',spl:'Marca un compañero, no el 10'},
+ {name:'Superioridad por azul',cat:'Sènior',brief:'Tarjeta azul al rival: jugáis cuatro contra tres. Haz circular la bola hasta que el portero llegue tarde.',
+  team:[{x:10,y:15,n:5},{x:4.5,y:9,n:7},{x:15.5,y:9,n:9},{x:12.4,y:1.5,n:10}],
+  riv:[{x:6.5,y:7.8,m:'mark',t:1},{x:13.5,y:7.8,m:'mark',t:2},{x:10,y:10.5,m:'ball'}],gk:{q:.85,react:.22,spd:3.6,read:19},max:4,sp:'board',spl:'Un pase o tiro toca la valla'},
+ {name:'Final de Copa: gol de oro',cat:'Élite',brief:'Prórroga de la final, cuatro contra cuatro. Quien marca, gana.',
+  team:[{x:15,y:16,n:8,runs:[[13.5,12.5]]},{x:5,y:15,n:6,runs:[[6,9.5],[7.4,6.5],[7.8,6]]},{x:10,y:12.5,n:10,runs:[[11.5,8],[11.3,6.4]]},{x:3.2,y:3.6,n:4}],
+  riv:[{x:6.5,y:12,m:'mark',t:1},{x:11,y:10,m:'mark',t:2},{x:5,y:5.5,m:'mark',t:3},{x:13.5,y:13.5,m:'ball'}],gk:{q:.9,react:.2,spd:3.8,read:21},max:4,sp:'lift',spl:'Gol con tiro alto'}
+];
+
+// ---------- estado ----------
+let S={}, best=[], mode='menu', lvIdx=0, stroke=null, aim=null, endT=0;
+try{best=JSON.parse(localStorage.getItem('stickhero-beta-best')||'[]')}catch(e){best=[]}
+let stats={};
+try{stats=JSON.parse(localStorage.getItem('stickhero-beta-stats')||'{}')}catch(e){stats={}}
+const saveStats=()=>{try{localStorage.setItem('stickhero-beta-stats',JSON.stringify(stats))}catch(e){}};
+const stat=i=>stats[i]||(stats[i]={intentos:0,goles:0,fallos:{}});
+const saveBest=()=>{try{localStorage.setItem('stickhero-beta-best',JSON.stringify(best))}catch(e){}};
+
+// ---------- física (idéntica a la versión 2D, con red amortiguadora) ----------
+function stepBall(b,dt,ev){
+  let sp=hyp(b.vx,b.vy);
+  if(b.z<=0){ const dec=(3+.004*sp*sp)*dt; if(sp<=dec){b.vx=b.vy=0;sp=0}else{const f=(sp-dec)/sp;b.vx*=f;b.vy*=f;} }
+  else { const f=1-.006*sp*dt; b.vx*=f; b.vy*=f; }
+  if(b.z>0||b.vz>0){ b.vz-=9.8*dt; b.z+=b.vz*dt; if(b.z<=0){ b.z=0; b.vz=b.vz<-1.5?-b.vz*.25:0; } }
+  const ox=b.x, oy=b.y; b.x+=b.vx*dt; b.y+=b.vy*dt;
+  if(b.inNet){
+    const damp=Math.exp(-(b.y<NET+.05?40:9)*dt);
+    b.vx*=damp; b.vy*=damp; b.vz*=damp;
+    if(b.y<NET){ b.y=NET; b.vy=Math.max(0,b.vy)*.05; b.vx*=.1; }
+    if(b.x<P1+BR){b.x=P1+BR;b.vx=0} if(b.x>P2-BR){b.x=P2-BR;b.vx=0}
+    if(b.z>CB-BR){b.z=CB-BR;b.vz=0}
+    return;
+  }
+  if(oy>=GY && b.y<GY && b.z<CB){
+    const t=(oy-GY)/(oy-b.y), xc=ox+(b.x-ox)*t;
+    if(xc>P1+BR*.4 && xc<P2-BR*.4){ b.inNet=true; b.y=Math.min(b.y,GY-.01); b.x=clamp(xc+(b.x-xc)*.3,P1+BR,P2-BR); ev.goal=xc; return; }
+    if(Math.abs(xc-P1)<BR+.04||Math.abs(xc-P2)<BR+.04){ b.y=GY+.01; b.vy=-b.vy*rest(b.vy)*.8; b.vx=b.vx*.6+(xc<GX?-1:1)*.4; ev.post=true; }
+  }
+  if(b.z<CB && b.x>P1-.06-BR && b.x<P2+.06+BR && b.y>GY-GD-BR && b.y<GY){
+    if(ox<=P1-.06-BR){b.x=P1-.06-BR;b.vx=-b.vx*.3;b.vy*=.8;ev.board=true}
+    else if(ox>=P2+.06+BR){b.x=P2+.06+BR;b.vx=-b.vx*.3;b.vy*=.8;ev.board=true}
+    else if(oy<=GY-GD-BR){b.y=GY-GD-BR;b.vy=-b.vy*.3;b.vx*=.8;ev.board=true}
+  }
+  if(b.x<BR){b.x=BR;b.vx=-b.vx*rest(b.vx);b.vy*=.85;ev.board=true}
+  if(b.x>W-BR){b.x=W-BR;b.vx=-b.vx*rest(b.vx);b.vy*=.85;ev.board=true}
+  if(b.y<BR){b.y=BR;b.vy=-b.vy*rest(b.vy);b.vx*=.85;ev.board=true}
+  for(const c0 of [1,W-1]){
+    if(b.y<1 && (c0===1?b.x<1:b.x>W-1)){
+      const dx=b.x-c0, dy=b.y-1, d=hyp(dx,dy);
+      if(d>1-BR){ const nx=dx/d, ny=dy/d; b.x=c0+nx*(1-BR); b.y=1+ny*(1-BR);
+        const vn=b.vx*nx+b.vy*ny; if(vn>0){const e=rest(vn); b.vx=(b.vx-vn*nx)*.85-e*vn*nx; b.vy=(b.vy-vn*ny)*.85-e*vn*ny;} ev.board=true; }
+    }
+  }
+  if(b.y>L) ev.out=true;
+}
+function predict(vx,vy,vz){
+  const b={x:S.ball.x,y:S.ball.y,z:vz>0?.02:0,vx,vy,vz,inNet:false};
+  const pts=[[b.x,b.y,b.z]]; let bounces=0, cross=null;
+  for(let i=0;i<170;i++){ const oy=b.y, ev={}; for(let j=0;j<2;j++) stepBall(b,1/120,ev);
+    pts.push([b.x,b.y,b.z]); if(ev.board) bounces++;
+    if(cross===null && oy>=GY && b.y<GY && b.x>P1-.15 && b.x<P2+.15) cross=b.z;
+    if(ev.goal!==undefined||ev.out||bounces>1||hyp(b.vx,b.vy)<1) break; }
+  return {pts,cross};
+}
+
+// ---------- portero ----------
+// Portero diestro: stick en la mano derecha (lado -), guante libre en la izquierda (lado +).
+// Cobertura = intervalo en el eje lateral del portero, mirando hacia la bola.
+const GKI={
+  cuclillas:{lo:[-.55,.45],hi:[-.45,.6]},
+  media:{lo:[-.5,.8],hi:[-.4,.55]},
+  valla:{lo:[-.35,1.1],hi:[-.35,.7]},
+  pantalla1:{lo:[-.3,1.15],hi:[-.25,.85]},
+  'pantalla-1':{lo:[-1.15,.3],hi:[-.85,.25]}
+};
+function gkInt(z){
+  const g=S.gk, k=.45+.4*S.lv.gk.q, key=g.stance==='pantalla'?'pantalla'+g.side:g.stance;
+  const sp=hyp(S.ball.vx,S.ball.vy), iv=GKI[key][z>.4?'hi':'lo'], ex=z>.4&&g.arms?.2:0, st=z<.12?.12+(sp<9?.1:0):0;
+  return [(iv[0]-ex-st)*k,(iv[1]+ex+(sp<9&&z<.12?.06:0))*k];
+}
+function gkIdeal(snap,dt){
+  const b=S.ball, g=S.gk; let ax=GX;
+  if(mode==='play' && b.vy<-.5 && g.react<=0){ const t=(b.y-GY)/(-b.vy); ax=clamp(b.x+b.vx*t,P1-.3,P2+.3); }
+  const dx=b.x-ax, dy=Math.max(.3,b.y-GY), d=hyp(dx,dy);
+  const tx=clamp(ax+dx/d*.6,P1-.15,P2+.15), ty=GY+Math.max(.2,dy/d*.6);
+  if(snap){ g.x=tx; g.y=ty; g.arms=false; g.side=1; if(!S.lv.set) g.stance=hyp(b.x-GX,b.y-GY)<7.5?'media':'cuclillas'; return; }
+  if(g.react>0) return;
+  const mx=tx-g.x, my=ty-g.y, md=hyp(mx,my), st=S.lv.gk.spd*.8*dt;
+  if(md<=st){g.x=tx;g.y=ty}else{g.x+=mx/md*st;g.y+=my/md*st}
+}
+// Si le da tiempo, el portero lee el tiro: arriba sube los brazos, raso al lado del guante libre hace
+// paso de valla, raso al lado del stick se tira en pantalla.
+function gkDecide(last){
+  const b=S.ball, g=S.gk, sp=hyp(b.vx,b.vy); if(sp<2||last.sp>S.lv.gk.read*.7) return;
+  const ux=b.vx/sp, uy=b.vy/sp, t=(g.x-b.x)*ux+(g.y-b.y)*uy; if(t<0) return;
+  const px=b.x+ux*t, py=b.y+uy*t, lat=(px-g.x)*(-uy)+(py-g.y)*ux, tt=t/sp, zp=b.z+b.vz*tt-4.9*tt*tt;
+  if(zp>.45){ g.arms=true; return; }
+  if(lat>.3) g.stance='valla'; else if(lat<-.3){ g.stance='pantalla'; g.side=-1; }
+}
+function gkSave(ox,oy,ev){
+  const b=S.ball, g=S.gk, sp=hyp(b.vx,b.vy); if(sp<1||b.z>1.15||g.cd>0) return;
+  const ux=b.vx/sp, uy=b.vy/sp;
+  if((GX-g.x)*ux+(GY-g.y)*uy<=0) return;            // solo bolas que van hacia la portería, no rechaces ni despejes
+  const a0=(g.x-ox)*ux+(g.y-oy)*uy, a1=(g.x-b.x)*ux+(g.y-b.y)*uy;
+  if(!(a0>0&&a1<=0)) return;
+  const lat=(b.x-g.x)*(-uy)+(b.y-g.y)*ux, iv=gkInt(b.z);   // + = lado del guante libre
+  if(lat>iv[0]-BR && lat<iv[1]+BR){
+    const s=lat>0?1:-1, lx=-uy, ly=ux;
+    const out=1.2+sp*.12;   // las protecciones amortiguan: sale despacio, nunca la retiene
+    const rx=-ux*.55+lx*s*.85, ry=-uy*.55+ly*s*.85, rn=hyp(rx,ry);
+    b.x-=ux*(.04-a1); b.y-=uy*(.04-a1);               // la bola queda delante del portero, no detrás
+    b.vx=rx/rn*out; b.vy=ry/rn*out; b.vz=b.z>.4?.8:0; b.z=Math.min(b.z,.3);
+    g.react=.15; g.cd=.35; ev.save=true;
+  }
+}
+
+// ---------- jugadores ----------
+function moveTo(p,tx,ty,spd,dt){ const dx=tx-p.x, dy=ty-p.y, d=hyp(dx,dy), st=spd*dt; if(d<=st){p.x=tx;p.y=ty}else{p.x+=dx/d*st;p.y+=dy/d*st} }
+function pathPoint(p,horizon){
+  const b=S.ball, sp=hyp(b.vx,b.vy); if(sp<.5) return null;
+  const ux=b.vx/sp, uy=b.vy/sp; let t=(p.x-b.x)*ux+(p.y-b.y)*uy;
+  t=clamp(t,0,Math.min(horizon,sp*1.1));
+  const qx=b.x+ux*t, qy=b.y+uy*t; return {x:qx,y:qy,d:hyp(p.x-qx,p.y-qy)};
+}
+function updatePlayers(dt){
+  const k=S.kicks.length, b=S.ball, slow=hyp(b.vx,b.vy)<2.5&&b.z<.3;
+  const near=arr=>{ let bi=-1,bd=1e9; arr.forEach((p,i)=>{ if(arr===S.team&&i===S.ignore&&S.ignT>0) return; const d=hyp(p.x-b.x,p.y-b.y); if(d<bd){bd=d;bi=i} }); return bi; };
+  const tChase=slow?near(S.team):-1, rChase=slow?near(S.riv):-1;
+  S.team.forEach((p,i)=>{
+    if(i===S.ignore && S.ignT>0){ const r=p.runs[k-1]; if(r) moveTo(p,r[0],r[1],5.5,dt); return; }
+    if(i===tChase){ moveTo(p,b.x,b.y,5.5,dt); return; }
+    const pp=pathPoint(p,14);
+    if(pp && pp.d<2.2 && S.ball.z<.9) moveTo(p,pp.x,pp.y,5,dt);
+    else { const r=p.runs[k-1]; if(r) moveTo(p,r[0],r[1],5.5,dt); }
+  });
+  S.riv.forEach((r,ri)=>{
+    r.react-=dt; r.cd=(r.cd||0)-dt; if(r.react>0) return;
+    if(ri===rChase){ moveTo(r,b.x,b.y,4.4,dt); return; }
+    const pp=pathPoint(r,10);
+    if(pp && pp.d<2.4){ moveTo(r,pp.x,pp.y,4.4,dt); return; }
+    let tx=r.hx, ty=r.hy;
+    if(r.m==='mark'){ const t=S.team[r.t], dx=GX-t.x, dy=GY-t.y, d=hyp(dx,dy)||1; tx=t.x+dx/d*1.2; ty=t.y+dy/d*1.2; }
+    else if(r.m==='ball'){ const b=S.ball, dx=GX-b.x, dy=GY-b.y, d=hyp(dx,dy)||1; tx=b.x+dx/d*1.6; ty=b.y+dy/d*1.6; }
+    moveTo(r,tx,ty,3.6,dt);
+  });
+}
+
+// ---------- reglas de nivel ----------
+function stars(goal){
+  const lv=S.lv, k=S.kicks, last=k[k.length-1];
+  const s=[goal, goal&&k.length<=lv.max, false];
+  if(goal){
+    const sp=lv.sp;
+    s[2]= sp==='low'? !last.lift
+      : sp==='lift'? last.lift
+      : sp==='board'? k.some(q=>q.board>0)
+      : sp==='behind'? k.slice(0,-1).some(q=>q.y<GY)
+      : sp==='assist'? last.from!==0
+      : sp==='wall'? last.from===0 && k.length>=2
+      : sp==='corner'? Math.min(Math.abs(S.goalX-P1),Math.abs(S.goalX-P2))<.32 : false;
+  }
+  return s;
+}
+function renderGoals(live){
+  const lv=S.lv; if(!lv){ $('goals').innerHTML=''; return; }
+  const st=live||[false,false,false];
+  const items=['Marcar','≤ '+lv.max+(lv.max>1?' toques':' toque'),lv.spl];
+  $('goals').innerHTML=items.map((t,i)=>`<i class="${st[i]?'ok':''}">★ ${t}</i>`).join('');
+}
+function updKicks(){ const n=S.kicks?S.kicks.length:0; $('kicks').textContent=n+(n===1?' toque':' toques'); }
+
+// =====================================================================
+// 3D
+// =====================================================================
+const stage=$('stage'), c2d=$('c2d'), g2=c2d.getContext('2d');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement,c2d);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#070f1e'); scene.fog=new THREE.Fog('#070f1e',28,70);
+const camera=new THREE.PerspectiveCamera(60,1,.05,200), probe=new THREE.PerspectiveCamera(60,1,.05,200);
+scene.add(new THREE.HemisphereLight('#dfeaff','#1a2238',.75));
+const sun=new THREE.DirectionalLight('#ffffff',.75); sun.position.set(6,18,14); sun.target.position.set(10,0,9);
+sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60});
+sun.shadow.camera.updateProjectionMatrix(); scene.add(sun); scene.add(sun.target);
+
+const mats={};
+const M=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:c}));
+const UP=new THREE.Vector3(0,1,0);
+const unitCyl=new THREE.CylinderGeometry(1,1,1,8);
+function orient(mesh,a,b,r){ const d=new THREE.Vector3().subVectors(b,a), l=d.length()||1e-4;
+  mesh.position.copy(a).addScaledVector(d,.5); mesh.quaternion.setFromUnitVectors(UP,d.divideScalar(l)); mesh.scale.set(r,l,r); }
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function tex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return t; }
+
+// --- pista ---
+const FL=30, PX=40;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,FL).rotateX(-Math.PI/2),
+  new THREE.MeshLambertMaterial({map:tex(W*PX,FL*PX,(g,w,h)=>{
+    const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#2b7bd0'); gr.addColorStop(1,'#1c5aa6'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(255,255,255,.93)'; g.lineWidth=.08*PX;
+    const ln=(a,b,c,d)=>{g.beginPath();g.moveTo(a*PX,b*PX);g.lineTo(c*PX,d*PX);g.stroke()};
+    ln(0,GY,W,GY); g.strokeRect((GX-4.5)*PX,GY*PX,9*PX,5.4*PX);
+    g.beginPath(); g.arc(GX*PX,GY*PX,1.5*PX,0,Math.PI); g.stroke();
+    ln(0,20,W,20); g.beginPath(); g.arc(GX*PX,20*PX,3*PX,0,7); g.stroke();
+    g.setLineDash([.5*PX,.4*PX]); ln(0,22,W,22); g.setLineDash([]);
+    g.fillStyle='#fff'; for(const yy of [GY+5.4,GY+7.4,20]){ g.beginPath(); g.arc(GX*PX,yy*PX,.1*PX,0,7); g.fill(); }
+  })}));
+floor.position.set(W/2,0,FL/2); floor.receiveShadow=true; scene.add(floor);
+
+// --- valla (1 m) ---
+const boardTex=tex(512,64,(g,w,h)=>{ g.fillStyle='#8a5a33'; g.fillRect(0,0,w,h);
+  g.fillStyle='#0f2442'; g.fillRect(8,12,w/2-16,40); g.fillStyle='#d8262f'; g.fillRect(w/2+8,12,w/2-16,40);
+  g.font='bold 26px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle='#ffc61a'; g.fillText('HOQUEI PATINS',w/4,33); g.fillStyle='#fff'; g.fillText('STICK HERO',w*.75,33);
+  g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(0,h-8,w,8); });
+boardTex.wrapS=THREE.RepeatWrapping;
+function board(x1,y1,x2,y2,ads){
+  const len=hyp(x2-x1,y2-y1);
+  let m=M('#8a5a33');
+  if(ads){ const t=boardTex.clone(); t.needsUpdate=true; t.repeat.set(Math.max(1,Math.round(len/5)),1); m=new THREE.MeshLambertMaterial({map:t}); }
+  const b=new THREE.Mesh(new THREE.BoxGeometry(len,1,.12),m);
+  b.position.set((x1+x2)/2,.5,(y1+y2)/2); b.rotation.y=-Math.atan2(y2-y1,x2-x1); b.receiveShadow=true; scene.add(b);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(len,.05,.2),M('#c98a4b')); cap.position.copy(b.position); cap.position.y=1.02; cap.rotation.y=b.rotation.y; scene.add(cap);
+}
+board(-.06,1,-.06,FL,true); board(W+.06,1,W+.06,FL,true); board(1,-.06,W-1,-.06,true);
+for(const [cxp,a0] of [[1,Math.PI],[W-1,1.5*Math.PI]]) for(let i=0;i<6;i++){
+  const a=a0+i*Math.PI/12, b=a+Math.PI/12, r=1.06;
+  board(cxp+Math.cos(a)*r,1+Math.sin(a)*r,cxp+Math.cos(b)*r,1+Math.sin(b)*r,false); }
+// gradas
+const crowd=tex(512,128,(g,w,h)=>{ g.fillStyle='#101a2e'; g.fillRect(0,0,w,h); const cs=['#d8262f','#ffc61a','#e9eef7','#2a4f8a','#6b7a99','#3a2a20'];
+  for(let i=0;i<1400;i++){ g.fillStyle=cs[i%cs.length]; g.globalAlpha=.35+Math.random()*.5; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,2+Math.random()*2,0,7); g.fill(); } });
+crowd.wrapS=THREE.RepeatWrapping;
+for(let i=0;i<4;i++){
+  const mk=(w,d,x,y,z,ry)=>{ const t=crowd.clone(); t.needsUpdate=true; t.repeat.set(w/8,1);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,.7,d),new THREE.MeshLambertMaterial({map:t})); m.position.set(x,y,z); m.rotation.y=ry; scene.add(m); };
+  mk(W+10,1.3,W/2,1.1+i*.75,-1.3-i*1.3,0);
+  mk(FL+4,1.3,-1.3-i*1.3,1.1+i*.75,FL/2-1,Math.PI/2);
+  mk(FL+4,1.3,W+1.3+i*1.3,1.1+i*.75,FL/2-1,Math.PI/2);
+}
+
+// --- portería (naranja, red y red interior amortiguadora) ---
+{
+  const o=M('#ff7a12'), r=.035, top=CB, back=GY-GD;
+  const bar=(a,b)=>{ const m=new THREE.Mesh(unitCyl,o); orient(m,a,b,r); m.castShadow=true; scene.add(m); };
+  bar(V3(P1,0,GY),V3(P1,top,GY)); bar(V3(P2,0,GY),V3(P2,top,GY)); bar(V3(P1,top,GY),V3(P2,top,GY));
+  bar(V3(P1,top,GY),V3(P1,top,back+.35)); bar(V3(P2,top,GY),V3(P2,top,back+.35));
+  bar(V3(P1,top,back+.35),V3(P2,top,back+.35));
+  bar(V3(P1,0,GY),V3(P1,0,back)); bar(V3(P2,0,GY),V3(P2,0,back)); bar(V3(P1,0,back),V3(P2,0,back));
+  bar(V3(P1,0,back),V3(P1,top,back+.35)); bar(V3(P2,0,back),V3(P2,top,back+.35));
+  const nm=new THREE.MeshBasicMaterial({color:'#ffffff',wireframe:true,transparent:true,opacity:.35});
+  const net=(w,h,x,y,z,rx,ry)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h,Math.round(w*7),Math.round(h*7)),nm); m.position.set(x,y,z); m.rotation.set(rx,ry,0); scene.add(m); };
+  const sl=Math.atan2(.35,top), bh=hyp(.35,top);
+  net(PW,bh,GX,top/2,back+.175,sl,0);
+  net(PW,GD-.35,GX,top,(GY+back+.35)/2,Math.PI/2,0);
+  for(const xx of [P1,P2]){ const s=new THREE.Shape(); s.moveTo(0,0); s.lineTo(GD,0); s.lineTo(GD-.35,top); s.lineTo(0,top);
+    const m=new THREE.Mesh(new THREE.ShapeGeometry(s),nm); m.rotation.y=Math.PI/2; m.position.set(xx,0,GY); scene.add(m); }
+  const inner=new THREE.Mesh(new THREE.PlaneGeometry(PW-.08,top-.05,12,8),new THREE.MeshBasicMaterial({color:'#ffffff',wireframe:true,transparent:true,opacity:.6}));
+  inner.position.set(GX,top/2,NET); scene.add(inner);
+}
+
+// --- jugadores ---
+function jersey(team,n){
+  return tex(256,128,(g,w,h)=>{
+    if(team){ g.fillStyle='#ffc61a'; g.fillRect(0,0,w,h); g.fillStyle='#d8262f'; for(let i=0;i<9;i++) g.fillRect(i*28+8,0,12,h); }
+    else { g.fillStyle='#14213d'; g.fillRect(0,0,w,h); g.fillStyle='#e9eef7'; g.fillRect(0,44,w,30); }
+    if(n){ g.font='bold 58px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.lineWidth=9;
+      g.strokeStyle=team?'#5a0d12':'#000'; g.fillStyle='#fff'; g.strokeText(n,w/2,64); g.fillText(n,w/2,64); }
+  });
+}
+function skate(parent,wheelColor){
+  const sk=new THREE.Group(); parent.add(sk);
+  const bt=new THREE.Mesh(new THREE.BoxGeometry(.11,.1,.27),M('#1b1b1b')); bt.position.set(0,.04,.03); sk.add(bt);
+  const wg=new THREE.CylinderGeometry(.035,.035,.03,10);
+  for(const zz of [-.07,.13]) for(const xx of [-.055,.055]){ const w=new THREE.Mesh(wg,M(wheelColor)); w.rotation.z=Math.PI/2; w.position.set(xx,-.04,zz); sk.add(w); }
+  return sk;
+}
+function makeSkater(team,n){
+  const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
+  const mj=new THREE.MeshLambertMaterial({map:jersey(team,n)}), dark=M(team?'#7a1016':'#0d1630'), sleeve=M(team?'#ffc61a':'#14213d');
+  const legs=[];
+  for(const s of [-1,1]){
+    const hip=new THREE.Group(); hip.position.set(s*.11,.9,0); body.add(hip);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.06,.76,8),dark); leg.position.y=-.38; hip.add(leg);
+    const sk=skate(hip,team?'#ffd84d':'#cfd8e6'); sk.position.y=-.82;
+    legs.push(hip);
+  }
+  const torso=new THREE.Group(); torso.position.y=.9; torso.rotation.x=.38; body.add(torso);
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.18,.19,.2,10),dark); torso.add(sh);
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.22,.17,.56,12),mj); tr.position.y=.38; torso.add(tr);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),M('#d9a27a')); head.position.set(0,.78,.03); torso.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.116,12,8,0,Math.PI*2,0,Math.PI/2),M('#2a1a10')); hair.position.set(0,.79,.02); torso.add(hair);
+  // stick de hockey patines (curvo) y brazos
+  const top=V3(-.04,1.08,.32), mid=V3(.12,.72,.52), blade=V3(.3,.05,.86);
+  const shaft=new THREE.Mesh(unitCyl,M('#e8d2a4')); orient(shaft,top,blade,.018); body.add(shaft);
+  const bl=new THREE.Mesh(new THREE.BoxGeometry(.05,.07,.2),M('#e8d2a4')); bl.position.set(.27,.04,.93); bl.rotation.y=-.5; body.add(bl);
+  const tape=new THREE.Mesh(new THREE.BoxGeometry(.052,.072,.08),M('#111')); tape.position.set(.24,.04,.97); tape.rotation.y=-.5; body.add(tape);
+  for(const [sx,hand] of [[-1,top],[1,mid]]){ const a=new THREE.Mesh(unitCyl,sleeve); orient(a,V3(sx*.22,1.33,.22),hand,.05); body.add(a);
+    const gl=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),M('#1b1b1b')); gl.position.copy(hand); body.add(gl); }
+  root.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+  scene.add(root);
+  return {root,body,legs,ph:Math.random()*6,lx:0,ly:0};
+}
+// Puntos clave del portero (x = su izquierda / guante libre, y = altura, z = hacia la bola)
+const KP={
+ cuclillas:{H:[0,.5,-.05],N:[0,1.02,.14],KL:[.22,.52,.3],FL:[.22,.06,.14],KR:[-.22,.52,.3],FR:[-.22,.06,.14],Gs:[-.42,.1,.42],Gf:[.42,.62,.3],B:[.32,.03,.5]},
+ media:{H:[0,.5,0],N:[-.05,1,.12],KL:[.38,.34,.2],FL:[.8,.07,.16],KR:[-.15,.07,.18],FR:[-.25,.08,-.32],Gs:[-.45,.1,.38],Gf:[.46,.66,.26],B:[.3,.03,.42]},
+ valla:{H:[0,.42,0],N:[-.06,.94,.1],KL:[.5,.15,.06],FL:[1.04,.08,.06],KR:[-.1,.07,.16],FR:[-.2,.08,-.32],Gs:[-.48,.09,.3],Gf:[.6,.74,.2],B:[.25,.03,.36]},
+ pantalla:s=>({H:[-s*.05,.28,0],N:[-s*.28,.82,.02],KL:[s*.48,.32,.06],FL:[s*1.04,.32,.06],KR:[s*.48,.12,.1],FR:[s*1.04,.11,.1],Gs:[-s*.1,.09,.28],Gf:[s*.72,.8,.06],B:[s*.75,.03,.3]})
+};
+const KEYS=['H','N','KL','FL','KR','FR','Gs','Gf','B'];
+const unitBox=new THREE.BoxGeometry(1,1,1);
+function orientBox(m,a,b,w,d){ orient(m,a,b,1); m.scale.set(w,m.scale.y,d); }
+function makeKeeper(){
+  const root=new THREE.Group(); scene.add(root);
+  const navy=M('#14213d'), pad=M('#0f8a55'), white=M('#e9eef7'), mk=(mat,geo)=>{ const m=new THREE.Mesh(geo||unitBox,mat); root.add(m); return m; };
+  const k={root,cur:JSON.parse(JSON.stringify(KP.cuclillas)),
+    torso:mk(navy), band:mk(M('#ff7a12')),
+    head:mk(white,new THREE.SphereGeometry(.15,14,10)),
+    mask:mk(new THREE.MeshLambertMaterial({color:'#222',wireframe:true}),new THREE.BoxGeometry(.2,.17,.06)),
+    thighL:mk(navy), thighR:mk(navy), padL:mk(pad), padR:mk(pad),
+    armL:mk(navy,unitCyl), armR:mk(navy,unitCyl),
+    gS:mk(M('#c9d2e0'),new THREE.BoxGeometry(.16,.2,.12)), gF:mk(white,new THREE.BoxGeometry(.27,.32,.06)),
+    shaft:mk(M('#e8d2a4'),unitCyl), blade:mk(M('#e8d2a4'),new THREE.BoxGeometry(.32,.06,.05)),
+    sk:[skate(root,'#cfd8e6'),skate(root,'#cfd8e6')]};
+  root.scale.setScalar(.86);
+  root.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+  return k;
+}
+const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.06,18,14),new THREE.MeshLambertMaterial({color:'#ff6b1a'}));
+ballMesh.castShadow=true; scene.add(ballMesh);
+const blob=new THREE.Mesh(new THREE.CircleGeometry(.09,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.45,depthWrite:false}));
+scene.add(blob);
+// puntos de trayectoria y diana
+const NDOT=90, dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),NDOT);
+dots.frustumCulled=false; scene.add(dots);
+const tmpM=new THREE.Matrix4(), cW=new THREE.Color('#ffffff'), cY=new THREE.Color('#ffc61a'), cR=new THREE.Color('#ff5a5a');
+for(let i=0;i<NDOT;i++){ tmpM.makeScale(0,0,0); dots.setMatrixAt(i,tmpM); dots.setColorAt(i,cW); }
+const ring=new THREE.Mesh(new THREE.RingGeometry(.22,.3,28),new THREE.MeshBasicMaterial({color:'#ffc61a',transparent:true,opacity:.9,side:THREE.DoubleSide,depthTest:false}));
+ring.renderOrder=5; ring.visible=false; scene.add(ring);
+
+let figs={team:[],riv:[],gk:null};
+function buildFigures(){
+  for(const f of [...figs.team,...figs.riv]) scene.remove(f.root);
+  if(figs.gk) scene.remove(figs.gk.root);
+  figs={team:[],riv:[],gk:null};
+  if(!S.lv) return;
+  figs.team=S.team.map(p=>makeSkater(true,p.n));
+  figs.riv=S.riv.map(()=>makeSkater(false,''));
+  figs.gk=makeKeeper();
+}
+function poseSkater(f,p,face,dt){
+  const vx=(p.x-f.lx)/Math.max(dt,1e-3), vy=(p.y-f.ly)/Math.max(dt,1e-3); f.lx=p.x; f.ly=p.y;
+  const sp=Math.min(hyp(vx,vy),7);
+  f.ph+=dt*(2+sp*1.6);
+  f.root.position.set(p.x,0,p.y);
+  f.root.rotation.y=Math.atan2(face.x-p.x,face.y-p.y);
+  const a=Math.sin(f.ph)*Math.min(.55,sp*.09);
+  f.legs[0].rotation.x=a; f.legs[1].rotation.x=-a; f.legs[0].rotation.z=-.08; f.legs[1].rotation.z=.08;
+  f.body.position.y=Math.abs(Math.sin(f.ph))*.03*Math.min(1,sp/3);
+}
+function poseKeeper(dt,snap){
+  const g=S.gk, k=figs.gk, b=S.ball;
+  k.root.position.set(g.x,0,g.y); k.root.rotation.y=Math.atan2(b.x-g.x,b.y-g.y);
+  const T=g.stance==='pantalla'?KP.pantalla(g.side):(KP[g.stance]||KP.cuclillas);
+  const f=snap?1:1-Math.exp(-dt*(g.stance==='pantalla'||g.stance==='valla'?16:9));
+  for(const key of KEYS) for(let i=0;i<3;i++) k.cur[key][i]+=(T[key][i]-k.cur[key][i])*f;
+  const c=k.cur, v=a=>V3(a[0],a[1],a[2]);
+  if(g.arms){ c.Gf[1]+=(1.05-c.Gf[1])*f; }
+  const H=v(c.H), N=v(c.N);
+  orientBox(k.torso,H,N,.48,.3);
+  k.band.position.copy(H).lerp(N,.75); k.band.quaternion.copy(k.torso.quaternion); k.band.scale.set(.49,.08,.31);
+  const up=new THREE.Vector3().subVectors(N,H).normalize();
+  k.head.position.copy(N).addScaledVector(up,.17); k.mask.position.copy(k.head.position).add(V3(0,-.01,.13)); k.mask.quaternion.copy(k.torso.quaternion);
+  orientBox(k.thighL,H.clone().add(V3(.1,0,0)),v(c.KL),.17,.17); orientBox(k.thighR,H.clone().add(V3(-.1,0,0)),v(c.KR),.17,.17);
+  orientBox(k.padL,v(c.KL),v(c.FL),.24,.14); orientBox(k.padR,v(c.KR),v(c.FR),.24,.14);
+  k.sk[0].position.set(c.FL[0],Math.max(.05,c.FL[1]),c.FL[2]); k.sk[1].position.set(c.FR[0],Math.max(.05,c.FR[1]),c.FR[2]);
+  const shL=N.clone().add(V3(.22,-.08,0)), shR=N.clone().add(V3(-.22,-.08,0));
+  k.gF.position.set(c.Gf[0],c.Gf[1],c.Gf[2]); k.gS.position.set(c.Gs[0],c.Gs[1],c.Gs[2]);
+  orient(k.armL,shL,k.gF.position,.06); orient(k.armR,shR,k.gS.position,.06);
+  orient(k.shaft,k.gS.position,v(c.B),.022);
+  k.blade.position.set(c.B[0],c.B[1],c.B[2]); k.blade.rotation.y=Math.atan2(c.B[2]-c.Gs[2],c.B[0]-c.Gs[0])*-1;
+}
+// --- cámara: detrás del jugador con la bola, se aleja lo justo para que quepa la jugada ---
+let cam={fx:W/2,fy:9,ux:0,uy:-1,d:14}, snapCam=true;
+function setCam(c,fx,fy,ux,uy,d){
+  c.position.set(fx-ux*d,.5*d+1.3,fy-uy*d);
+  c.lookAt(fx+ux*d*.45,.15,fy+uy*d*.45);
+  c.updateMatrixWorld();
+}
+const pv=new THREE.Vector3();
+function fitDist(fx,fy,ux,uy,pts,minD){
+  let d=minD;
+  for(let it=0;it<28;it++){
+    setCam(probe,fx,fy,ux,uy,d);
+    let ok=true;
+    for(const p of pts){ pv.set(p[0],p[2]||0,p[1]).project(probe);
+      if(pv.z>1||Math.abs(pv.x)>.86||pv.y>.78||pv.y<-.72){ ok=false; break; } }
+    if(ok) break; d*=1.1;
+  }
+  return Math.min(d,26);
+}
+function camTarget(){
+  if(!S.lv) return {fx:W/2,fy:10,ux:0,uy:-1,d:15};
+  const b=S.ball, P=[[b.x,b.y,b.z],[P1-.3,GY,1.1],[P2+.3,GY,1.1]];
+  if(mode==='ended') return {fx:(b.x+GX)/2,fy:Math.max(GY+1,b.y),ux:cam.ux,uy:cam.uy,d:fitDist(GX,GY+1,cam.ux,cam.uy,P,3.5)};
+  S.team.forEach(p=>{ if(mode==='aim'||hyp(p.x-b.x,p.y-b.y)<9) P.push([p.x,p.y,1.6]); });
+  S.riv.forEach(p=>{ if(hyp(p.x-b.x,p.y-b.y)<7) P.push([p.x,p.y,1.6]); });
+  let ux=cam.ux, uy=cam.uy;
+  if(mode==='aim'){
+    const tx=b.y>GY+1.2?GX:W/2, ty=b.y>GY+1.2?GY:10;
+    const dx=tx-b.x, dy=ty-b.y, d=hyp(dx,dy)||1; ux=dx/d; uy=dy/d;
+  }
+  return {fx:b.x,fy:b.y,ux,uy,d:fitDist(b.x,b.y,ux,uy,P,mode==='aim'?4.2:5)};
+}
+function updCam(dt){
+  const t=camTarget();
+  if(snapCam){ cam={...t}; snapCam=false; }
+  else{
+    const k=1-Math.exp(-dt*(mode==='play'?3:2.4));
+    cam.fx+=(t.fx-cam.fx)*k; cam.fy+=(t.fy-cam.fy)*k; cam.d+=(t.d-cam.d)*k;
+    cam.ux+=(t.ux-cam.ux)*k; cam.uy+=(t.uy-cam.uy)*k; const n=hyp(cam.ux,cam.uy)||1; cam.ux/=n; cam.uy/=n;
+  }
+  if(!S.lv){ const a=performance.now()/9000; cam.ux=Math.sin(a)*.5; cam.uy=-Math.cos(a*.7)*.3-.8; const n=hyp(cam.ux,cam.uy); cam.ux/=n; cam.uy/=n; }
+  setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d);
+}
+function resize(){
+  const r=stage.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
+  renderer.setSize(r.width,r.height,false);
+  const asp=r.width/r.height, fov=clamp(2*Math.atan(Math.tan(31*Math.PI/180)/asp)*180/Math.PI,48,88);
+  for(const c of [camera,probe]){ c.aspect=asp; c.fov=fov; c.updateProjectionMatrix(); }
+  c2d.width=r.width*dpr; c2d.height=r.height*dpr; g2.setTransform(dpr,0,0,dpr,0,0);
+  view.w=r.width; view.h=r.height; snapCam=true;
+}
+const view={w:1,h:1};
+
+// --- del trazo a la jugada ---
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function aimFromStroke(st){
+  const p=st.pts, n=p.length; if(n<2) return null;
+  const s0=p[0], e=p[n-1], chord=hyp(e[0]-s0[0],e[1]-s0[1]); if(chord<26) return null;
+  const pxms=st.len/Math.max(80,st.t1-st.t0)/(Math.min(view.w,view.h)/400);
+  const pw=clamp((pxms-.3)/1.5,0,1);
+  // arco: cuánto sube el trazo por encima de la cuerda, en pantalla
+  let nx=(e[1]-s0[1])/chord, ny=-(e[0]-s0[0])/chord; if(ny>0){nx=-nx;ny=-ny}
+  let bul=0; for(const q of p){ bul=Math.max(bul,(q[0]-s0[0])*nx+(q[1]-s0[1])*ny); }
+  const arc=bul/chord;
+  ndc.set(e[0]/view.w*2-1,-(e[1]/view.h)*2+1); ray.setFromCamera(ndc,camera);
+  const o=ray.ray.origin, d=ray.ray.direction, b=S.ball;
+  if(b.y>GY+.5 && d.z<0){
+    const t=(GY-o.z)/d.z, hx=o.x+d.x*t, hz=o.y+d.y*t;
+    if(t>0 && hx>P1-.9 && hx<P2+.9 && hz>-.15 && hz<1.9){
+      const h=Math.max(0,hz), dx=hx-b.x, dy=GY-b.y, dist=hyp(dx,dy), vh=12+pw*16, tt=dist/vh;
+      const vz=h>.14?(h-.02+4.9*tt*tt)/tt:0;
+      return {vx:dx/dist*vh,vy:dy/dist*vh,vz,kind:'Tiro',pw,tx:hx,ty:GY,th:h,shot:true};
+    }
+  }
+  if(d.y>=0) return null;
+  const t=-o.y/d.y, gx=clamp(o.x+d.x*t,.15,W-.15), gy=clamp(o.z+d.z*t,.15,L-.1);
+  const dx=gx-b.x, dy=gy-b.y, dist=hyp(dx,dy); if(dist<.6) return null;
+  if(arc>.14){
+    const H=clamp((arc-.14)*8+.7,.7,2.2), vz=Math.sqrt(19.6*H), tf=2*vz/9.8, vh=clamp(dist/tf*(.8+pw*.35),3,28);
+    return {vx:dx/dist*vh,vy:dy/dist*vh,vz,kind:'Pase por el aire',pw,tx:gx,ty:gy,th:0,H};
+  }
+  const vend=3+pw*12; let v0=Math.sqrt(vend*vend+7.2*dist);
+  for(let i=0;i<3;i++){ const vm=(v0+vend)/2; v0=Math.sqrt(vend*vend+2*(3+.004*vm*vm)*dist); }
+  v0=Math.min(v0,28);
+  return {vx:dx/dist*v0,vy:dy/dist*v0,vz:0,kind:pw>.6?'Pase tenso':pw>.25?'Pase':'Pase suave',pw,tx:gx,ty:gy,th:0};
+}
+function showAim(){
+  const chip=$('chip');
+  if(!aim){ chip.style.display='none'; ring.visible=false; for(let i=0;i<NDOT;i++){ tmpM.makeScale(0,0,0); dots.setMatrixAt(i,tmpM); } dots.instanceMatrix.needsUpdate=true; return; }
+  const {pts,cross}=predict(aim.vx,aim.vy,aim.vz), step=Math.max(1,Math.ceil(pts.length/NDOT));
+  let k=0;
+  for(let i=1;i<pts.length&&k<NDOT;i+=step,k++){ const q=pts[i];
+    tmpM.makeTranslation(q[0],q[2]+.04,q[1]); dots.setMatrixAt(k,tmpM); dots.setColorAt(k,q[2]>.05?cY:cW); }
+  for(;k<NDOT;k++){ tmpM.makeScale(0,0,0); dots.setMatrixAt(k,tmpM); }
+  dots.instanceMatrix.needsUpdate=true; if(dots.instanceColor) dots.instanceColor.needsUpdate=true;
+  ring.visible=true;
+  if(aim.shot){ ring.position.set(aim.tx,Math.max(.12,aim.th),GY+.02); ring.rotation.set(0,0,0); ring.material.color.set(aim.th>=CB?'#ff5a5a':'#ffc61a'); }
+  else { ring.position.set(aim.tx,.02,aim.ty); ring.rotation.set(-Math.PI/2,0,0); ring.material.color.set('#ffc61a'); }
+  const sp=hyp(aim.vx,aim.vy,aim.vz);
+  let txt=`${aim.kind} · ${Math.round(sp*3.6)} km/h`;
+  if(aim.shot) txt+= aim.th>=CB?' · <span class="w">por encima del larguero</span>': aim.vz?` · a ${aim.th.toFixed(2).replace('.',',')} m`:' · raso';
+  else if(aim.H) txt+=` · ${aim.H.toFixed(1).replace('.',',')} m de altura`;
+  chip.innerHTML=txt; chip.style.display='block';
+  $('read').textContent='Fuerza '+Math.round(aim.pw*100)+' %';
+  void cross;
+}
+
+// ---------- juego ----------
+function load(i){
+  lvIdx=i; const lv=LEVELS[i];
+  S={lv,
+    team:lv.team.map(p=>({x:p.x,y:p.y,n:p.n,runs:p.runs||[]})),
+    riv:lv.riv.map(p=>({x:p.x,y:p.y,m:p.m,t:p.t,hx:p.x,hy:p.y,react:0})),
+    gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,arms:false,react:0,read:false,cd:0},
+    ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,inNet:false},
+    carrier:0,clears:0,kicks:[],ignore:-1,ignT:0,playT:0,goalX:null,result:null};
+  placeBall(); gkIdeal(true); buildFigures();
+  figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
+  figs.riv.forEach((f,j)=>{f.lx=S.riv[j].x;f.ly=S.riv[j].y});
+  if(figs.gk) poseKeeper(0,true);
+  $('hTitle').textContent=lv.name; $('hSub').textContent=lv.cat;
+  renderGoals(); updKicks(); aim=null; showAim(); snapCam=true;
+}
+function placeBall(){
+  const c=S.team[S.carrier], b=S.ball;
+  const dx=GX-c.x, dy=GY-c.y, d=hyp(dx,dy)||1;
+  b.x=c.x+dx/d*.8+dy/d*.25; b.y=c.y+dy/d*.8-dx/d*.25; b.z=b.vx=b.vy=b.vz=0; b.inNet=false;
+}
+function kick(a){
+  const b=S.ball, sp=hyp(a.vx,a.vy);
+  S.kicks.push({from:S.carrier,x:b.x,y:b.y,lift:a.vz>0,board:0,sp});
+  b.vx=a.vx; b.vy=a.vy; b.vz=a.vz; b.z=a.vz>0?.02:0;
+  S.ignore=S.carrier; S.ignT=.35; S.playT=0; S.clears=0;
+  S.gk.react=S.lv.gk.react+.16; S.gk.read=true;   // reflejos ralentizados para el prototipo
+  S.riv.forEach(r=>r.react=.25);
+  mode='play'; $('hint').style.display='none'; updKicks();
+  aim=null; showAim(); $('read').textContent='Jugada en marcha…';
+}
+function receive(i){
+  S.carrier=i; mode='aim'; placeBall(); gkIdeal(true);
+  S.riv.forEach(r=>{r.hx=r.x;r.hy=r.y});
+  $('read').textContent='Pausa: dibuja tu jugada';
+}
+function finish(goal,msg){
+  if(mode==='ended') return;
+  mode='ended'; endT=goal?1.8:1.3; S.result={goal,msg};
+  const big=$('big'); big.textContent=goal?'¡GOL!':msg; big.classList.toggle('f',!goal); big.style.display='block';
+}
+function showResult(){
+  $('big').style.display='none';
+  const {goal,msg}=S.result, st=stars(goal), n=st.filter(Boolean).length;
+  if(goal){ best[lvIdx]=Math.max(best[lvIdx]||0,n); saveBest(); stat(lvIdx).goles++; }
+  else { const f=stat(lvIdx).fallos; f[msg]=(f[msg]||0)+1; }
+  saveStats();
+  renderGoals(st);
+  $('rTitle').textContent=goal?'¡GOL!':'Jugada perdida';
+  $('rMsg').textContent=goal?(n===3?'Tres estrellas. Jugada de manual.':'Gol. Repite para sacar las tres estrellas.'):msg;
+  $('rStars').innerHTML=[0,1,2].map(i=>`<span class="${st[i]?'':'off'}">★</span>`).join('');
+  $('bNext').style.display=goal&&lvIdx<LEVELS.length-1?'block':'none';
+  show('ovRes');
+}
+function update(dt){
+  if(mode!=='play'&&mode!=='ended') return;
+  const b=S.ball, ev={};
+  for(let s=0;s<4;s++){
+    const ox=b.x, oy=b.y; stepBall(b,dt/4,ev);
+    if(mode==='play' && !b.inNet) gkSave(ox,oy,ev);
+    if(ev.goal!==undefined && mode==='play'){ S.goalX=ev.goal; finish(true); }
+  }
+  if(mode!=='play'){ endT-=dt; if(endT<=0 && !$('ovRes').classList.contains('show')) showResult(); return; }
+  const last=S.kicks[S.kicks.length-1];
+  if(ev.board) last.board++;
+  S.ignT-=dt; S.playT+=dt; S.gk.react-=dt; S.gk.cd=(S.gk.cd||0)-dt;
+  if(S.gk.read && S.gk.react<=0){ S.gk.read=false; gkDecide(last); }
+  gkIdeal(false,dt); updatePlayers(dt);
+  if(ev.out) return finish(false,'La bola se ha ido a tu campo');
+  const sp=hyp(b.vx,b.vy);
+  for(const r of S.riv){ const d=hyp(r.x-b.x,r.y-b.y);
+    if(b.z<.55 && d<.85 && sp<17) return finish(false,sp<2.5?'Bola perdida: la recoge el rival':'Interceptada');
+    if(b.z<.55 && d<.45 && !(r.cd>0)){ const s0=Math.sign((b.x-r.x)*b.vy-(b.y-r.y)*b.vx)||1, c=Math.cos(1.1), sn=Math.sin(1.1)*s0;
+      const nvx=(b.vx*c-b.vy*sn)*.35, nvy=(b.vx*sn+b.vy*c)*.35; b.vx=nvx; b.vy=nvy; r.cd=.5; } }
+  if(b.z<.7 && sp<23){ for(let i=0;i<S.team.length;i++){ if(i===S.ignore&&S.ignT>0) continue;
+    const p=S.team[i]; if(hyp(p.x-b.x,p.y-b.y)<.8){ receive(i); return; } } }
+  if(sp<2.5 && b.z<.3 && hyp(S.gk.x-b.x,S.gk.y-b.y)<.75) return finish(false,'El portero se queda el rechace');
+  if(S.playT>8) return finish(false,'Bola perdida');
+}
+function sync(dt){
+  if(S.lv){
+    const b=S.ball;
+    S.team.forEach((p,i)=>poseSkater(figs.team[i],p,mode==='aim'&&i===S.carrier&&aim?{x:aim.tx,y:aim.ty}:b,dt));
+    S.riv.forEach((p,i)=>poseSkater(figs.riv[i],p,b,dt));
+    poseKeeper(dt);
+    ballMesh.visible=blob.visible=true;
+    ballMesh.position.set(b.x,b.z+.06,b.y);
+    ballMesh.rotation.x+=b.vy*dt/.06; ballMesh.rotation.z-=b.vx*dt/.06;
+    blob.position.set(b.x,.004,b.y); const s=1+b.z*.8; blob.scale.set(s,1,s); blob.material.opacity=.45/(1+b.z*1.5);
+  } else { ballMesh.visible=blob.visible=false; }
+}
+// trazo del dedo
+function draw2d(){
+  g2.clearRect(0,0,view.w,view.h);
+  if(!stroke||stroke.pts.length<2) return;
+  const col=aim?(aim.shot?(aim.th>=CB?'#ff5a5a':'#ffc61a'):'#ffffff'):'rgba(255,255,255,.5)';
+  g2.lineCap='round'; g2.lineJoin='round';
+  g2.strokeStyle='rgba(7,15,30,.55)'; g2.lineWidth=12; path2d(); g2.stroke();
+  g2.strokeStyle=col; g2.lineWidth=6; path2d(); g2.stroke();
+  const e=stroke.pts[stroke.pts.length-1]; g2.fillStyle=col; g2.beginPath(); g2.arc(e[0],e[1],9,0,7); g2.fill();
+}
+function path2d(){ g2.beginPath(); stroke.pts.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1])); }
+c2d.addEventListener('pointerdown',e=>{ if(mode!=='aim') return; c2d.setPointerCapture(e.pointerId);
+  const r=c2d.getBoundingClientRect(), t=performance.now();
+  stroke={rx:r.left,ry:r.top,pts:[[e.clientX-r.left,e.clientY-r.top]],t0:t,t1:t,len:0}; aim=null; showAim(); });
+c2d.addEventListener('pointermove',e=>{ if(!stroke) return;
+  const q=[e.clientX-stroke.rx,e.clientY-stroke.ry], l=stroke.pts[stroke.pts.length-1], d=hyp(q[0]-l[0],q[1]-l[1]);
+  if(d<3) return; stroke.pts.push(q); stroke.len+=d; stroke.t1=performance.now();
+  aim=aimFromStroke(stroke); showAim(); });
+c2d.addEventListener('pointerup',()=>{ if(!stroke) return; const a=aim; stroke=null; if(a&&mode==='aim') kick(a); else { aim=null; showAim(); } });
+c2d.addEventListener('pointercancel',()=>{ stroke=null; aim=null; showAim(); });
+
+// ---------- pantallas ----------
+const OVS=['ovMenu','ovIntro','ovRes','ovRules'];
+function show(id){ OVS.forEach(o=>$(o).classList.toggle('show',o===id)); }
+function menu(){
+  mode='menu'; S={}; buildFigures(); aim=null; showAim(); renderGoals(); updKicks(); snapCam=true;
+  $('big').style.display='none'; $('hTitle').textContent='Stick Hero'; $('hSub').textContent='Hoquei patins';
+  $('lvls').innerHTML=LEVELS.map((l,i)=>{ const st=best[i]||0, lock=false; // prototipo: todo abierto para probar
+    return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><small>${i+1} · ${l.cat}</small><b>${l.name}</b><span class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`; }).join('');
+  show('ovMenu');
+}
+function intro(i){
+  load(i); mode='intro'; const l=LEVELS[i];
+  $('iCat').textContent=(i+1)+' · '+l.cat; $('iName').textContent=l.name; $('iBrief').textContent=l.brief;
+  $('iObj').innerHTML=['★ Marcar','★ Como máximo '+l.max+(l.max>1?' toques':' toque'),'★ '+l.spl].map(t=>`<li>${t}</li>`).join('');
+  show('ovIntro');
+}
+function start(){ stat(lvIdx).intentos++; saveStats(); load(lvIdx); mode='aim'; show(null); $('big').style.display='none'; $('hint').style.display='block'; $('read').textContent='Pausa: dibuja tu jugada'; }
+$('lvls').addEventListener('click',e=>{ const b=e.target.closest('.lv'); if(b&&!b.disabled) intro(+b.dataset.i); });
+$('bPlay').onclick=start; $('bAgain').onclick=start; $('bRetry').onclick=()=>{ if(S.lv) start(); };
+$('bNext').onclick=()=>intro(lvIdx+1);
+$('bMenu').onclick=menu; $('bBack1').onclick=menu; $('bBack2').onclick=menu;
+$('bRules').onclick=()=>show('ovRules');
+try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
+$('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
+$('bCopy').onclick=async()=>{
+  const lines=['STICK HERO BETA · resultados',''];
+  LEVELS.forEach((l,i)=>{ const x=stats[i]; if(!x||!x.intentos) return;
+    const fl=Object.entries(x.fallos).map(([k,v])=>k+' ×'+v).join(', ');
+    lines.push(`${i+1}. ${l.name}: ${x.intentos} intentos, ${x.goles} goles, ${best[i]||0}/3 estrellas${fl?' · fallos: '+fl:''}`); });
+  if(lines.length===2) lines.push('(Aún no he jugado ningún nivel)');
+  lines.push('','Comentarios: '+($('fb').value.trim()||'—'),'',`Pantalla ${screen.width}×${screen.height} · ${navigator.userAgent}`);
+  const txt=lines.join('\n'), out=$('fbOut');
+  try{ await navigator.clipboard.writeText(txt); $('copyMsg').textContent='Copiado. Pégalo en un mensaje.'; out.style.display='none'; }
+  catch(e){ out.value=txt; out.style.display='block'; out.focus(); out.select(); $('copyMsg').textContent='No se ha podido copiar solo: mantén pulsado el texto, cópialo y pégalo en un mensaje.'; }
+}; $('bRulesOk').onclick=menu;
+
+let lt=performance.now();
+function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; update(dt); sync(dt); updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
+new ResizeObserver(resize).observe(stage);
+resize(); menu(); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
