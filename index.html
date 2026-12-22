@@ -205,7 +205,8 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
         <li>También puedes tirar de lejos durante el contraataque, pero el portero tendrá tiempo de leerlo.</li>
         <li><b>Carrera por categorías</b>: los 12 niveles se juegan en cada categoría, de Escoleta a Sénior. Al ganar el nivel 12 subes de categoría: los jugadores crecen, patinan y tiran más fuerte, pero los defensas y el portero mejoran todavía más.</li>
         <li><b>Racha infinita</b>: un contraataque detrás de otro, cada vez con más defensas y mejor portero, hasta que falles. Cada dos goles subes de categoría.</li>
-        <li>El portero rival es diestro: stick tumbado en el suelo y guante libre en la izquierda. Si le da tiempo, para con <b>paso de valla</b> o se tira en <b>pantalla</b>. No atrapa la bola: la rechaza.</li>
+        <li>El portero rival es diestro: stick tumbado en el suelo y guante libre en la izquierda. Si le da tiempo, para con <b>paso de valla</b> o se tira en <b>pantalla</b>. Con el guante libre llega arriba; con el del stick, solo hasta el hombro. En las categorías pequeñas es más bajo y sufre con las bolas altas.</li>
+        <li><b>Rechace</b>: el portero nunca retiene la bola. En las guardas o el stick sale viva; en el guante o el peto cae muerta delante de él. Tu jugador va solo a por ella: traza otra línea hacia arriba para rematar antes de que el portero se levante o vuelvan los defensas.</li>
       </ul>
       <h2 style="margin-top:14px;font-size:22px">Reglas que usa el juego</h2>
       <ul class="rules">
@@ -235,7 +236,19 @@ $('loadMsg').textContent='Prototipo de mecánica: contraataque y uno contra uno.
 const W=20, L=22, GX=10, GY=3, PW=1.7, GD=0.9, BR=0.05, CB=1.05, NET=GY-.45;
 // El corcho se comprime: cuanto más fuerte llega, menos devuelve (entre 0,48 y 0,22)
 const rest=vn=>Math.max(.22,Math.min(.48,.48-.012*Math.abs(vn)));
-const P1=GX-PW/2, P2=GX+PW/2;
+const P1=GX-PW/2, P2=GX+PW/2, TUBE=.04;
+// Materiales: e = cuánto devuelve de frente (a poca velocidad), mu = cuánta velocidad conserva al resbalar.
+// La bola de corcho se comprime en los tiros fuertes y devuelve menos, sea cual sea el material.
+const MAT={
+  palo:{e:.62,mu:1},                                     // tubo de acero
+  stick:{e:.46,mu:.9,n:'el stick'},                      // madera
+  patin:{e:.42,mu:.8,n:'el patín'},                      // metal y plástico
+  casco:{e:.4,mu:.85,n:'el casco'},                      // carcasa rígida
+  guarda:{e:.34,mu:.8,n:'las guardas'},                  // espuma densa forrada
+  guanteS:{e:.2,mu:.6,n:'el guante del stick'},
+  guante:{e:.13,mu:.5,n:'el guante'},                    // acolchado blando: la mata
+  peto:{e:.1,mu:.5,n:'el peto'}};                        // acolchado sobre el cuerpo: cae muerta
+const rebound=(m,vn)=>m.e*Math.max(.55,1-.015*Math.abs(vn));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hyp=Math.hypot;
 
@@ -257,7 +270,7 @@ function makeLevel(n,endless,c){
   c=c||0; const t=c/7, sc=CATEG[c].h/1.77;
   const r=rng(1000+n*7919+(endless?55:0)), fd=!endless&&(n===3||n===7);
   const lv={n,endless,fd,c,sc,dk:.6+.55*t,pk:.72+.28*t,sk:.62+.38*t,name:endless?'Contra '+(n+1):NAMES[n],cat:CATEG[c].name,
-    gk:{q:clamp(.3+n*.04+c*.035+(fd?.25:0),.3,.97),react:clamp(.34-n*.01-c*.015,.16,.34),spd:(3+n*.12)*(.65+.5*t),read:clamp(15+n*.55,15,21),bite:clamp(.95-n*.04-c*.03,.3,.95)},defs:[]};
+    gk:{q:clamp(.3+n*.04+c*.035+(fd?.25:0),.3,.97),react:clamp(.3-n*.008-c*.02,.08,.3),spd:(3+n*.12)*(.65+.5*t),read:clamp(15+n*.55,15,21),bite:clamp(.95-n*.04-c*.03,.3,.95)},defs:[]};
   if(!fd){ // filas de defensas separadas 4 m como mínimo; en niveles altos, filas de dos que solo dejan un hueco
     const rows=Math.min(1+Math.floor((n+1)/3),3), track=clamp(.3+n*.04,.3,.75), dbl=clamp((n-2)*.12,0,.7); let y=15.4, last=-1, prevFree=-1;
     for(let i=0;i<rows;i++){
@@ -303,10 +316,16 @@ function stepBall(b,dt,ev){
     if(b.z>CB-BR){b.z=CB-BR;b.vz=0}
     return;
   }
-  if(oy>=GY && b.y<GY && b.z<CB){
-    const t=(oy-GY)/(oy-b.y), xc=ox+(b.x-ox)*t;
-    if(xc>P1+BR*.4 && xc<P2-BR*.4){ b.inNet=true; b.y=Math.min(b.y,GY-.01); b.x=clamp(xc+(b.x-xc)*.3,P1+BR,P2-BR); ev.goal=xc; return; }
-    if(Math.abs(xc-P1)<BR+.04||Math.abs(xc-P2)<BR+.04){ b.y=GY+.01; b.vy=-b.vy*rest(b.vy)*.8; b.vx=b.vx*.6+(xc<GX?-1:1)*.4; ev.post=true; }
+  if(oy>=GY && b.y<GY && b.z<CB+.09){
+    const t=(oy-GY)/(oy-b.y), xc=ox+(b.x-ox)*t, zc=b.z+BR, R=BR+TUBE;
+    const hit=(nx,nz)=>{ const ny=Math.sqrt(Math.max(0,1-nx*nx-nz*nz)), vn=b.vx*nx+b.vy*ny+b.vz*nz;
+      if(vn<0){ const e=rebound(MAT.palo,vn); b.vx-=(1+e)*vn*nx; b.vy-=(1+e)*vn*ny; b.vz-=(1+e)*vn*nz; } ev.post=true; };
+    const pl=Math.abs(xc-P1)<R?P1:Math.abs(xc-P2)<R?P2:null;
+    if(pl!==null && zc<CB+R){ hit((xc-pl)/R,0); if(b.vy>=0){ b.y=GY+.01; return; }
+      if((xc-pl)*(GX-pl)<=0){ b.x=pl+Math.sign(pl-GX)*(.07+BR); return; } }           // roza por fuera y se va
+    else if(Math.abs(zc-CB-TUBE)<R && xc>P1 && xc<P2){ hit(0,(zc-CB-TUBE)/R); if(b.vy>=0){ b.y=GY+.01; return; }
+      if(zc>CB+TUBE){ b.z=CB+BR+.01; return; } }
+    if(xc>P1 && xc<P2 && zc<CB+TUBE){ b.inNet=true; b.y=Math.min(b.y,GY-.01); b.x=clamp(xc+(b.x-xc)*.3,P1+BR,P2-BR); ev.goal=xc; return; }
   }
   if(b.z<CB+BR && b.x>P1-.06-BR && b.x<P2+.06+BR && b.y>GY-GD-BR && b.y<GY){
     const pen=[[b.x-(P1-.06-BR),'l'],[(P2+.06+BR)-b.x,'r'],[b.y-(GY-GD-BR),'b'],[GY+.01-b.y,'f'],[CB+BR-b.z,'t']].sort((u,v)=>u[0]-v[0])[0][1];
@@ -340,22 +359,72 @@ function predict(vx,vy,vz){
 }
 
 // ---------- portero ----------
-// Portero diestro: stick en la mano derecha (lado -), guante libre en la izquierda (lado +).
-// Cobertura = intervalo en el eje lateral del portero, mirando hacia la bola.
-const GKI={
-  cuclillas:{lo:[-.55,.45],hi:[-.45,.6]},
-  media:{lo:[-.5,.8],hi:[-.4,.55]},
-  rodilla:{lo:[-.62,.58],hi:[-.45,.55]},
-  valla:{lo:[-.35,1.1],hi:[-.35,.7]},
-  pantalla1:{lo:[-.3,1.15],hi:[-.25,.85]},
-  'pantalla-1':{lo:[-1.15,.3],hi:[-.85,.25]}
+// Portero diestro: stick en la mano derecha (lado -), guante libre en la izquierda (lado +: a la derecha de la pantalla).
+// Para la bola con lo que se ve: cada pieza del cuerpo es una cápsula con su material.
+const KP={
+ cuclillas:{H:[0,.5,-.05],N:[0,1.02,.14],KL:[.22,.52,.3],FL:[.22,.06,.14],KR:[-.22,.52,.3],FR:[-.22,.06,.14],Gs:[-.42,.1,.42],Gf:[.42,.62,.3],B:[.32,.03,.5]},
+ media:{H:[0,.5,0],N:[-.05,1,.12],KL:[.38,.34,.2],FL:[.8,.07,.16],KR:[-.15,.07,.18],FR:[-.25,.08,-.32],Gs:[-.45,.1,.38],Gf:[.46,.66,.26],B:[.3,.03,.42]},
+ rodilla:{H:[0,.42,-.02],N:[-.02,.97,.14],KL:[.26,.5,.3],FL:[.3,.06,.16],KR:[-.2,.06,.16],FR:[-.3,.07,-.32],Gs:[-.44,.1,.4],Gf:[.44,.6,.3],B:[.3,.03,.48]},
+ valla:{H:[0,.42,0],N:[-.06,.94,.1],KL:[.5,.15,.06],FL:[1.04,.08,.06],KR:[-.1,.07,.16],FR:[-.2,.08,-.32],Gs:[-.48,.09,.3],Gf:[.6,.74,.2],B:[.25,.03,.36]},
+ pantalla:s=>({H:[-s*.05,.28,0],N:[-s*.28,.82,.02],KL:[s*.48,.32,.06],FL:[s*1.04,.32,.06],KR:[s*.48,.12,.1],FR:[s*1.04,.11,.1],Gs:[-s*.1,.09,.28],Gf:[s*.72,.8,.06],B:[s*.75,.03,.3]})
 };
-function gkBase(){ const d=hyp(S.ball.x-GX,S.ball.y-GY); return d<6.5?'media':d<11?'rodilla':'cuclillas'; }
-function gkInt(z){
-  const g=S.gk, k=(.55+.4*S.lv.gk.q)*(.8+.2*S.lv.sc), key=g.stance==='pantalla'?'pantalla'+g.side:g.stance;
-  const sp=hyp(S.ball.vx,S.ball.vy), iv=GKI[key][z>.4?'hi':'lo'], ex=z>.4&&g.arms?.2:0, st=z<.12?.12+(sp<9?.1:0):0;
-  const dv=g.dive&&g.stance==='pantalla'?.22:0;   // levanta el culo y tira el cuerpo en diagonal
-  return [(iv[0]-ex-st-(g.side<0?dv:0))*k,(iv[1]+ex+(sp<9&&z<.12?.06:0)+(g.side>0?dv:0))*k];
+const KEYS=['H','N','KL','FL','KR','FR','Gs','Gf','B'];
+const gkScale=()=>.86*(S.lv.sc||1);
+const gkBase=()=>{ const d=hyp(S.ball.x-GX,S.ball.y-GY); return d<6.5?'media':d<11?'rodilla':'cuclillas'; };
+const angDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+// Encara la bola, pero nunca da la espalda a la pista: como mucho 55° a cada lado, y tirado o con el tiro en el aire no gira.
+function gkFace(dt,snap){
+  const g=S.gk, b=S.ball, want=clamp(Math.atan2(b.x-g.x,Math.max(.01,b.y-g.y)),-.95,.95);
+  if(snap){ g.face=want; return; }
+  if(g.down>0||mode==='ended'||(mode==='play'&&!S.loose)||b.y<g.y+.3) return;
+  g.face+=clamp(angDiff(want,g.face),-3*dt,3*dt);
+}
+function gkPose(dt,snap){
+  const g=S.gk, q=S.lv.gk.q, T=g.stance==='pantalla'?KP.pantalla(g.side):KP[g.stance], low=g.stance==='pantalla'||g.stance==='valla';
+  if(!g.cur){ g.cur=JSON.parse(JSON.stringify(T)); }
+  const c=g.cur, f=snap?1:1-Math.exp(-dt*(low?8+12*q:9)), h=g.hand, up=h&&!low?.16*q:0;
+  for(const k of KEYS){ if(h&&!low&&((h.k==='F'&&k==='Gf')||(h.k==='S'&&(k==='Gs'||k==='B')))) continue;
+    for(let i=0;i<3;i++) c[k][i]+=(T[k][i]+(i===1&&(k==='H'||k==='N')?up:0)-c[k][i])*f; }
+  if(h&&!low){ // la mano va al punto por donde pasará la bola, a la velocidad del brazo y hasta donde da el brazo
+    const N=c.N, fr=h.k==='F', sh=[N[0]+(fr?.22:-.22),N[1]-.08,N[2]], reach=fr?.74:.6;
+    const hx=((h.px-g.x)*Math.cos(g.face)-(h.py-g.y)*Math.sin(g.face))/gkScale();   // punto fijo de la pista: si el cuerpo se desplaza, la mano no se pasa
+    let t=[hx,fr?h.y:Math.min(h.y,sh[1]),h.z];         // la del stick, como mucho a la altura del hombro
+    const d=Math.hypot(t[0]-sh[0],t[1]-sh[1],t[2]-sh[2]); if(d>reach) t=t.map((v,i)=>sh[i]+(v-sh[i])*reach/d);
+    const m=c[fr?'Gf':'Gs'], md=Math.hypot(t[0]-m[0],t[1]-m[1],t[2]-m[2]), st=(3+6*q)*(g.down>0?.6:1)*dt;
+    for(let i=0;i<3;i++) m[i]+=md<=st?t[i]-m[i]:(t[i]-m[i])/md*st;
+    if(!fr){ const B=[m[0]+.6,Math.max(.03,m[1]-.38),m[2]+.1]; for(let i=0;i<3;i++) c.B[i]+=(B[i]-c.B[i])*Math.min(1,dt*18); }
+  }
+}
+// piezas en metros de pista: [a, b, radio, material]
+function gkParts(){
+  const g=S.gk, c=g.cur, k=gkScale(), co=Math.cos(g.face), si=Math.sin(g.face);
+  const w=(x,y,z)=>[g.x+(x*co+z*si)*k,g.y+(-x*si+z*co)*k,y*k], v=a=>w(a[0],a[1],a[2]);
+  const N=c.N, H=c.H, ux=N[0]-H[0], uy=N[1]-H[1], uz=N[2]-H[2], ul=Math.hypot(ux,uy,uz)||1, hd=w(N[0]+ux/ul*.17,N[1]+uy/ul*.17,N[2]+uz/ul*.17);
+  const a=Math.atan2(c.B[2]-c.Gs[2],c.B[0]-c.Gs[0]), bx=Math.cos(a)*.14, bz=Math.sin(a)*.14;
+  const P=[[v(c.KL),v(c.FL),.115,MAT.guarda],[v(c.KR),v(c.FR),.115,MAT.guarda],
+    [w(H[0]+.1,H[1],H[2]),v(c.KL),.085,MAT.guarda],[w(H[0]-.1,H[1],H[2]),v(c.KR),.085,MAT.guarda],
+    [w(c.FL[0],.05,c.FL[2]-.1),w(c.FL[0],.05,c.FL[2]+.12),.05,MAT.patin],[w(c.FR[0],.05,c.FR[2]-.1),w(c.FR[0],.05,c.FR[2]+.12),.05,MAT.patin],
+    [w(H[0]-.1,H[1],H[2]),w(N[0]-.1,N[1]-.06,N[2]),.15,MAT.peto],[w(H[0]+.1,H[1],H[2]),w(N[0]+.1,N[1]-.06,N[2]),.15,MAT.peto],
+    [w(N[0]+.22,N[1]-.08,N[2]),v(c.Gf),.06,MAT.peto],[w(N[0]-.22,N[1]-.08,N[2]),v(c.Gs),.06,MAT.peto],
+    [hd,hd,.15,MAT.casco],[v(c.Gf),v(c.Gf),.16,MAT.guante],[v(c.Gs),v(c.Gs),.1,MAT.guanteS],
+    [v(c.Gs),v(c.B),.03,MAT.stick],[w(c.B[0]-bx,c.B[1]+.02,c.B[2]-bz),w(c.B[0]+bx,c.B[1]+.02,c.B[2]+bz),.045,MAT.stick]];
+  for(const q of P) q[2]*=k;
+  return P;
+}
+function gkHit(P,ev){
+  const b=S.ball, z=b.z+BR; if(Math.abs(b.x-S.gk.x)>1.8||Math.abs(b.y-S.gk.y)>1.8) return;
+  for(const [A,B,r,m] of P){
+    const ex=B[0]-A[0], ey=B[1]-A[1], ez=B[2]-A[2], l2=ex*ex+ey*ey+ez*ez;
+    const t=l2?clamp(((b.x-A[0])*ex+(b.y-A[1])*ey+(z-A[2])*ez)/l2,0,1):0;
+    let nx=b.x-A[0]-ex*t, ny=b.y-A[1]-ey*t, nz=z-A[2]-ez*t; const d=Math.hypot(nx,ny,nz)||1e-6, R=r+BR;
+    if(d>=R) continue; nx/=d; ny/=d; nz/=d;
+    const vn=b.vx*nx+b.vy*ny+b.vz*nz; b.x+=nx*(R-d); b.y+=ny*(R-d); b.z=Math.max(0,b.z+nz*(R-d));
+    if(vn>=0) continue;
+    const e=rebound(m,vn);                               // de frente devuelve e; de lado conserva mu
+    b.vx=(b.vx-vn*nx)*m.mu-e*vn*nx; b.vy=(b.vy-vn*ny)*m.mu-e*vn*ny; b.vz=(b.vz-vn*nz)*m.mu-e*vn*nz;
+    if(b.z<=0&&b.vz<0) b.vz=0;
+    if(vn<-1.5) ev.save=m;
+  }
 }
 function gkIdeal(snap,dt){
   const b=S.ball, g=S.gk; let ax=GX;
@@ -364,41 +433,30 @@ function gkIdeal(snap,dt){
   const dx=b.x-ax, dy=Math.max(.3,b.y-GY), d=hyp(dx,dy);
   const out=mode==='play'?.6:Math.min(.6+.35*clamp((9-d)/3.5,0,1),d-1.8);   // pasito adelante para cerrar ángulo
   const tx=clamp(ax+dx/d*out,P1-.15,P2+.15), ty=GY+Math.max(.2,dy/d*out);
-  if(snap){ g.x=tx; g.y=ty; g.arms=false; g.side=1; g.down=0; g.feint=0; g.dive=false; if(!S.lv.set) g.stance=gkBase(); return; }
+  if(snap){ g.x=tx; g.y=ty; g.hand=null; g.side=1; g.down=0; g.feint=0; if(!S.lv.set) g.stance=gkBase(); return; }
   if(g.down>0){ const st=Math.min(g.slide||0,3.2*dt); g.x=clamp(g.x+(g.dvx||0)*st,P1-.35,P2+.35); g.y=Math.max(GY+.15,g.y+(g.dvy||0)*st); g.slide=(g.slide||0)-st; return; }
-  if(g.react>0) return;
+  if(g.react>0||(S.loose&&g.down>0)) return;
   const mx=tx-g.x, my=ty-g.y, md=hyp(mx,my), st=S.lv.gk.spd*.8*dt;
   if(md<=st){g.x=tx;g.y=ty}else{g.x+=mx/md*st;g.y+=my/md*st}
 }
-// Si le da tiempo, el portero lee el tiro: arriba sube los brazos, raso al lado del guante libre hace
-// paso de valla, raso al lado del stick se tira en pantalla.
-function gkDecide(last){
-  const b=S.ball, g=S.gk, sp=hyp(b.vx,b.vy); if(g.down>0||sp<2||last.sp>S.lv.gk.read*.85) return;
-  const ux=b.vx/sp, uy=b.vy/sp, t=(g.x-b.x)*ux+(g.y-b.y)*uy; if(t<0) return;
-  const px=b.x+ux*t, py=b.y+uy*t, lat=(px-g.x)*(-uy)+(py-g.y)*ux, tt=t/sp, zp=b.z+b.vz*tt-4.9*tt*tt;
-  if(zp>.45){ g.arms=true; return; }                       // levantadas y picaditas: guantes arriba
-  if(Math.abs(lat)<.3) return;
+// Si le da tiempo, el portero lee por dónde pasará la bola (con más error cuanto peor es) y elige: raso = piernas, alto = manos.
+function gkDecide(){
+  const b=S.ball, g=S.gk, q=S.lv.gk.q, sp=hyp(b.vx,b.vy), k=gkScale(); if(sp<2) return;
+  const ux=b.vx/sp, uy=b.vy/sp, t=(g.x-b.x)*ux+(g.y-b.y)*uy-.2; if(t<0) return;
+  const err=()=>(Math.random()+Math.random()-1)*(1-q)*.5, tt=t/sp, px=b.x+ux*t, py=b.y+uy*t;
+  const co=Math.cos(g.face), si=Math.sin(g.face), dx=px-g.x, dy=py-g.y;
+  const lat=dx*co-dy*si+err(), dep=clamp((dx*si+dy*co)/k,.15,.45), zp=Math.max(0,b.z+b.vz*tt-(b.z>0||b.vz>0?4.9*tt*tt:0))+BR+err()*.6;
+  const sh=(g.cur.N[1]-.08)*k;                           // altura de su hombro: depende de la estatura
+  if(zp>.36*k/.86||g.down>0){                            // alta: manos (tirado en el suelo solo le quedan las manos)
+    const stick=lat<-.12&&zp<=sh+.1;
+    g.hand={k:stick?'S':'F',px:g.x+lat*co,py:g.y-lat*si,y:zp/k,z:dep}; return; }
+  if(Math.abs(lat)<.22) return;
   const s=lat>0?1:-1, ox=b.x-GX;
-  if(Math.abs(ox)<2.5){ g.stance='pantalla'; g.side=s; return; }   // tiro centrado: pantalla para ocupar el máximo
-  if(s===Math.sign(ox)){ if(s>0) g.stance='valla'; else { g.stance='pantalla'; g.side=-1; } }   // primer palo
-  else { g.stance='pantalla'; g.side=s; g.dive=true; }      // segundo palo: se estira en diagonal
+  g.side=s; g.stance=(Math.abs(ox)>=2.5&&s===Math.sign(ox)&&s>0)||(s>0&&Math.random()<.35)?'valla':'pantalla';
+  g.down=gkRecover(); g.dvx=co*s; g.dvy=-si*s;           // se tira: si da rechace, está vencido hasta que se levanta
+  g.slide=clamp(Math.abs(lat)-.75*k,0,.35);              // segundo palo: se estira en diagonal
 }
-function gkSave(ox,oy,ev){
-  const b=S.ball, g=S.gk, sp=hyp(b.vx,b.vy); if(sp<1||b.z>1.15||g.cd>0) return;
-  const ux=b.vx/sp, uy=b.vy/sp;
-  if((GX-g.x)*ux+(GY-g.y)*uy<=0) return;            // solo bolas que van hacia la portería, no rechaces ni despejes
-  const a0=(g.x-ox)*ux+(g.y-oy)*uy, a1=(g.x-b.x)*ux+(g.y-b.y)*uy;
-  if(!(a0>0&&a1<=0)) return;
-  const lat=(b.x-g.x)*(-uy)+(b.y-g.y)*ux, iv=gkInt(b.z);   // + = lado del guante libre
-  if(lat>iv[0]-BR && lat<iv[1]+BR){
-    const s=lat>0?1:-1, lx=-uy, ly=ux;
-    const out=1.2+sp*.12;   // las protecciones amortiguan: sale despacio, nunca la retiene
-    const rx=-ux*.55+lx*s*.85, ry=-uy*.55+ly*s*.85, rn=hyp(rx,ry);
-    b.x-=ux*(.04-a1); b.y-=uy*(.04-a1);               // la bola queda delante del portero, no detrás
-    b.vx=rx/rn*out; b.vy=ry/rn*out; b.vz=b.z>.4?.8:0; b.z=Math.min(b.z,.3);
-    g.react=.15; g.cd=.35; ev.save=true;
-  }
-}
+const gkRecover=()=>(1.5-.85*S.lv.gk.q)*(.9+Math.random()*.2);
 
 // ---------- reglas de nivel ----------
 function stars(goal){
@@ -556,20 +614,12 @@ function makeSkater(team,n){
   return {root,body,legs,ph:Math.random()*6,lx:0,ly:0};
 }
 // Puntos clave del portero (x = su izquierda / guante libre, y = altura, z = hacia la bola)
-const KP={
- cuclillas:{H:[0,.5,-.05],N:[0,1.02,.14],KL:[.22,.52,.3],FL:[.22,.06,.14],KR:[-.22,.52,.3],FR:[-.22,.06,.14],Gs:[-.42,.1,.42],Gf:[.42,.62,.3],B:[.32,.03,.5]},
- media:{H:[0,.5,0],N:[-.05,1,.12],KL:[.38,.34,.2],FL:[.8,.07,.16],KR:[-.15,.07,.18],FR:[-.25,.08,-.32],Gs:[-.45,.1,.38],Gf:[.46,.66,.26],B:[.3,.03,.42]},
- rodilla:{H:[0,.42,-.02],N:[-.02,.97,.14],KL:[.26,.5,.3],FL:[.3,.06,.16],KR:[-.2,.06,.16],FR:[-.3,.07,-.32],Gs:[-.44,.1,.4],Gf:[.44,.6,.3],B:[.3,.03,.48]},
- valla:{H:[0,.42,0],N:[-.06,.94,.1],KL:[.5,.15,.06],FL:[1.04,.08,.06],KR:[-.1,.07,.16],FR:[-.2,.08,-.32],Gs:[-.48,.09,.3],Gf:[.6,.74,.2],B:[.25,.03,.36]},
- pantalla:s=>({H:[-s*.05,.28,0],N:[-s*.28,.82,.02],KL:[s*.48,.32,.06],FL:[s*1.04,.32,.06],KR:[s*.48,.12,.1],FR:[s*1.04,.11,.1],Gs:[-s*.1,.09,.28],Gf:[s*.72,.8,.06],B:[s*.75,.03,.3]})
-};
-const KEYS=['H','N','KL','FL','KR','FR','Gs','Gf','B'];
 const unitBox=new THREE.BoxGeometry(1,1,1);
 function orientBox(m,a,b,w,d){ orient(m,a,b,1); m.scale.set(w,m.scale.y,d); }
 function makeKeeper(){
   const root=new THREE.Group(); scene.add(root);
   const navy=M('#c7362a'), pad=M('#e9c58f'), white=M('#ffffff'), mk=(mat,geo)=>{ const m=new THREE.Mesh(geo||unitBox,mat); root.add(m); return m; };
-  const k={root,cur:JSON.parse(JSON.stringify(KP.cuclillas)),
+  const k={root,
     torso:mk(navy), band:mk(M('#ff7a12')),
     head:mk(white,new THREE.SphereGeometry(.15,14,10)),
     mask:mk(new THREE.MeshBasicMaterial({color:'#2a1a12',wireframe:true}),new THREE.BoxGeometry(.2,.17,.06)),
@@ -617,14 +667,10 @@ function poseSkater(f,p,face,dt){
   f.legs[0].rotation.x=a; f.legs[1].rotation.x=-a; f.legs[0].rotation.z=-.08; f.legs[1].rotation.z=.08;
   f.body.position.y=Math.abs(Math.sin(f.ph))*.03*Math.min(1,sp/3);
 }
-function poseKeeper(dt,snap){
-  const g=S.gk, k=figs.gk, b=S.ball;
-  k.root.position.set(g.x,0,g.y); k.root.rotation.y=Math.atan2(b.x-g.x,b.y-g.y);
-  const T=g.stance==='pantalla'?KP.pantalla(g.side):(KP[g.stance]||KP.cuclillas);
-  const f=snap?1:1-Math.exp(-dt*(g.stance==='pantalla'||g.stance==='valla'?16:9));
-  for(const key of KEYS) for(let i=0;i<3;i++) k.cur[key][i]+=(T[key][i]-k.cur[key][i])*f;
-  const c=k.cur, v=a=>V3(a[0],a[1],a[2]);
-  if(g.arms){ c.Gf[1]+=(1.05-c.Gf[1])*f; }
+function poseKeeper(){
+  const g=S.gk, k=figs.gk;
+  k.root.position.set(g.x,0,g.y); k.root.rotation.y=g.face;
+  const c=g.cur, v=a=>V3(a[0],a[1],a[2]);
   const H=v(c.H), N=v(c.N);
   orientBox(k.torso,H,N,.48,.3);
   k.band.position.copy(H).lerp(N,.75); k.band.quaternion.copy(k.torso.quaternion); k.band.scale.set(.49,.08,.31);
@@ -663,6 +709,7 @@ function camTarget(){
   const c=S.team[0], b=S.ball;
   if(mode==='play'||mode==='ended'){
     const goal=mode==='ended'&&S.result&&S.result.goal;
+    if(S.loose&&!goal) return {fx:(c.x+b.x)/2,fy:Math.max(GY+1.6,(c.y+b.y)/2),ux:cam.ux,uy:cam.uy,d:3};
     return {fx:goal?GX:(b.x+GX)/2,fy:goal?GY+1.2:Math.max(GY+1.4,(b.y+GY)/2+.8),ux:cam.ux,uy:cam.uy,d:goal?3.2:4};
   }
   const gx=GX-c.x, gy=GY-c.y, gl=hyp(gx,gy)||1;
@@ -701,14 +748,14 @@ function load(i){
   lvIdx=i; const c=endless?Math.min(7,Math.floor(streak/2)):curCat, lv=makeLevel(endless?streak:i,endless,c);
   const sx=lv.fd?GX:LANES[1], sy=lv.fd?GY+7.4+.5:21;
   S={lv,team:[{x:sx,y:sy,n:10}],riv:lv.defs.map(d=>({x:LANES[d.lane],y:d.y,track:d.track,home:LANES[d.lane],range:d.pair?1.2:3,ph:Math.random()*6.3,react:0,gone:false})),
-    gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,arms:false,react:0,read:false,cd:0,down:0},
+    gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,face:0,cur:null,hand:null,react:0,read:false,down:0},
     ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,inNet:false},
-    lane:1,tx:sx,ts:1,feints:0,bit:false,bites:0,fdWait:lv.fd,kicks:[],shot:null,saved:false,goalX:null,result:null,playT:0};
-  placeBall(); gkIdeal(true); S.gk.stance='cuclillas';
+    lane:1,tx:sx,ts:1,feints:0,bit:false,bites:0,fdWait:lv.fd,kicks:[],shot:null,saved:false,goalX:null,result:null,playT:0,loose:false,looseT:0,ctrl:false,buf:null,rebs:0};
+  placeBall(); gkIdeal(true); S.gk.stance='cuclillas'; gkFace(0,true); gkPose(0,true);
   buildFigures();
   figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
   figs.riv.forEach((f,j)=>{f.lx=S.riv[j].x;f.ly=S.riv[j].y});
-  if(figs.gk) poseKeeper(0,true);
+  if(figs.gk) poseKeeper();
   $('hTitle').textContent=lv.name; $('hSub').textContent=lv.cat+(endless?' · racha':'');
   renderGoals(); updKicks(); aim=null; showAim(); snapCam=true; vignette(false);
 }
@@ -741,7 +788,7 @@ function feint(side){
 }
 function shotFrom(s){
   const b=S.ball, vh=(13+s.pw*15)*S.lv.sk, dx=s.tx-b.x, dy=GY-b.y, dist=hyp(dx,dy)||1, tt=dist/vh;
-  return {vx:dx/dist*vh,vy:dy/dist*vh,vz:s.th>.14?(s.th-.02+4.9*tt*tt)/tt:0};
+  return {vx:dx/dist*vh,vy:dy/dist*vh,vz:s.th>.14?(s.th-Math.max(.02,b.z)+4.9*tt*tt)/tt:0};
 }
 // Gesto hacia arriba: inclinación = lado de la portería, longitud = altura, velocidad = fuerza
 function readShot(dx,dy,len,dur){
@@ -754,9 +801,9 @@ function readShot(dx,dy,len,dur){
 function kick(a){
   const b=S.ball, sp=hyp(a.vx,a.vy);
   S.kicks.push({x:b.x,y:b.y,lift:a.vz>0,board:0,sp});
-  b.vx=a.vx; b.vy=a.vy; b.vz=a.vz; b.z=a.vz>0?.02:0;
-  S.playT=0; S.fdWait=false;
-  S.gk.react=S.lv.gk.react; S.gk.read=true;
+  b.vx=a.vx; b.vy=a.vy; b.vz=a.vz; b.z=a.vz>0?Math.max(.02,b.z):b.z;
+  S.playT=0; S.fdWait=false; S.loose=false; S.ctrl=false; S.buf=null;
+  S.gk.react=S.lv.gk.react; S.gk.read=true; S.gk.hand=null;
   mode='play'; S.ts=Math.min(S.ts,.55); $('hint').style.display='none';
   aim=null; showAim(); $('read').textContent='';
 }
@@ -822,36 +869,66 @@ function tickRun(dt){
   // portero
   g.down=Math.max(0,g.down-dt);
   if(g.down<=0 && (g.stance==='valla'||g.stance==='pantalla')) g.stance='media';
-  if(!S.fdWait){ if(g.down<=0){ g.stance=gkBase(); g.dive=false; } gkIdeal(false,dt); }
+  if(!S.fdWait){ if(g.down<=0) g.stance=gkBase(); gkIdeal(false,dt); }
+  gkFace(dt); gkPose(dt);
   if(hyp(b.x-g.x,b.y-g.y)<1.15) return finish(false,'El portero te gana el uno contra uno');
+}
+// Rechace: la bola queda suelta. Tu jugador va solo a por ella; tú decides cuándo y dónde rematar.
+// El portero está vencido hasta que se levanta, y los defensas vuelven.
+function enterLoose(txt,msg){
+  const g=S.gk; if(!S.loose){ S.loose=true; S.looseT=0; S.rebs++; S.ctrl=false; S.buf=null; S.tx=0; const v=S.kicks.length?S.kicks[S.kicks.length-1].sp:15; g.down=Math.max(g.down,.32+gkRecover()*.4+v*.008); g.read=false; }
+  if(txt) banner(txt); $('read').textContent=(msg?msg+' ':'')+'¡Remata! Traza la línea hacia arriba';
+}
+function tickLoose(dt){
+  const c=S.team[0], b=S.ball, g=S.gk; S.looseT+=dt;
+  // tu jugador patina hasta quedar detrás de la bola, mirando a portería
+  const ax=b.x-GX, ay=Math.max(.6,b.y-GY), al=hyp(ax,ay), wx=b.x+ax/al*.5+S.tx, wy=Math.max(GY+1.5,b.y+ay/al*.5);
+  const mx=wx-c.x, my=wy-c.y, md=hyp(mx,my), st=6.8*S.lv.pk*dt; if(md>.05){ c.x+=mx/md*Math.min(st,md); c.y+=my/md*Math.min(st,md); }
+  const kx=c.x-g.x, ky=c.y-g.y, kd=hyp(kx,ky); if(kd<.95){ c.x=g.x+kx/kd*.95; c.y=g.y+ky/kd*.95; }
+  const reach=.6+.45*S.lv.sc, near=hyp(c.x-b.x,c.y-b.y)<reach&&b.z<.9*S.lv.sc;
+  if(near&&S.buf){ S.shot=S.buf; kick(shotFrom(S.buf)); return; }
+  if(near&&b.z<.1&&hyp(b.vx,b.vy)<6&&b.y>GY+.5){ S.ctrl=true; }
+  if(S.ctrl){ const f=Math.exp(-dt*9); b.vx*=f; b.vy*=f; const lx=c.x-ax/al*.5; b.x+=clamp(lx-b.x,-2.5*dt,2.5*dt); }
+  // defensas: vuelven a por la bola
+  for(const r of S.riv){ const x=b.x-r.x, y=b.y-r.y, d=hyp(x,y); if(d<.6) return finish(false,'La defensa despeja el rechace');
+    const v=4.3*S.lv.dk*dt; r.x+=x/d*Math.min(v,d); r.y+=y/d*Math.min(v,d); }
+  // portero: si llega a levantarse, saca la bola con el stick (nunca la retiene)
+  if(g.down<=0){ g.stance='media'; g.hand=null;
+    const d=hyp(b.x-g.x,b.y-g.y);
+    if(d<1.5*gkScale()+.1&&b.z<.4&&hyp(b.vx,b.vy)<7){ const s=Math.sign(b.x-GX)||1; b.vx=s*6; b.vy=2.5; b.vz=0; return finish(false,'El portero despeja el rechace'); } }
+  if(b.y<GY-.1&&!b.inNet) return finish(false,'El rechace se va detrás de la portería');
+  if(b.y>14||S.looseT>4) return finish(false,'Se escapa el rechace');
 }
 function update(rdt){
   if(mode==='run'||mode==='duel') return tickRun(rdt*S.ts);
   if(mode!=='play'&&mode!=='ended') return;
-  S.ts+=(1-S.ts)*Math.min(1,rdt*1.8);
-  const dt=rdt*S.ts, b=S.ball, ev={};
-  for(let s=0;s<4;s++){
-    const ox=b.x, oy=b.y; stepBall(b,dt/4,ev);
-    if(mode==='play' && !b.inNet) gkSave(ox,oy,ev);
-    if(ev.save) S.saved=true;
-    if(ev.goal!==undefined && mode==='play'){ S.goalX=ev.goal; finish(true); }
+  S.ts+=((S.loose&&mode==='play'?.55:1)-S.ts)*Math.min(1,rdt*(S.loose?10:1.8));
+  const dt=rdt*S.ts, b=S.ball, g=S.gk, c=S.team[0], ev={};
+  g.down=Math.max(0,g.down-dt); gkFace(dt); gkPose(dt);
+  const P=b.inNet?null:gkParts(), ns=clamp(Math.ceil(hyp(b.vx,b.vy,b.vz)*dt/.045),4,24);
+  for(let s=0;s<ns;s++){
+    stepBall(b,dt/ns,ev);
+    if(P && !b.inNet) gkHit(P,ev);
+    if(ev.goal!==undefined && mode==='play'){ S.goalX=ev.goal; if(S.rebs) banner(ev.save||ev.post?'¡Toca y entra!':'¡De rechace!'); finish(true); }
   }
   if(mode!=='play'){ endT-=rdt; if(endT<=0 && !$('ovRes').classList.contains('show')) showResult(); return; }
-  S.playT+=dt; S.gk.react-=dt; S.gk.cd=(S.gk.cd||0)-dt; S.gk.down=Math.max(0,S.gk.down-dt);
-  if(S.gk.read && S.gk.react<=0){ S.gk.read=false; gkDecide(S.kicks[S.kicks.length-1]); }
+  S.playT+=dt; g.react-=dt;
+  if(g.read && g.react<=0){ g.read=false; gkDecide(); }
+  if(ev.save){ S.saved=true; if(!S.loose) enterLoose('¡Rechace!','Rechaza con '+ev.save.n+'.'); }
+  else if(ev.post && !S.loose) enterLoose('¡Al palo!');
+  if(S.loose){ tickLoose(dt); if(mode==='play') gkIdeal(false,dt); return; }
+  // tras tirar, el jugador sigue la jugada hacia el rechace
+  c.y=Math.max(GY+2.6,c.y-2.6*S.lv.pk*dt);
   gkIdeal(false,dt);
   if(b.y<GY-.05 && !b.inNet) return finish(false,b.z>=CB-.05?'Por encima del larguero':'¡Fuera!');
-  const sp=hyp(b.vx,b.vy);
-  if(S.saved && (sp<3||S.playT>2.2)) return finish(false,'¡Parada del portero!');
-  if(ev.post && S.playT>.1 && !S.saved) S.saved=true;
-  if(sp<1||S.playT>3) return finish(false,'La bola no llega');
+  if(hyp(b.vx,b.vy)<1||S.playT>3) return finish(false,'La bola no llega');
 }
 function sync(dt){
   if(S.lv){
     const b=S.ball, c=S.team[0];
     poseSkater(figs.team[0],c,{x:GX,y:GY},dt);
     S.riv.forEach((p,i)=>poseSkater(figs.riv[i],p,c,dt));
-    poseKeeper(dt);
+    poseKeeper();
     ballMesh.visible=blob.visible=true;
     ballMesh.position.set(b.x,b.z+.06,b.y);
     ballMesh.rotation.x+=b.vy*dt/.06; ballMesh.rotation.z-=b.vx*dt/.06;
@@ -867,11 +944,12 @@ function draw2d(){
   g2.strokeStyle='#2a1a12'; g2.lineWidth=13; g2.beginPath(); P.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1])); g2.stroke();
   g2.strokeStyle=up?'#e8452c':'#2f5fd8'; g2.lineWidth=6; g2.stroke();
 }
+const canShoot=()=>mode==='duel'||(mode==='play'&&S.loose);
 c2d.addEventListener('pointerdown',e=>{
   if(mode==='ready'||mode==='run'){ c2d.setPointerCapture(e.pointerId); const r=c2d.getBoundingClientRect();
     if(mode==='ready'){ mode='run'; $('hint').style.display='none'; }
     S.drag={fx:e.clientX-r.left,px:S.tx}; return; }
-  if(mode!=='duel') return; c2d.setPointerCapture(e.pointerId);
+  if(!canShoot()) return; c2d.setPointerCapture(e.pointerId);
   const r=c2d.getBoundingClientRect(); sw={rx:r.left,ry:r.top,pts:[[e.clientX-r.left,e.clientY-r.top]],t0:performance.now(),len:0,side:false}; });
 c2d.addEventListener('pointermove',e=>{
   if(S.drag&&mode==='run'){ const r=c2d.getBoundingClientRect(); S.tx=clamp(S.drag.px+(e.clientX-r.left-S.drag.fx)*(DRAG_M/view.w)*sideX(),6.2,13.8); return; }
@@ -884,14 +962,15 @@ c2d.addEventListener('pointermove',e=>{
   if(!sw.side && dy<-28 && -dy>Math.abs(dx)*.8){ aim=readShot(dx,dy,sw.len,performance.now()-sw.t0); showAim(); } else if(aim){ aim=null; showAim(); } });
 c2d.addEventListener('pointerup',()=>{ if(S.drag){ S.drag=null; if(mode==='run') enterDuel(); return; }
   if(!sw) return; const s=sw; sw=null;
-  if(s.side||(mode!=='run'&&mode!=='duel')){ aim=null; showAim(); return; }
+  if(s.side||!canShoot()){ aim=null; showAim(); return; }
   const p0=s.pts[0], p1=s.pts[s.pts.length-1], dx=p1[0]-p0[0], dy=p1[1]-p0[1];
-  if(dy<-28 && -dy>Math.abs(dx)*.8){ const a=readShot(dx,dy,s.len,performance.now()-s.t0); S.shot=a; kick(shotFrom(a)); }
+  if(dy<-28 && -dy>Math.abs(dx)*.8){ const a=readShot(dx,dy,s.len,performance.now()-s.t0); if(mode==='play'){ S.buf=a; aim=null; showAim(); } else { S.shot=a; kick(shotFrom(a)); } }
   else { aim=null; showAim(); } });
 c2d.addEventListener('pointercancel',()=>{ sw=null; aim=null; showAim(); });
 function lateral(side){
   if(mode==='run'){ S.lane=clamp(S.lane+(side>0?1:-1),0,2); S.tx=LANES[S.lane]; }
   else if(mode==='duel') feint(side);
+  else if(mode==='play'&&S.loose) S.tx=clamp(S.tx+side*.8,-.8,.8);   // en el rechace: te abres a un lado
 }
 // ---------- pantallas ----------
 const OVS=['ovMenu','ovIntro','ovRes','ovRules'];
