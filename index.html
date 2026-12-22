@@ -134,7 +134,7 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
     <div id="vig"></div>
     <div id="banner"></div>
     <div id="big"><span></span></div>
-    <div class="hint" id="hint">Pon el dedo en la pantalla para arrancar y muévelo de lado a lado: tu jugador lo sigue. Cuando sueltes el dedo, o al dejar atrás a todos los defensas, llega el tiro a cámara lenta: traza una línea hacia arriba.</div>
+    <div class="hint" id="hint">Pon el dedo en la pantalla para arrancar y muévelo de lado a lado: tu jugador lo sigue. Cuando sueltes el dedo llega el tiro a cámara lenta: traza una línea hacia arriba. Si no lo sueltas, te comes al portero.</div>
 
     <div class="ov show" id="ovMenu"><div class="in">
       <svg class="logo" viewBox="0 0 340 190" role="img" aria-label="Stick Hero">
@@ -192,7 +192,7 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
       <h2>Cómo se juega</h2>
       <ul class="rules">
         <li><b>Contraataque</b>: pon el dedo en la pantalla para arrancar. Tu jugador (azul) patina solo hacia la portería y sigue tu dedo de lado a lado, como la pala de un Arkanoid. Esquiva a los defensas (rojos): si uno te alcanza, te roba la bola.</li>
-        <li><b>Tiro a cámara lenta</b>: cuando sueltas el dedo, o en cuanto dejas atrás a todos los defensas, todo va a cámara lenta y sigues avanzando hacia el portero. Si sueltas demasiado pronto, los defensas que queden delante aún te pueden robar.</li>
+        <li><b>Tiro a cámara lenta</b>: cuando sueltas el dedo, todo va a cámara lenta y sigues avanzando hacia el portero. Si sueltas demasiado pronto, los defensas que queden delante aún te pueden robar.</li>
         <li><b>Amagar</b>: desliza a un lado. Si el portero pica, se tira hacia ese lado y tarda en levantarse: es el momento de tirar al otro. Un portero bueno pica menos y casi nunca dos veces.</li>
         <li><b>Tirar</b>: desliza hacia arriba. Inclina el gesto hacia el lado al que quieres tirar; cuanto más largo, más alto; cuanto más rápido, más fuerte. Mientras deslizas ves dónde irá la bola. Un gesto demasiado largo o inclinado se va fuera.</li>
         <li>También puedes tirar de lejos durante el contraataque, pero el portero tendrá tiempo de leerlo.</li>
@@ -241,16 +241,16 @@ function makeLevel(n,endless){
   const lv={n,endless,fd,name:endless?'Contra '+(n+1):NAMES[n],cat:endless?'Racha infinita':CATS[n],
     gk:{q:clamp(.36+n*.045+(fd?.3:0),.36,.95),react:clamp(.34-n*.012,.2,.34),spd:clamp(2.3+n*.12,2.3,3.8),read:clamp(15+n*.55,15,21),bite:clamp(.92-n*.045,.38,.92)},defs:[]};
   if(!fd){ // filas de defensas separadas 4 m como mínimo; en niveles altos, filas de dos que solo dejan un hueco
-    const rows=Math.min(1+Math.floor((n+1)/3),3), track=clamp(.1+n*.04,.1,.5), dbl=clamp((n-2)*.12,0,.7); let y=14.8, last=-1, prevFree=-1;
+    const rows=Math.min(1+Math.floor((n+1)/3),3), track=clamp(.1+n*.04,.1,.5), dbl=clamp((n-2)*.12,0,.7); let y=15.4, last=-1, prevFree=-1;
     for(let i=0;i<rows;i++){
       let lane=Math.floor(r()*3); if(lane===last) lane=(lane+1+Math.floor(r()*2))%3; last=lane;
       if(lv.defs.length>=4) break;   // en pista nunca hay más de 4 jugadores de campo (más el portero)
       lv.defs.push({lane,y,track});
       if(r()<dbl && lv.defs.length<4){ // la fila doble deja un único hueco, siempre a un carril como mucho del hueco anterior
         const free=[0,1,2].filter(l=>l!==lane&&(prevFree<0||Math.abs(l-prevFree)<=1));
-        if(free.length){ const f=free[Math.floor(r()*free.length)], other=[0,1,2].find(l=>l!==lane&&l!==f); lv.defs.push({lane:other,y:y+.3,track:track*.5}); prevFree=f; }
+        if(free.length){ const f=free[Math.floor(r()*free.length)], other=[0,1,2].find(l=>l!==lane&&l!==f); lv.defs[lv.defs.length-1].pair=true; lv.defs.push({lane:other,y:y+.3,track:track*.5,pair:true}); prevFree=f; }
         else prevFree=-1; } else prevFree=-1;
-      y-=3.2; } }
+      y-=3.5; } }
   const d=lv.defs.length;
   lv.brief=fd?'Falta directa a 7,4 m: el portero no se mueve hasta que tocas la bola. Amaga para que se tire y tira al otro lado.'
     :`Contraataque con ${d} ${d===1?'defensa':'defensas'} en el camino. Esquívalos y gana el uno contra uno.`;
@@ -667,7 +667,7 @@ const sideX=()=>(-cam.uy>=0?1:-1);   // a qué signo de x apunta "derecha en pan
 function load(i){
   lvIdx=i; const lv=endless?makeLevel(streak,true):LEVELS[i];
   const sx=lv.fd?GX:LANES[1], sy=lv.fd?GY+7.4+.5:21;
-  S={lv,team:[{x:sx,y:sy,n:10}],riv:lv.defs.map(d=>({x:LANES[d.lane],y:d.y,track:d.track,react:0,gone:false})),
+  S={lv,team:[{x:sx,y:sy,n:10}],riv:lv.defs.map(d=>({x:LANES[d.lane],y:d.y,track:d.track,home:LANES[d.lane],range:d.pair?.8:2.2,react:0,gone:false})),
     gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,arms:false,react:0,read:false,cd:0,down:0},
     ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,inNet:false},
     lane:1,tx:sx,ts:1,feints:0,bit:false,bites:0,fdWait:lv.fd,kicks:[],shot:null,saved:false,goalX:null,result:null,playT:0};
@@ -774,8 +774,9 @@ function tickRun(dt){
   // defensas: salen a tu encuentro y se cierran hacia tu carril
   for(const r of S.riv){
     if(r.gone) continue;
-    r.y+=.8*dt;
-    if(r.y<c.y+.4 && r.y>c.y-5){ const ddx=c.x-r.x; r.x+=clamp(ddx,-1,1)*r.track*2.6*dt; }
+    // salen a tu encuentro y se desplazan para cortarte, a ritmo de patinaje defensivo (más lentos que tú de lado)
+    if(r.y<c.y+.4){ r.y+=(.8+.6*r.track)*dt;
+      if(c.y-r.y<10){ const tgt=(S.tx+c.x)/2, lat=(1.2+2.4*r.track)*dt; r.x=clamp(r.x+clamp(tgt-r.x,-lat,lat),Math.max(6,r.home-r.range),Math.min(14,r.home+r.range)); } }
     if(Math.abs(r.x-b.x)<.85 && Math.abs(r.y-b.y)<.7) return finish(false,'Te roban la bola');
     if(r.y>c.y+1.2) r.gone=true;
   }
@@ -783,8 +784,7 @@ function tickRun(dt){
   g.down=Math.max(0,g.down-dt);
   if(g.down<=0 && (g.stance==='valla'||g.stance==='pantalla')) g.stance='media';
   if(!S.fdWait){ if(g.down<=0) g.stance=hyp(b.x-GX,b.y-GY)<7.5?'media':'cuclillas'; gkIdeal(false,dt); }
-  if(mode==='run' && (c.y<=DUEL_Y || (S.riv.length && S.riv.every(r=>r.gone)))) enterDuel();
-  if(mode==='duel' && hyp(b.x-g.x,b.y-g.y)<1.15) return finish(false,'El portero te gana el uno contra uno');
+  if(hyp(b.x-g.x,b.y-g.y)<1.15) return finish(false,'El portero te gana el uno contra uno');
 }
 function update(rdt){
   if(mode==='run'||mode==='duel') return tickRun(rdt*S.ts);
