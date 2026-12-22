@@ -1,5 +1,5 @@
 // OkHero!: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
-const CACHE = 'okhero-v18';
+const CACHE = 'okhero-v19';
 const LIBS = 'stickhero-libs-1';   // motor 3D: no cambia con cada versión, no se vuelve a descargar
 const CORE = ['./', './index.html', './manifest.webmanifest', './logo.webp', './fonts/letras.woff', './fonts/kanit-500.woff', './fonts/kanit-700.woff', './fonts/kanit-800i.woff'];
 const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png', './wordmark.webp'];
