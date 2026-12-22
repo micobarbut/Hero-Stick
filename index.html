@@ -123,7 +123,7 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
     <canvas id="c2d"></canvas>
     <div id="chip"></div>
     <div id="big"><span></span></div>
-    <div class="hint" id="hint">Dibuja la jugada desde la bola. Acaba el trazo en la portería para tirar (más arriba, más alto) o en la pista para pasar. Trazo rápido, más fuerza. Trazo en arco, pase por el aire.</div>
+    <div class="hint" id="hint">Dibuja despacio el camino de tu jugador: conducirá la bola por ahí. Acaba con un trazo recto y rápido hacia la portería para tirar o hacia un compañero para pasar. Regatea para que el portero se tire y tira al otro lado.</div>
 
     <div class="ov show" id="ovMenu"><div class="in">
       <svg class="logo" viewBox="0 0 340 190" role="img" aria-label="Stick Hero">
@@ -178,11 +178,12 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
       <h2>Cómo se juega</h2>
       <ul class="rules">
         <li>El juego se pausa cuando tu equipo (azul) tiene la bola. La cámara se pone detrás de tu jugador.</li>
-        <li><b>Tiro</b>: acaba el trazo encima de la portería. El punto donde lo acabas es donde va la bola: abajo es raso, arriba es alto. Si lo acabas por encima del larguero, la bola se va fuera.</li>
-        <li><b>Pase</b>: acaba el trazo en la pista, donde quieres que llegue la bola. Puedes apuntar a la valla para jugar al rebote.</li>
-        <li><b>Fuerza</b>: depende de lo rápido que dibujes. Un trazo rápido da un tiro fuerte o un pase tenso, más difícil de interceptar.</li>
-        <li><b>Pase por el aire</b>: dibuja el trazo en arco hacia arriba y la bola pasará por encima de los sticks.</li>
-        <li>Mientras dibujas, los puntos te enseñan la trayectoria: oscuros a ras de suelo, rojos en el aire. El aro azul marca dónde acaba la bola.</li>
+        <li><b>Conducir</b>: dibuja despacio el camino. Tu jugador patinará con la bola pegada al stick siguiendo tu trazo. Si un rival o el portero llegan a la bola, te la roban.</li>
+        <li><b>Tirar o pasar</b>: acaba el trazo con un gesto recto y rápido. Si termina encima de la portería es un tiro a ese punto (abajo raso, arriba alto); si termina en la pista, la bola sale en esa dirección, hacia un compañero o a la valla. Cuanto más rápido el gesto, más fuerte.</li>
+        <li><b>Regatear al portero</b>: acércate y muévete rápido hacia un lado. Si pica, se tira a ese lado y tarda en levantarse: tira entonces al otro lado. Un trazo en zigzag sirve para engañarle.</li>
+        <li>Si no acabas con un gesto rápido, tu jugador solo conduce y luego vuelves a dibujar. Cada trazo cuenta como una jugada.</li>
+        <li>Mientras dibujas, los puntos azules marcan la conducción, los oscuros el tiro a ras de suelo y los rojos el tiro por el aire.</li>
+        <li>En el penalti no se puede conducir: solo vale el gesto de tiro.</li>
         <li>El portero rival (rojo) es diestro: stick tumbado en el suelo con la mano derecha y la izquierda libre. De lejos espera en <b>cuclillas</b>; con la bola cerca baja a <b>media salida</b>.</li>
         <li>No atrapa la bola: la rechaza y sale amortiguada. Si le da tiempo a leer el tiro, para con <b>paso de valla</b> hacia el lado del guante libre, se tira en <b>pantalla</b> hacia el lado del stick o sube los brazos si va alto. Un tiro fuerte no le deja reaccionar.</li>
       </ul>
@@ -219,7 +220,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hyp=Math.hypot;
 
 const LEVELS=[
- {name:'Primer gol',cat:'Infantil',brief:'Sin defensas. Estás lejos y el portero espera en cuclillas: acaba el trazo pegado a un palo, abajo, y dibújalo rápido.',
+ {name:'Primer gol',cat:'Infantil',brief:'Sin defensas. Conduce hacia el área, haz que el portero se tire con un quiebro y remata raso al lado contrario.',
   team:[{x:11.5,y:12.5,n:7}],riv:[],gk:{q:.42,react:.38,spd:2.2,read:16},max:1,sp:'low',spl:'Gol con tiro raso'},
  {name:'Dar y ir',cat:'Infantil',brief:'El cierre presiona la bola. Pásala al 10, el 7 arranca hacia el área y el 10 se la devuelve. El portero tendrá que desplazarse.',
   team:[{x:6,y:13,n:7,runs:[[8,7.2]]},{x:14.5,y:10,n:10,runs:[[14.5,9.5],[14,9]]}],
@@ -230,9 +231,9 @@ const LEVELS=[
  {name:'Por detrás de la portería',cat:'Juvenil',brief:'El 10 espera detrás de la portería. Dale la bola y que sirva al 4, que entra por el otro lado.',
   team:[{x:16,y:12,n:8},{x:12.8,y:1.3,n:10},{x:5,y:12,n:4,runs:[[7,7.5],[8.2,6.2]]}],
   riv:[{x:12.6,y:8,m:'ball'},{x:6,y:10,m:'mark',t:2}],gk:{q:.7,react:.25,spd:3.1,read:18},max:3,sp:'behind',spl:'Pase desde detrás de la portería'},
- {name:'Falta directa',cat:'Júnior',brief:'Décima falta de equipo del rival: falta directa a 7,4 m. El portero empieza en cuclillas y solo reacciona cuando tocas la bola.',
+ {name:'Falta directa',cat:'Júnior',brief:'Décima falta de equipo del rival: falta directa a 7,4 m. En la falta directa se puede conducir: el portero empieza en cuclillas y solo reacciona cuando tocas la bola. Engáñale y tira alto.',
   set:'fd',team:[{x:GX,y:GY+7.4,n:9}],riv:[],gk:{q:.8,react:.22,spd:3.4,read:19},max:1,sp:'lift',spl:'Gol con tiro alto'},
- {name:'Penalti decisivo',cat:'Júnior',brief:'Penalti a 5,4 m. Poca distancia, poco tiempo para el portero y poco hueco para ti.',
+ {name:'Penalti decisivo',cat:'Júnior',brief:'Penalti a 5,4 m: aquí no se puede conducir, solo el gesto de tiro. Rápido y pegado al palo.',
   set:'pen',team:[{x:GX,y:GY+5.4,n:9}],riv:[],gk:{q:.85,react:.2,spd:3.6,read:20},max:1,sp:'corner',spl:'Gol pegado al palo'},
  {name:'Contraataque 3 contra 2',cat:'Sènior',brief:'Robas en tu campo y salís tres contra dos. Abre a una banda, atrae y busca al que llega libre.',
   team:[{x:10,y:19,n:10,runs:[[10,13],[10.5,9.5]]},{x:4,y:17,n:7,runs:[[4.5,10],[6,6.8],[6.6,6.2]]},{x:16,y:17,n:11,runs:[[15.5,10],[14,6.8],[13.4,6.2]]}],
@@ -274,10 +275,14 @@ function stepBall(b,dt,ev){
     if(xc>P1+BR*.4 && xc<P2-BR*.4){ b.inNet=true; b.y=Math.min(b.y,GY-.01); b.x=clamp(xc+(b.x-xc)*.3,P1+BR,P2-BR); ev.goal=xc; return; }
     if(Math.abs(xc-P1)<BR+.04||Math.abs(xc-P2)<BR+.04){ b.y=GY+.01; b.vy=-b.vy*rest(b.vy)*.8; b.vx=b.vx*.6+(xc<GX?-1:1)*.4; ev.post=true; }
   }
-  if(b.z<CB && b.x>P1-.06-BR && b.x<P2+.06+BR && b.y>GY-GD-BR && b.y<GY){
-    if(ox<=P1-.06-BR){b.x=P1-.06-BR;b.vx=-b.vx*.3;b.vy*=.8;ev.board=true}
-    else if(ox>=P2+.06+BR){b.x=P2+.06+BR;b.vx=-b.vx*.3;b.vy*=.8;ev.board=true}
-    else if(oy<=GY-GD-BR){b.y=GY-GD-BR;b.vy=-b.vy*.3;b.vx*=.8;ev.board=true}
+  if(b.z<CB+BR && b.x>P1-.06-BR && b.x<P2+.06+BR && b.y>GY-GD-BR && b.y<GY){
+    const pen=[[b.x-(P1-.06-BR),'l'],[(P2+.06+BR)-b.x,'r'],[b.y-(GY-GD-BR),'b'],[GY+.01-b.y,'f'],[CB+BR-b.z,'t']].sort((u,v)=>u[0]-v[0])[0][1];
+    if(pen==='l'){b.x=P1-.06-BR;b.vx=-Math.abs(b.vx)*.3;b.vy*=.8}
+    else if(pen==='r'){b.x=P2+.06+BR;b.vx=Math.abs(b.vx)*.3;b.vy*=.8}
+    else if(pen==='b'){b.y=GY-GD-BR;b.vy=-Math.abs(b.vy)*.3;b.vx*=.8}
+    else if(pen==='f'){b.y=GY+.01;b.vy=Math.abs(b.vy)*.3;b.vx*=.8}
+    else {b.z=CB+BR;b.vz=Math.abs(b.vz)*.3;b.vx*=.7;b.vy*=.7}
+    ev.board=true;
   }
   if(b.x<BR){b.x=BR;b.vx=-b.vx*rest(b.vx);b.vy*=.85;ev.board=true}
   if(b.x>W-BR){b.x=W-BR;b.vx=-b.vx*rest(b.vx);b.vy*=.85;ev.board=true}
@@ -312,7 +317,7 @@ const GKI={
   'pantalla-1':{lo:[-1.15,.3],hi:[-.85,.25]}
 };
 function gkInt(z){
-  const g=S.gk, k=.45+.4*S.lv.gk.q, key=g.stance==='pantalla'?'pantalla'+g.side:g.stance;
+  const g=S.gk, k=.4+.35*S.lv.gk.q, key=g.stance==='pantalla'?'pantalla'+g.side:g.stance;
   const sp=hyp(S.ball.vx,S.ball.vy), iv=GKI[key][z>.4?'hi':'lo'], ex=z>.4&&g.arms?.2:0, st=z<.12?.12+(sp<9?.1:0):0;
   return [(iv[0]-ex-st)*k,(iv[1]+ex+(sp<9&&z<.12?.06:0))*k];
 }
@@ -321,19 +326,35 @@ function gkIdeal(snap,dt){
   if(mode==='play' && b.vy<-.5 && g.react<=0){ const t=(b.y-GY)/(-b.vy); ax=clamp(b.x+b.vx*t,P1-.3,P2+.3); }
   const dx=b.x-ax, dy=Math.max(.3,b.y-GY), d=hyp(dx,dy);
   const tx=clamp(ax+dx/d*.6,P1-.15,P2+.15), ty=GY+Math.max(.2,dy/d*.6);
-  if(snap){ g.x=tx; g.y=ty; g.arms=false; g.side=1; if(!S.lv.set) g.stance=hyp(b.x-GX,b.y-GY)<7.5?'media':'cuclillas'; return; }
+  if(snap){ g.x=tx; g.y=ty; g.arms=false; g.side=1; g.down=0; g.feint=0; if(!S.lv.set) g.stance=hyp(b.x-GX,b.y-GY)<7.5?'media':'cuclillas'; return; }
   if(g.react>0) return;
-  const mx=tx-g.x, my=ty-g.y, md=hyp(mx,my), st=S.lv.gk.spd*.8*dt;
+  const mx=tx-g.x, my=ty-g.y, md=hyp(mx,my), st=S.lv.gk.spd*.8*(g.down>0?.25:1)*dt;
   if(md<=st){g.x=tx;g.y=ty}else{g.x+=mx/md*st;g.y+=my/md*st}
 }
 // Si le da tiempo, el portero lee el tiro: arriba sube los brazos, raso al lado del guante libre hace
 // paso de valla, raso al lado del stick se tira en pantalla.
 function gkDecide(last){
-  const b=S.ball, g=S.gk, sp=hyp(b.vx,b.vy); if(sp<2||last.sp>S.lv.gk.read*.7) return;
+  const b=S.ball, g=S.gk, sp=hyp(b.vx,b.vy); if(g.down>0||sp<2||last.sp>S.lv.gk.read*.7) return;
   const ux=b.vx/sp, uy=b.vy/sp, t=(g.x-b.x)*ux+(g.y-b.y)*uy; if(t<0) return;
   const px=b.x+ux*t, py=b.y+uy*t, lat=(px-g.x)*(-uy)+(py-g.y)*ux, tt=t/sp, zp=b.z+b.vz*tt-4.9*tt*tt;
   if(zp>.45){ g.arms=true; return; }
   if(lat>.3) g.stance='valla'; else if(lat<-.3){ g.stance='pantalla'; g.side=-1; }
+}
+// Mientras conduces: si te acercas y te mueves rápido hacia un lado, el portero acaba picando y se tira a ese lado.
+// Tirado (down) no puede cambiar de postura ni casi moverse: es el momento de tirar al otro lado.
+function gkDrive(dt,cvx,cvy){
+  const g=S.gk, b=S.ball, q=S.lv.gk.q; g.down=Math.max(0,(g.down||0)-dt);
+  if(g.down<=0){
+    if(g.stance==='valla'||g.stance==='pantalla') g.stance='media';
+    else g.stance=hyp(b.x-GX,b.y-GY)<7.5?'media':'cuclillas';
+  }
+  const fx=b.x-g.x, fy=b.y-g.y, fl=hyp(fx,fy)||1, lat=(cvx*fy-cvy*fx)/fl;   // + = hacia su guante libre
+  const near=hyp(b.x-GX,b.y-GY)<5.5;
+  if(g.down<=0 && near && Math.abs(lat)>1.6) g.feint=(g.feint||0)+dt; else g.feint=Math.max(0,(g.feint||0)-dt*1.5);
+  if(g.down<=0 && g.feint>.15+.35*q){
+    g.feint=0; g.down=1.1+.4*(1-q);
+    if(lat>0) g.stance='valla'; else { g.stance='pantalla'; g.side=-1; }
+  }
 }
 function gkSave(ox,oy,ev){
   const b=S.ball, g=S.gk, sp=hyp(b.vx,b.vy); if(sp<1||b.z>1.15||g.cd>0) return;
@@ -361,10 +382,11 @@ function pathPoint(p,horizon){
   const qx=b.x+ux*t, qy=b.y+uy*t; return {x:qx,y:qy,d:hyp(p.x-qx,p.y-qy)};
 }
 function updatePlayers(dt){
-  const k=S.kicks.length, b=S.ball, slow=hyp(b.vx,b.vy)<2.5&&b.z<.3;
+  const k=S.strokes, b=S.ball, slow=hyp(b.vx,b.vy)<2.5&&b.z<.3&&mode!=='drive';
   const near=arr=>{ let bi=-1,bd=1e9; arr.forEach((p,i)=>{ if(arr===S.team&&i===S.ignore&&S.ignT>0) return; const d=hyp(p.x-b.x,p.y-b.y); if(d<bd){bd=d;bi=i} }); return bi; };
   const tChase=slow?near(S.team):-1, rChase=slow?near(S.riv):-1;
   S.team.forEach((p,i)=>{
+    if(mode==='drive'&&i===S.carrier) return;
     if(i===S.ignore && S.ignT>0){ const r=p.runs[k-1]; if(r) moveTo(p,r[0],r[1],5.5,dt); return; }
     if(i===tChase){ moveTo(p,b.x,b.y,5.5,dt); return; }
     const pp=pathPoint(p,14);
@@ -386,7 +408,7 @@ function updatePlayers(dt){
 // ---------- reglas de nivel ----------
 function stars(goal){
   const lv=S.lv, k=S.kicks, last=k[k.length-1];
-  const s=[goal, goal&&k.length<=lv.max, false];
+  const s=[goal, goal&&S.strokes<=lv.max, false];
   if(goal){
     const sp=lv.sp;
     s[2]= sp==='low'? !last.lift
@@ -402,10 +424,10 @@ function stars(goal){
 function renderGoals(live){
   const lv=S.lv; if(!lv){ $('goals').innerHTML=''; return; }
   const st=live||[false,false,false];
-  const items=['Marcar','≤ '+lv.max+(lv.max>1?' toques':' toque'),lv.spl];
+  const items=['Marcar','≤ '+lv.max+(lv.max>1?' jugadas':' jugada'),lv.spl];
   $('goals').innerHTML=items.map((t,i)=>`<i class="${st[i]?'ok':''}">★ ${t}</i>`).join('');
 }
-function updKicks(){ const n=S.kicks?S.kicks.length:0; $('kicks').textContent=n+(n===1?' toque':' toques'); }
+function updKicks(){ const n=S.strokes||0; $('kicks').textContent=n+(n===1?' jugada':' jugadas'); }
 
 // =====================================================================
 // 3D
@@ -587,7 +609,7 @@ scene.add(blob);
 // puntos de trayectoria y diana
 const NDOT=90, dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,8,6),new THREE.MeshBasicMaterial({color:'#ffffff'}),NDOT);
 dots.frustumCulled=false; scene.add(dots);
-const tmpM=new THREE.Matrix4(), cW=new THREE.Color('#2a1a12'), cY=new THREE.Color('#e8452c'), cR=new THREE.Color('#e8452c');
+const tmpM=new THREE.Matrix4(), cW=new THREE.Color('#2a1a12'), cY=new THREE.Color('#e8452c'), cR=new THREE.Color('#e8452c'), cB=new THREE.Color('#2f5fd8');
 for(let i=0;i<NDOT;i++){ tmpM.makeScale(0,0,0); dots.setMatrixAt(i,tmpM); dots.setColorAt(i,cW); }
 const ring=new THREE.Mesh(new THREE.RingGeometry(.22,.3,28),new THREE.MeshBasicMaterial({color:'#2f5fd8',transparent:true,opacity:.95,side:THREE.DoubleSide,depthTest:false}));
 ring.renderOrder=5; ring.visible=false; scene.add(ring);
@@ -687,58 +709,77 @@ function resize(){
 }
 const view={w:1,h:1};
 
-// --- del trazo a la jugada ---
+// --- del trazo a la jugada: el tramo lento es la conducción; el último tramo recto y rápido, el tiro o el pase ---
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
-function aimFromStroke(st){
-  const p=st.pts, n=p.length; if(n<2) return null;
-  const s0=p[0], e=p[n-1], chord=hyp(e[0]-s0[0],e[1]-s0[1]); if(chord<26) return null;
-  const pxms=st.len/Math.max(80,st.t1-st.t0)/(Math.min(view.w,view.h)/400);
-  const pw=clamp((pxms-.3)/1.5,0,1);
-  // arco: cuánto sube el trazo por encima de la cuerda, en pantalla
-  let nx=(e[1]-s0[1])/chord, ny=-(e[0]-s0[0])/chord; if(ny>0){nx=-nx;ny=-ny}
-  let bul=0; for(const q of p){ bul=Math.max(bul,(q[0]-s0[0])*nx+(q[1]-s0[1])*ny); }
-  const arc=bul/chord;
-  ndc.set(e[0]/view.w*2-1,-(e[1]/view.h)*2+1); ray.setFromCamera(ndc,camera);
-  const o=ray.ray.origin, d=ray.ray.direction, b=S.ball;
-  if(b.y>GY+.5 && d.z<0){
-    const t=(GY-o.z)/d.z, hx=o.x+d.x*t, hz=o.y+d.y*t;
-    if(t>0 && hx>P1-.9 && hx<P2+.9 && hz>-.15 && hz<1.9){
-      const h=Math.max(0,hz), dx=hx-b.x, dy=GY-b.y, dist=hyp(dx,dy), vh=12+pw*16, tt=dist/vh;
-      const vz=h>.14?(h-.02+4.9*tt*tt)/tt:0;
-      return {vx:dx/dist*vh,vy:dy/dist*vh,vz,kind:'Tiro',pw,tx:hx,ty:GY,th:h,shot:true};
-    }
+function castTo(sx,sy){ ndc.set(sx/view.w*2-1,-(sy/view.h)*2+1); ray.setFromCamera(ndc,camera); return ray.ray; }
+function groundAt(sx,sy){ const r=castTo(sx,sy), o=r.origin, d=r.direction; if(d.y>=-1e-4) return null; const t=-o.y/d.y; return [o.x+d.x*t,o.z+d.z*t]; }
+const FLICK=.9;   // velocidad del dedo (px/ms, normalizada a la pantalla) a partir de la cual el gesto es un tiro
+function planFromStroke(st){
+  const P=st.pts, n=P.length; if(n<2) return null;
+  const norm=Math.min(view.w,view.h)/400, e=P[n-1];
+  let f=n-1;
+  while(f>0){ const a=P[f-1], c=P[f], v=hyp(c[0]-a[0],c[1]-a[1])/Math.max(1,c[2]-a[2])/norm;
+    const dx=e[0]-a[0], dy=e[1]-a[1], sx=c[0]-a[0], sy=c[1]-a[1], cos=(dx*sx+dy*sy)/((hyp(dx,dy)*hyp(sx,sy))||1);
+    if(v<FLICK||cos<.85) break; f--; }
+  let flick=null; const tl=hyp(e[0]-P[f][0],e[1]-P[f][1]);
+  if(tl>=40 && f<n-1) flick={a:P[f],b:e,v:tl/Math.max(16,e[2]-P[f][2])/norm};
+  const pen=S.lv.set==='pen';
+  if(pen && !flick){ const t2=hyp(e[0]-P[0][0],e[1]-P[0][1]); if(t2>=40) flick={a:P[0],b:e,v:t2/Math.max(16,e[2]-P[0][2])/norm}; }
+  const route=[]; let len=0;
+  if(!pen){
+    const upto=flick?f:n-1; let last=[S.ball.x,S.ball.y];
+    for(let i=0;i<=upto;i++){ const g=groundAt(P[i][0],P[i][1]); if(!g) continue;
+      let x=clamp(g[0],.5,W-.5), y=clamp(g[1],.5,L-.6);
+      if(x>P1-.55&&x<P2+.55&&y>GY-GD-.5&&y<GY+.45) y=y>GY-GD/2?GY+.45:GY-GD-.5;   // la portería no se atraviesa
+      const d=hyp(x-last[0],y-last[1]); if(d<.3) continue;
+      if(len+d>15) break; len+=d; route.push([x,y]); last=[x,y]; }
+    if(len<.8){ route.length=0; len=0; }
   }
-  if(d.y>=0) return null;
-  const t=-o.y/d.y, gx=clamp(o.x+d.x*t,.15,W-.15), gy=clamp(o.z+d.z*t,.15,L-.1);
-  const dx=gx-b.x, dy=gy-b.y, dist=hyp(dx,dy); if(dist<.6) return null;
-  if(arc>.14){
-    const H=clamp((arc-.14)*8+.7,.7,2.2), vz=Math.sqrt(19.6*H), tf=2*vz/9.8, vh=clamp(dist/tf*(.8+pw*.35),3,28);
-    return {vx:dx/dist*vh,vy:dy/dist*vh,vz,kind:'Pase por el aire',pw,tx:gx,ty:gy,th:0,H};
+  if(!flick && !route.length) return null;
+  const end=route.length?route[route.length-1]:[S.ball.x,S.ball.y];
+  let shot=null;
+  if(flick){
+    const pw=clamp((flick.v-FLICK)/1.8,0,1), r=castTo(flick.b[0],flick.b[1]), o=r.origin, d=r.direction;
+    if(end[1]>GY+.5 && d.z<0){ const t=(GY-o.z)/d.z, hx=o.x+d.x*t, hz=o.y+d.y*t;
+      if(t>0&&hx>P1-.9&&hx<P2+.9&&hz>-.15&&hz<1.9) shot={goal:true,tx:hx,th:Math.max(0,hz),pw}; }
+    if(!shot){ const g0=groundAt(flick.a[0],flick.a[1]), g1=groundAt(flick.b[0],flick.b[1]);
+      let dx,dy; if(g0&&g1){ dx=g1[0]-g0[0]; dy=g1[1]-g0[1]; } else { dx=GX-end[0]; dy=GY-end[1]; }
+      const dl=hyp(dx,dy)||1; shot={goal:false,dx:dx/dl,dy:dy/dl,pw}; }
   }
-  const vend=3+pw*12; let v0=Math.sqrt(vend*vend+7.2*dist);
-  for(let i=0;i<3;i++){ const vm=(v0+vend)/2; v0=Math.sqrt(vend*vend+2*(3+.004*vm*vm)*dist); }
-  v0=Math.min(v0,28);
-  return {vx:dx/dist*v0,vy:dy/dist*v0,vz:0,kind:pw>.6?'Pase tenso':pw>.25?'Pase':'Pase suave',pw,tx:gx,ty:gy,th:0};
+  return {route,len,shot,end};
 }
+function shotVec(sh,from){
+  if(sh.goal){ const dx=sh.tx-from[0], dy=GY-from[1], dist=hyp(dx,dy)||1, vh=12+sh.pw*16, tt=dist/vh;
+    return {vx:dx/dist*vh,vy:dy/dist*vh,vz:sh.th>.14?(sh.th-.02+4.9*tt*tt)/tt:0}; }
+  const v=10+sh.pw*18; return {vx:sh.dx*v,vy:sh.dy*v,vz:0};
+}
+function predictFrom(from,a){ const b=S.ball, sx=b.x, sy=b.y; b.x=from[0]; b.y=from[1]; const r=predict(a.vx,a.vy,a.vz); b.x=sx; b.y=sy; return r; }
+function aimFace(pl){ if(pl.route.length) return {x:pl.route[0][0],y:pl.route[0][1]}; if(pl.shot&&pl.shot.goal) return {x:pl.shot.tx,y:GY}; const s=pl.shot; return {x:S.ball.x+(s?s.dx:0)*3,y:S.ball.y+(s?s.dy:-1)*3}; }
 function showAim(){
   const chip=$('chip');
   if(!aim){ chip.style.display='none'; ring.visible=false; for(let i=0;i<NDOT;i++){ tmpM.makeScale(0,0,0); dots.setMatrixAt(i,tmpM); } dots.instanceMatrix.needsUpdate=true; return; }
-  const {pts,cross}=predict(aim.vx,aim.vy,aim.vz), step=Math.max(1,Math.ceil(pts.length/NDOT));
-  let k=0;
-  for(let i=1;i<pts.length&&k<NDOT;i+=step,k++){ const q=pts[i];
-    tmpM.makeTranslation(q[0],q[2]+.04,q[1]); dots.setMatrixAt(k,tmpM); dots.setColorAt(k,q[2]>.05?cY:cW); }
+  let k=0; const put=(x,y,z,c)=>{ if(k>=NDOT) return; tmpM.makeTranslation(x,z+.04,y); dots.setMatrixAt(k,tmpM); dots.setColorAt(k,c); k++; };
+  let last=[S.ball.x,S.ball.y], acc=0;
+  for(const p of aim.route){ const d=hyp(p[0]-last[0],p[1]-last[1]); let t0=.5-acc;
+    while(t0<=d){ put(last[0]+(p[0]-last[0])*t0/d,last[1]+(p[1]-last[1])*t0/d,0,cB); t0+=.5; }
+    acc=d-(t0-.5); last=p; }
+  const txt=[];
+  if(aim.route.length) txt.push('Conduces '+aim.len.toFixed(1).replace('.',',')+' m');
+  ring.visible=false;
+  if(aim.shot){
+    const a=shotVec(aim.shot,aim.end), pr=predictFrom(aim.end,a).pts, step=Math.max(1,Math.ceil(pr.length/40)), kmh=Math.round(hyp(a.vx,a.vy,a.vz)*3.6);
+    for(let i=1;i<pr.length;i+=step){ const q=pr[i]; put(q[0],q[1],q[2],q[2]>.05?cY:cW); }
+    ring.visible=true;
+    if(aim.shot.goal){ ring.position.set(aim.shot.tx,Math.max(.12,aim.shot.th),GY+.02); ring.rotation.set(0,0,0); ring.material.color.set(aim.shot.th>=CB?'#e8452c':'#2f5fd8');
+      txt.push(aim.shot.th>=CB?`tiro ${kmh} km/h · <span class="w">por encima del larguero</span>`:`tiro ${kmh} km/h`+(a.vz?` a ${aim.shot.th.toFixed(2).replace('.',',')} m`:' raso')); }
+    else { const e=pr[pr.length-1]; ring.position.set(e[0],.02,e[1]); ring.rotation.set(-Math.PI/2,0,0); ring.material.color.set('#2f5fd8');
+      const gx=GX-aim.end[0], gy=GY-aim.end[1], cg=(aim.shot.dx*gx+aim.shot.dy*gy)/(hyp(gx,gy)||1);
+      txt.push((cg>.97?'tiro raso ':'pase ')+kmh+' km/h'); }
+    $('read').textContent='Fuerza '+Math.round(aim.shot.pw*100)+' %';
+  } else $('read').textContent='Solo conduces: después vuelves a dibujar';
   for(;k<NDOT;k++){ tmpM.makeScale(0,0,0); dots.setMatrixAt(k,tmpM); }
   dots.instanceMatrix.needsUpdate=true; if(dots.instanceColor) dots.instanceColor.needsUpdate=true;
-  ring.visible=true;
-  if(aim.shot){ ring.position.set(aim.tx,Math.max(.12,aim.th),GY+.02); ring.rotation.set(0,0,0); ring.material.color.set(aim.th>=CB?'#e8452c':'#2f5fd8'); }
-  else { ring.position.set(aim.tx,.02,aim.ty); ring.rotation.set(-Math.PI/2,0,0); ring.material.color.set('#2f5fd8'); }
-  const sp=hyp(aim.vx,aim.vy,aim.vz);
-  let txt=`${aim.kind} · ${Math.round(sp*3.6)} km/h`;
-  if(aim.shot) txt+= aim.th>=CB?' · <span class="w">por encima del larguero</span>': aim.vz?` · a ${aim.th.toFixed(2).replace('.',',')} m`:' · raso';
-  else if(aim.H) txt+=` · ${aim.H.toFixed(1).replace('.',',')} m de altura`;
-  chip.innerHTML=txt; chip.style.display='block';
-  $('read').textContent='Fuerza '+Math.round(aim.pw*100)+' %';
-  void cross;
+  const t=txt.join(' · '); chip.innerHTML=t.charAt(0).toUpperCase()+t.slice(1); chip.style.display='block';
 }
 
 // ---------- juego ----------
@@ -749,7 +790,7 @@ function load(i){
     riv:lv.riv.map(p=>({x:p.x,y:p.y,m:p.m,t:p.t,hx:p.x,hy:p.y,react:0})),
     gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,arms:false,react:0,read:false,cd:0},
     ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,inNet:false},
-    carrier:0,clears:0,kicks:[],ignore:-1,ignT:0,playT:0,goalX:null,result:null};
+    carrier:0,clears:0,kicks:[],strokes:0,drive:null,ignore:-1,ignT:0,playT:0,goalX:null,result:null};
   placeBall(); gkIdeal(true); buildFigures();
   figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
   figs.riv.forEach((f,j)=>{f.lx=S.riv[j].x;f.ly=S.riv[j].y});
@@ -796,6 +837,7 @@ function showResult(){
   show('ovRes');
 }
 function update(dt){
+  if(mode==='drive') return drive(dt);
   if(mode!=='play'&&mode!=='ended') return;
   const b=S.ball, ev={};
   for(let s=0;s<4;s++){
@@ -820,10 +862,27 @@ function update(dt){
   if(sp<2.5 && b.z<.3 && hyp(S.gk.x-b.x,S.gk.y-b.y)<.75) return finish(false,'El portero se queda el rechace');
   if(S.playT>8) return finish(false,'Bola perdida');
 }
+// Conducción: el jugador sigue el trazo con la bola pegada al stick; al final tira o pasa si el trazo acababa en gesto rápido.
+function drive(dt){
+  const c=S.team[S.carrier], d=S.drive, b=S.ball, px=c.x, py=c.y;
+  let step=6.2*dt;
+  while(step>0 && d.i<d.route.length){ const t=d.route[d.i], dx=t[0]-c.x, dy=t[1]-c.y, dd=hyp(dx,dy);
+    if(dd<=step){ c.x=t[0]; c.y=t[1]; step-=dd; d.i++; } else { c.x+=dx/dd*step; c.y+=dy/dd*step; step=0; } }
+  const vx=(c.x-px)/Math.max(dt,1e-3), vy=(c.y-py)/Math.max(dt,1e-3), v=hyp(vx,vy);
+  if(v>.2){ const k=Math.min(1,dt*10); d.fx+=(vx/v-d.fx)*k; d.fy+=(vy/v-d.fy)*k; const n=hyp(d.fx,d.fy)||1; d.fx/=n; d.fy/=n; }
+  b.x=c.x+d.fx*.6; b.y=c.y+d.fy*.6; b.z=0; b.vz=0; b.vx=vx; b.vy=vy;
+  gkDrive(dt,vx,vy); gkIdeal(false,dt); updatePlayers(dt);
+  for(const r of S.riv) if(hyp(r.x-b.x,r.y-b.y)<.7) return finish(false,'Te roban la bola');
+  if(hyp(S.gk.x-b.x,S.gk.y-b.y)<.75) return finish(false,'El portero te quita la bola con el stick');
+  if(d.i>=d.route.length){
+    if(d.shot) kick(shotVec(d.shot,[b.x,b.y]));
+    else { b.vx=b.vy=0; mode='aim'; S.riv.forEach(r=>{r.hx=r.x;r.hy=r.y}); $('read').textContent='Pausa: dibuja tu jugada'; }
+  }
+}
 function sync(dt){
   if(S.lv){
     const b=S.ball;
-    S.team.forEach((p,i)=>poseSkater(figs.team[i],p,mode==='aim'&&i===S.carrier&&aim?{x:aim.tx,y:aim.ty}:b,dt));
+    S.team.forEach((p,i)=>poseSkater(figs.team[i],p,mode==='aim'&&i===S.carrier&&aim?aimFace(aim):b,dt));
     S.riv.forEach((p,i)=>poseSkater(figs.riv[i],p,b,dt));
     poseKeeper(dt);
     ballMesh.visible=blob.visible=true;
@@ -832,25 +891,37 @@ function sync(dt){
     blob.position.set(b.x,.004,b.y); const s=1+b.z*.8; blob.scale.set(s,1,s); blob.material.opacity=.45/(1+b.z*1.5);
   } else { ballMesh.visible=blob.visible=false; }
 }
-// trazo del dedo
+// trazo del dedo: azul el camino que conduces, rojo el gesto final de tiro o pase
 function draw2d(){
   g2.clearRect(0,0,view.w,view.h);
   if(!stroke||stroke.pts.length<2) return;
-  const col=aim?(aim.shot?(aim.th>=CB?'#9aa3aa':'#e8452c'):'#2f5fd8'):'rgba(255,255,255,.8)';
+  const P=stroke.pts, split=aim&&aim.shot&&aim._f!=null?aim._f:P.length-1;
   g2.lineCap='round'; g2.lineJoin='round';
-  g2.strokeStyle='#2a1a12'; g2.lineWidth=13; path2d(); g2.stroke();
-  g2.strokeStyle=col; g2.lineWidth=6; path2d(); g2.stroke();
-  const e=stroke.pts[stroke.pts.length-1]; g2.fillStyle=col; g2.beginPath(); g2.arc(e[0],e[1],9,0,7); g2.fill();
+  const seg=(a,b,col,w)=>{ if(b<=a) return; g2.strokeStyle=col; g2.lineWidth=w; g2.beginPath(); for(let i=a;i<=b;i++) i===a?g2.moveTo(P[i][0],P[i][1]):g2.lineTo(P[i][0],P[i][1]); g2.stroke(); };
+  seg(0,P.length-1,'#2a1a12',13);
+  seg(0,split,aim?'#2f5fd8':'rgba(255,255,255,.85)',6);
+  if(aim&&aim.shot) seg(split,P.length-1,aim.shot.goal&&aim.shot.th>=CB?'#9aa3aa':'#e8452c',7);
+  const e=P[P.length-1]; g2.fillStyle=aim&&aim.shot?'#e8452c':'#2f5fd8'; g2.beginPath(); g2.arc(e[0],e[1],9,0,7); g2.fill();
 }
-function path2d(){ g2.beginPath(); stroke.pts.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1])); }
 c2d.addEventListener('pointerdown',e=>{ if(mode!=='aim') return; c2d.setPointerCapture(e.pointerId);
   const r=c2d.getBoundingClientRect(), t=performance.now();
-  stroke={rx:r.left,ry:r.top,pts:[[e.clientX-r.left,e.clientY-r.top]],t0:t,t1:t,len:0}; aim=null; showAim(); });
+  stroke={rx:r.left,ry:r.top,pts:[[e.clientX-r.left,e.clientY-r.top,t]]}; aim=null; showAim(); });
 c2d.addEventListener('pointermove',e=>{ if(!stroke) return;
-  const q=[e.clientX-stroke.rx,e.clientY-stroke.ry], l=stroke.pts[stroke.pts.length-1], d=hyp(q[0]-l[0],q[1]-l[1]);
-  if(d<3) return; stroke.pts.push(q); stroke.len+=d; stroke.t1=performance.now();
-  aim=aimFromStroke(stroke); showAim(); });
-c2d.addEventListener('pointerup',()=>{ if(!stroke) return; const a=aim; stroke=null; if(a&&mode==='aim') kick(a); else { aim=null; showAim(); } });
+  const q=[e.clientX-stroke.rx,e.clientY-stroke.ry,performance.now()], l=stroke.pts[stroke.pts.length-1];
+  if(hyp(q[0]-l[0],q[1]-l[1])<3) return; stroke.pts.push(q);
+  aim=planFromStroke(stroke); if(aim) aim._f=flickStart(stroke.pts); showAim(); });
+function flickStart(P){ // índice donde empieza el gesto final (para pintarlo en rojo)
+  const n=P.length, norm=Math.min(view.w,view.h)/400, e=P[n-1]; let f=n-1;
+  while(f>0){ const a=P[f-1], c=P[f], v=hyp(c[0]-a[0],c[1]-a[1])/Math.max(1,c[2]-a[2])/norm, dx=e[0]-a[0], dy=e[1]-a[1], sx=c[0]-a[0], sy=c[1]-a[1];
+    if(v<FLICK||(dx*sx+dy*sy)/((hyp(dx,dy)*hyp(sx,sy))||1)<.85) break; f--; }
+  return S.lv&&S.lv.set==='pen'?0:f;
+}
+c2d.addEventListener('pointerup',()=>{ if(!stroke) return; const a=aim; stroke=null;
+  if(!a||mode!=='aim'){ aim=null; showAim(); return; }
+  S.strokes++; updKicks(); aim=null; showAim(); $('hint').style.display='none';
+  if(a.route.length){ const c=S.team[S.carrier], f0=a.route[0], fx=f0[0]-c.x, fy=f0[1]-c.y, fl=hyp(fx,fy)||1;
+    S.drive={route:a.route,i:0,shot:a.shot,fx:fx/fl,fy:fy/fl}; mode='drive'; S.gk.react=0; S.riv.forEach(r=>r.react=.2); $('read').textContent='Conduciendo…'; }
+  else kick(shotVec(a.shot,[S.ball.x,S.ball.y])); });
 c2d.addEventListener('pointercancel',()=>{ stroke=null; aim=null; showAim(); });
 
 // ---------- pantallas ----------
@@ -866,7 +937,7 @@ function menu(){
 function intro(i){
   load(i); mode='intro'; const l=LEVELS[i];
   $('iCat').textContent=(i+1)+' · '+l.cat; $('iName').textContent=l.name; $('iBrief').textContent=l.brief;
-  $('iObj').innerHTML=['★ Marcar','★ Como máximo '+l.max+(l.max>1?' toques':' toque'),'★ '+l.spl].map(t=>`<li>${t}</li>`).join('');
+  $('iObj').innerHTML=['★ Marcar','★ Como máximo '+l.max+(l.max>1?' jugadas':' jugada'),'★ '+l.spl].map(t=>`<li>${t}</li>`).join('');
   show('ovIntro');
 }
 function start(){ stat(lvIdx).intentos++; saveStats(); load(lvIdx); mode='aim'; show(null); $('big').style.display='none'; $('hint').style.display='block'; $('read').textContent='Pausa: dibuja tu jugada'; }

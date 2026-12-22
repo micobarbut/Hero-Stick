@@ -1,5 +1,5 @@
 // Stick Hero: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
-const CACHE = 'stickhero-v3';
+const CACHE = 'stickhero-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 
