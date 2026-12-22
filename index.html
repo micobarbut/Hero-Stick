@@ -158,6 +158,7 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
       <div class="panel">
         <p>Gracias por probarlo. Juega los niveles que quieras, tantas veces como quieras. Cuando acabes, escribe abajo tus impresiones, pulsa <b>Copiar mis resultados</b> y pégalos en un mensaje a quien te pasó el juego.</p>
         <p class="small" id="loadMsg">Cargando el motor 3D…</p>
+        <p class="small" id="offMsg" style="display:none"></p>
         <p class="small">Todos los niveles están abiertos. Mejor en el móvil y en vertical.</p>
       </div>
       <button class="btn rd" id="bEndless">Racha infinita</button>
@@ -223,7 +224,7 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
     <div id="kicks"></div>
   </footer>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
 {
 'use strict';
@@ -1028,7 +1029,19 @@ let lt=performance.now();
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; update(dt); sync(dt); updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
 resize(); menu(); requestAnimationFrame(loop);
-try{ if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').then(r=>{ r.update(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update(); }); }).catch(()=>{}); }catch(e){}
+// Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
+if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
+  const say=t=>{ const m=$('offMsg'); m.textContent=t; m.style.display='block'; };
+  const ready=async()=>{ try{ return !!(await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
+  const check=async()=>{ const ok=await ready(); if(ok) say('✓ Listo para jugar sin conexión.'); return ok; };
+  const reg=()=>navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); return r; }).catch(()=>null);
+  (async()=>{ if(!await check()) say('Guardando el juego para jugar sin conexión…'); await reg();
+    for(let i=0;i<30;i++){ if(await check()) return; await new Promise(r=>setTimeout(r,2000)); }
+    say('Todavía no está guardado para jugar sin conexión. Vuelve a abrirlo con buena cobertura.'); })();
+  addEventListener('online',()=>reg().then(()=>setTimeout(check,4000)));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&navigator.onLine) reg(); });
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}   // pide que el móvil no borre la copia
+}
 }
 </script>
 </body>
