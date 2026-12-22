@@ -1,10 +1,9 @@
-// Stick Hero: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
-const CACHE = 'stickhero-v17';
-const LIBS = 'stickhero-libs-1';   // motor 3D y fuentes: no cambian con cada versión, no se vuelven a descargar
-const CORE = ['./', './index.html', './manifest.webmanifest'];
-const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png'];
+// OkHero!: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
+const CACHE = 'okhero-v18';
+const LIBS = 'stickhero-libs-1';   // motor 3D: no cambia con cada versión, no se vuelve a descargar
+const CORE = ['./', './index.html', './manifest.webmanifest', './logo.webp', './fonts/letras.woff', './fonts/kanit-500.woff', './fonts/kanit-700.woff', './fonts/kanit-800i.woff'];
+const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png', './wordmark.webp'];
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Kanit:ital,wght@0,500;0,700;1,800&display=swap';
 const find = (req, o) => caches.match(req, Object.assign({ ignoreVary: true }, o));
 
 async function saveLib(url) {
@@ -15,31 +14,24 @@ async function saveLib(url) {
   await c.put(url, r.clone());
   return r;
 }
-// Las fuentes son varios archivos: se guardan los que tienen las letras que usa el juego.
-async function saveFonts() {
-  const css = await (await saveLib(FONTS_URL)).text();
-  const urls = css.split('@font-face').slice(1).filter(b => !/unicode-range/.test(b) || /U\+0000-00FF/i.test(b))
-    .map(b => (b.match(/url\(["']?([^"')]+)/) || [])[1]).filter(Boolean);
-  await Promise.all(urls.map(u => saveLib(u).catch(() => null)));
-}
 // Sin la página o sin el motor 3D el juego no arranca: si algo de eso falla, no se da por instalado y se reintenta en la próxima visita.
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await Promise.all([c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))), saveLib(THREE_URL)]);
-    await Promise.all([...EXTRA.map(u => c.add(u).catch(() => null)), saveFonts().catch(() => null)]);
+    await Promise.all([...EXTRA.map(u => c.add(u).catch(() => null))]);
     await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('stickhero-') && k !== CACHE && k !== LIBS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^(stickhero|okhero)-/.test(k) && k !== CACHE && k !== LIBS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
-  const lib = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  const lib = url.hostname === 'cdnjs.cloudflare.com';
   if (!same && !lib) return;
   // La página: primero la red, para recibir cada versión nueva; con mala cobertura, a los 3 s se abre la copia guardada.
   if (same && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'))) {
@@ -59,9 +51,9 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  // Motor 3D y fuentes: siempre la copia guardada; si falta, se descarga y se guarda.
+  // Motor 3D: siempre la copia guardada; si falta, se descarga y se guarda.
   if (lib) { e.respondWith(find(req.url).then(hit => hit || saveLib(req.url)).catch(() => Response.error())); return; }
-  // Iconos: copia guardada al instante y se refresca por detrás.
+  // Iconos, logo y fuentes: copia guardada al instante y se refresca por detrás.
   e.respondWith(find(req).then(hit => {
     const net = fetch(req).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; }).catch(() => hit || Response.error());
     return hit || net;
