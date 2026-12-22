@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f2442">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stick Hero">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Stick Hero hoquei patins beta</title>
 <meta name="claude:search" content="Versión beta de un juego 3D de hockey sobre patines (hoquei patins, cuatro ruedas) por niveles, al estilo de los juegos de fútbol en los que dibujas el pase o el tiro con el dedo. La cámara va detrás del jugador: acabas el trazo en la portería para tirar a esa altura o en la pista para pasar, y un trazo en arco levanta la bola. Pista azul con valla de madera, portería naranja, portero en cuclillas con stick que para con paso de valla y pantalla, estrellas por nivel, faltas directas y penaltis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -812,6 +820,7 @@ let lt=performance.now();
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; update(dt); sync(dt); updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
 resize(); menu(); requestAnimationFrame(loop);
+try{ if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').then(r=>{ r.update(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) r.update(); }); }).catch(()=>{}); }catch(e){}
 }
 </script>
 </body>
