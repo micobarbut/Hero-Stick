@@ -19,8 +19,9 @@
 /* Dirección gráfica: sale del icono. Baldosa gris clara, líneas de pista blancas, madera,
    cinta azul (tu equipo) y roja (rival), contorno grueso marrón tinta y sombras duras de cómic/anime. */
 :root{color-scheme:light;--tile:#d7dce0;--grout:#bcc4ca;--line:#ffffff;--ink:#2a1a12;--wood:#e9c58f;--wood2:#d4a25f;--blue:#2f5fd8;--blue2:#1f45ad;--red:#e8452c;--red2:#b92e19;--gold:#f4a826;--paper:#fbfaf6;--fd:"Dela Gothic One","Arial Black",Impact,sans-serif;--fk:Kanit,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--tile);color:var(--ink);font:500 16px/1.4 Kanit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+*,*::before,*::after{box-sizing:border-box}
+*{min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none;background:var(--tile);color:var(--ink);font:500 16px/1.4 Kanit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;background:none}
 button:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -75,9 +76,9 @@ footer{display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(
 #kicks{font:400 17px var(--fd);background:var(--paper);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:3px 12px;transform:skewX(-8deg)}
 
 /* pantallas: suelo de baldosa con el círculo central de la pista */
-.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:22px 16px 34px;z-index:5;
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;padding:22px 16px 34px;z-index:5;
   background-color:var(--tile);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:84px 84px;background-position:-2px -2px}
-.ov::before{content:"";position:absolute;left:50%;top:250px;width:min(120vw,620px);aspect-ratio:1;border:10px solid var(--line);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:.85}
+.ov::before{content:"";position:absolute;left:50%;top:250px;width:min(100%,620px);aspect-ratio:1;border:10px solid var(--line);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:.85}
 .ov::after{content:"";position:absolute;left:0;right:0;top:250px;height:10px;background:var(--line);transform:translateY(-50%);pointer-events:none;opacity:.85}
 .ov.show{display:flex}
 .ov .in{position:relative;z-index:1;width:100%;max-width:460px}
@@ -133,7 +134,7 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
     <div id="vig"></div>
     <div id="banner"></div>
     <div id="big"><span></span></div>
-    <div class="hint" id="hint">Desliza a izquierda o derecha para esquivar a los defensas. En el uno contra uno, desliza a los lados para amagar y hacia arriba para tirar: inclinado hacia un lado, largo para tirar alto, rápido para tirar fuerte.</div>
+    <div class="hint" id="hint">Pon el dedo en la pantalla para arrancar y muévelo de lado a lado: tu jugador lo sigue. Cuando sueltes el dedo, o al dejar atrás a todos los defensas, llega el tiro a cámara lenta: traza una línea hacia arriba.</div>
 
     <div class="ov show" id="ovMenu"><div class="in">
       <svg class="logo" viewBox="0 0 340 190" role="img" aria-label="Stick Hero">
@@ -190,8 +191,8 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
     <div class="ov" id="ovRules"><div class="in"><div class="panel">
       <h2>Cómo se juega</h2>
       <ul class="rules">
-        <li><b>Contraataque</b>: tu jugador (azul) patina solo hacia la portería. Desliza el dedo a izquierda o derecha para cambiar de carril y esquivar a los defensas (rojos). Si uno te alcanza, te roba la bola.</li>
-        <li><b>Uno contra uno</b>: al llegar cerca del área todo va a cámara lenta. Tienes unos segundos antes de que el portero se te eche encima.</li>
+        <li><b>Contraataque</b>: pon el dedo en la pantalla para arrancar. Tu jugador (azul) patina solo hacia la portería y sigue tu dedo de lado a lado, como la pala de un Arkanoid. Esquiva a los defensas (rojos): si uno te alcanza, te roba la bola.</li>
+        <li><b>Tiro a cámara lenta</b>: cuando sueltas el dedo, o en cuanto dejas atrás a todos los defensas, todo va a cámara lenta y sigues avanzando hacia el portero. Si sueltas demasiado pronto, los defensas que queden delante aún te pueden robar.</li>
         <li><b>Amagar</b>: desliza a un lado. Si el portero pica, se tira hacia ese lado y tarda en levantarse: es el momento de tirar al otro. Un portero bueno pica menos y casi nunca dos veces.</li>
         <li><b>Tirar</b>: desliza hacia arriba. Inclina el gesto hacia el lado al que quieres tirar; cuanto más largo, más alto; cuanto más rápido, más fuerte. Mientras deslizas ves dónde irá la bola. Un gesto demasiado largo o inclinado se va fuera.</li>
         <li>También puedes tirar de lejos durante el contraataque, pero el portero tendrá tiempo de leerlo.</li>
@@ -240,15 +241,16 @@ function makeLevel(n,endless){
   const lv={n,endless,fd,name:endless?'Contra '+(n+1):NAMES[n],cat:endless?'Racha infinita':CATS[n],
     gk:{q:clamp(.36+n*.045+(fd?.3:0),.36,.95),react:clamp(.34-n*.012,.2,.34),spd:clamp(2.3+n*.12,2.3,3.8),read:clamp(15+n*.55,15,21),bite:clamp(.92-n*.045,.38,.92)},defs:[]};
   if(!fd){ // filas de defensas separadas 4 m como mínimo; en niveles altos, filas de dos que solo dejan un hueco
-    const rows=Math.min(1+Math.floor((n+1)/3),3), track=clamp(.1+n*.04,.1,.5), dbl=clamp((n-2)*.12,0,.7); let y=16.5, last=-1, prevFree=-1;
+    const rows=Math.min(1+Math.floor((n+1)/3),3), track=clamp(.1+n*.04,.1,.5), dbl=clamp((n-2)*.12,0,.7); let y=14.8, last=-1, prevFree=-1;
     for(let i=0;i<rows;i++){
       let lane=Math.floor(r()*3); if(lane===last) lane=(lane+1+Math.floor(r()*2))%3; last=lane;
+      if(lv.defs.length>=4) break;   // en pista nunca hay más de 4 jugadores de campo (más el portero)
       lv.defs.push({lane,y,track});
-      if(r()<dbl){ // la fila doble deja un único hueco, siempre a un carril como mucho del hueco anterior
+      if(r()<dbl && lv.defs.length<4){ // la fila doble deja un único hueco, siempre a un carril como mucho del hueco anterior
         const free=[0,1,2].filter(l=>l!==lane&&(prevFree<0||Math.abs(l-prevFree)<=1));
         if(free.length){ const f=free[Math.floor(r()*free.length)], other=[0,1,2].find(l=>l!==lane&&l!==f); lv.defs.push({lane:other,y:y+.3,track:track*.5}); prevFree=f; }
         else prevFree=-1; } else prevFree=-1;
-      y-=4.4; } }
+      y-=3.2; } }
   const d=lv.defs.length;
   lv.brief=fd?'Falta directa a 7,4 m: el portero no se mueve hasta que tocas la bola. Amaga para que se tire y tira al otro lado.'
     :`Contraataque con ${d} ${d===1?'defensa':'defensas'} en el camino. Esquívalos y gana el uno contra uno.`;
@@ -658,7 +660,7 @@ const view={w:1,h:1};
 // =====================================================================
 // MECÁNICA: contraataque (esquivar) + uno contra uno a cámara lenta (amagar y tirar)
 // =====================================================================
-const RUN_V=6.4, LAT_V=9, DUEL_Y=7.6, SLOW=.4, ADV_V=2.6;
+const RUN_V=6.4, LAT_V=13, DUEL_Y=7.6, SLOW=.4, ADV_V=2.6, DRAG_M=9;
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
 const sideX=()=>(-cam.uy>=0?1:-1);   // a qué signo de x apunta "derecha en pantalla"
 
@@ -684,8 +686,9 @@ function placeBall(){
 function vignette(on){ $('vig').style.display=on?'block':'none'; }
 function banner(txt){ const el=$('banner'); el.textContent=txt; el.style.display='block'; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); clearTimeout(banner.t); banner.t=setTimeout(()=>el.style.display='none',1400); }
 function enterDuel(){
+  S.drag=null; sw=null;
   mode='duel'; S.ts=SLOW; vignette(true); banner('¡Uno contra uno!');
-  $('read').textContent='Desliza ← → para amagar · ↑ para tirar';
+  $('read').textContent='Desliza ← → para amagar · traza una línea hacia arriba para tirar';
 }
 // Amago: el jugador sale hacia un lado; si el portero pica, se tira a ese lado y tarda en levantarse.
 function feint(side){
@@ -764,7 +767,7 @@ function showResult(){
 }
 function tickRun(dt){
   const c=S.team[0], b=S.ball, g=S.gk;
-  const fwd=mode==='duel'?(S.fdWait?0:ADV_V):RUN_V;
+  const fwd=mode==='duel'?(S.fdWait?0:(c.y>9.5?5:ADV_V)):RUN_V;
   c.y-=fwd*dt;
   const dx=S.tx-c.x, st=LAT_V*dt, mx=Math.abs(dx)<=st?dx:Math.sign(dx)*st; c.x+=mx;
   placeBall(); b.vx=mx/Math.max(dt,1e-4); b.vy=-fwd;
@@ -780,7 +783,7 @@ function tickRun(dt){
   g.down=Math.max(0,g.down-dt);
   if(g.down<=0 && (g.stance==='valla'||g.stance==='pantalla')) g.stance='media';
   if(!S.fdWait){ if(g.down<=0) g.stance=hyp(b.x-GX,b.y-GY)<7.5?'media':'cuclillas'; gkIdeal(false,dt); }
-  if(mode==='run' && c.y<=DUEL_Y) enterDuel();
+  if(mode==='run' && (c.y<=DUEL_Y || (S.riv.length && S.riv.every(r=>r.gone)))) enterDuel();
   if(mode==='duel' && hyp(b.x-g.x,b.y-g.y)<1.15) return finish(false,'El portero te gana el uno contra uno');
 }
 function update(rdt){
@@ -825,16 +828,23 @@ function draw2d(){
   g2.strokeStyle='#2a1a12'; g2.lineWidth=13; g2.beginPath(); P.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1])); g2.stroke();
   g2.strokeStyle=up?'#e8452c':'#2f5fd8'; g2.lineWidth=6; g2.stroke();
 }
-c2d.addEventListener('pointerdown',e=>{ if(mode!=='run'&&mode!=='duel') return; c2d.setPointerCapture(e.pointerId);
+c2d.addEventListener('pointerdown',e=>{
+  if(mode==='ready'||mode==='run'){ c2d.setPointerCapture(e.pointerId); const r=c2d.getBoundingClientRect();
+    if(mode==='ready'){ mode='run'; $('hint').style.display='none'; }
+    S.drag={fx:e.clientX-r.left,px:S.tx}; return; }
+  if(mode!=='duel') return; c2d.setPointerCapture(e.pointerId);
   const r=c2d.getBoundingClientRect(); sw={rx:r.left,ry:r.top,pts:[[e.clientX-r.left,e.clientY-r.top]],t0:performance.now(),len:0,side:false}; });
-c2d.addEventListener('pointermove',e=>{ if(!sw) return;
+c2d.addEventListener('pointermove',e=>{
+  if(S.drag&&mode==='run'){ const r=c2d.getBoundingClientRect(); S.tx=clamp(S.drag.px+(e.clientX-r.left-S.drag.fx)*(DRAG_M/view.w)*sideX(),6.2,13.8); return; }
+  if(!sw) return;
   const q=[e.clientX-sw.rx,e.clientY-sw.ry], l=sw.pts[sw.pts.length-1], d=hyp(q[0]-l[0],q[1]-l[1]); if(d<3) return;
   sw.pts.push(q); sw.len+=d;
   const p0=sw.pts[0], dx=q[0]-p0[0], dy=q[1]-p0[1];
   // un deslizamiento lateral claro actúa al momento, sin esperar a levantar el dedo
   if(!sw.side && Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.4){ sw.side=true; lateral(Math.sign(dx)*sideX()); }
   if(!sw.side && dy<-28 && -dy>Math.abs(dx)*.8){ aim=readShot(dx,dy,sw.len,performance.now()-sw.t0); showAim(); } else if(aim){ aim=null; showAim(); } });
-c2d.addEventListener('pointerup',()=>{ if(!sw) return; const s=sw; sw=null;
+c2d.addEventListener('pointerup',()=>{ if(S.drag){ S.drag=null; if(mode==='run') enterDuel(); return; }
+  if(!sw) return; const s=sw; sw=null;
   if(s.side||(mode!=='run'&&mode!=='duel')){ aim=null; showAim(); return; }
   const p0=s.pts[0], p1=s.pts[s.pts.length-1], dx=p1[0]-p0[0], dy=p1[1]-p0[1];
   if(dy<-28 && -dy>Math.abs(dx)*.8){ const a=readShot(dx,dy,s.len,performance.now()-s.t0); S.shot=a; kick(shotFrom(a)); }
@@ -863,10 +873,10 @@ function intro(i){
 }
 function start(){
   stat(endless?'racha':lvIdx).intentos++; saveStats(); load(lvIdx);
-  mode=S.lv.fd?'duel':'run'; show(null); $('big').style.display='none';
+  mode=S.lv.fd?'duel':'ready'; show(null); $('big').style.display='none';
   $('hint').style.display='block';
   if(S.lv.fd){ S.ts=SLOW; vignette(true); banner('Falta directa'); $('read').textContent='Desliza ← → para amagar · ↑ para tirar'; }
-  else { banner('¡Contraataque!'); $('read').textContent='Desliza ← → para esquivar · ↑ para tirar'; }
+  else { banner('¡Contraataque!'); $('read').textContent='Pon el dedo y muévelo de lado a lado · suéltalo para tirar'; }
 }
 function startEndless(){ endless=true; streak=0; start(); }
 $('lvls').addEventListener('click',e=>{ const b=e.target.closest('.lv'); if(b&&!b.disabled) intro(+b.dataset.i); });
