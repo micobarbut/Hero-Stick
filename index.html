@@ -43,18 +43,18 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 
 /* ---------- marcador ---------- */
 #hud{position:absolute;left:0;right:0;top:0;z-index:3;display:none;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
-.ib{pointer-events:auto;flex:none;width:52px;height:52px;border-radius:18px;background:var(--ink);color:var(--cream);display:grid;place-items:center}
-.ib svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#goals{margin-left:auto;display:flex;gap:14px;height:52px;align-items:center;padding:0 16px;border-radius:18px;background:var(--ink)}
+.ib{pointer-events:auto;flex:none;width:46px;height:46px;border-radius:15px;background:var(--ink);color:var(--cream);display:grid;place-items:center}
+.ib svg{width:21px;height:21px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#goals{margin-left:auto;display:flex;gap:12px;height:46px;align-items:center;padding:0 14px;border-radius:15px;background:var(--ink)}
 #goals:empty{display:none}
 #goals i{display:flex;align-items:center;gap:5px;font:500 13px/1.1 var(--fk);color:var(--mute)}
 #goals i.ok{color:var(--cream)}
 #goals .sr{width:19px;height:19px;color:var(--cream)}
 #goals i.ok .sr{animation:star .45s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes star{0%{transform:scale(2.4)}100%{transform:none}}
-#kicks{margin-left:auto;height:52px;padding:0 20px;border-radius:18px;background:var(--ink);color:var(--orange);font:800 21px/52px var(--fk)}
+#kicks{margin-left:auto;height:46px;padding:0 17px;border-radius:15px;background:var(--ink);color:var(--orange);font:800 19px/46px var(--fk)}
 #kicks:empty{display:none}
-#chip{position:absolute;left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);width:216px;background:var(--ink);border-radius:18px;padding:10px 16px 14px;font:500 15px/1.2 var(--fk);display:none;pointer-events:none;z-index:3}
+#chip{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);width:216px;background:var(--ink);border-radius:18px;padding:10px 16px 14px;font:500 15px/1.2 var(--fk);display:none;pointer-events:none;z-index:3}
 #chip .r{display:flex;justify-content:space-between;align-items:baseline}
 #chip b{font:italic 800 26px/1 var(--fk)}
 #chip .w{color:#ff8b70;font-weight:800}
@@ -63,7 +63,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 #vig{position:absolute;inset:0;display:none;pointer-events:none;z-index:1;background:repeating-conic-gradient(from 3deg at 50% 46%,rgba(26,26,26,.5) 0 .6deg,transparent .8deg 4.300deg,rgba(26,26,26,.34) 4.400deg 5.100deg,transparent 5.200deg 9deg);
   -webkit-mask:radial-gradient(ellipse 74% 64% at 50% 46%,transparent 70%,#000 100%);mask:radial-gradient(ellipse 74% 64% at 50% 46%,transparent 70%,#000 100%)}
 /* rótulo de jugada: franja plana que cruza la pantalla */
-#banner{position:absolute;left:0;right:0;top:calc(76px + env(safe-area-inset-top));display:none;z-index:2;pointer-events:none;text-align:center;white-space:nowrap;background:var(--orange);color:var(--ink);font:italic 800 clamp(26px,8.400vw,42px)/1 var(--fk);padding:.36em 0 .42em}
+#banner{position:absolute;left:0;right:0;top:calc(68px + env(safe-area-inset-top));display:none;z-index:2;pointer-events:none;text-align:center;white-space:nowrap;background:var(--orange);color:var(--ink);font:italic 800 clamp(26px,8.400vw,42px)/1 var(--fk);padding:.36em 0 .42em}
 #banner.in{animation:ban 1.4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ban{0%{clip-path:inset(0 100% 0 0)}16%,82%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
 /* gol: la pantalla se llena de naranja en diagonal y deja ver la portería arriba */
@@ -89,7 +89,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));z-index:5;background:var(--ink)}
 .ov.show{display:flex}
 .ov .in{width:100%;max-width:460px;margin:auto 0}
-#ovCareer .in,#ovMe .in,#ovRules .in,#ovRank .in,#ovInbox .in{margin:0 0 auto}
+#ovCareer .in,#ovMe .in,#ovRules .in,#ovRank .in,#ovInbox .in,#ovLang .in{margin:0 0 auto}
 .top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
 .top .ib{background:var(--ink2)}
 .top h2{flex:1;font:800 32px/1 var(--fk)}
@@ -99,24 +99,25 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 .small{font-size:14px;color:var(--mute)}
 .panel .small{color:#56523f}
 .onb{color:var(--mute)}
-.btn{display:block;width:100%;margin-top:10px;min-height:60px;padding:12px 20px;border-radius:20px;font:800 19px/1.15 var(--fk);background:var(--ink3);color:var(--cream)}
+.btn{display:block;width:min(100%,260px);margin:8px auto 0;min-height:46px;padding:8px 18px;border-radius:15px;font:800 16px/1.15 var(--fk);background:var(--ink3);color:var(--cream)}
 .btn.go{background:var(--orange);color:var(--ink)}
 .btn.rd{background:var(--cream);color:var(--ink)}
 .panel .btn.alt{background:var(--cream2);color:var(--ink)}
 .btn:disabled{opacity:.5}
 /* inicio: retícula de bloques */
-#ovMenu{background:linear-gradient(180deg,transparent 52%,var(--ink) 84%);padding-top:calc(8px + env(safe-area-inset-top))}
+#ovMenu{background:linear-gradient(180deg,transparent 60%,var(--ink) 88%);padding-top:calc(8px + env(safe-area-inset-top))}
 #ovMenu .in{flex:1;display:flex;flex-direction:column;margin:0}
-.logo{display:block;margin:0 auto;width:min(86vw,380px,50vh);height:auto}
+.logo{display:block;margin:14px auto 0;width:min(80vw,350px,52vh);height:auto}
+#lgs .btn{min-height:52px}
 .sp{flex:1;min-height:150px}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px;grid-column:span 3;min-height:104px;padding:14px 16px;border-radius:24px;text-align:left;font:800 19px/1.1 var(--fk)}
-.tile small{display:block;font:500 14px/1.25 var(--fk);margin-top:4px}
-#bGo{grid-column:1/-1;flex-direction:row;align-items:center;min-height:92px;padding:16px 20px;background:var(--orange);color:var(--ink);font-size:34px;line-height:1}
-#bGo .ico{width:40px;height:40px;fill:currentColor;stroke-width:3}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;width:100%;max-width:400px;margin:0 auto}
+.tile{display:flex;align-items:center;gap:12px;grid-column:span 6;min-height:64px;padding:10px 14px;border-radius:18px;text-align:left;font:800 16px/1.1 var(--fk)}
+.tile small{display:block;font:500 13px/1.2 var(--fk);margin-top:3px}
+#bGo{grid-column:1/-1;justify-content:space-between;min-height:66px;padding:10px 18px;background:var(--orange);color:var(--ink);font-size:25px;line-height:1}
+#bGo .ico{width:30px;height:30px;fill:currentColor;stroke-width:3}
 #bEndless{background:var(--green)}
 #bCareer{background:var(--cream);color:var(--ink)}
-.tile.s{grid-column:span 2;min-height:62px;flex-direction:row;justify-content:center;align-items:center;gap:8px;padding:8px;border-radius:20px;background:var(--ink3);font:500 15px/1 var(--fk)}
+.tile.s{grid-column:span 3;min-height:54px;flex-direction:column;justify-content:center;gap:5px;padding:6px 2px;border-radius:16px;background:var(--ink3);font:500 13px/1 var(--fk)}
 .tile.s .ico{width:20px;height:20px}
 #loadMsg:empty,#offMsg:empty{display:none}
 #ovMenu .small{text-align:center;margin:12px 0 0}
@@ -129,22 +130,23 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 .panel .cat{background:var(--cream2);color:var(--ink)}
 .panel .cat.on{background:var(--ink);color:var(--cream)}
 #lvls{display:grid;gap:8px;margin-top:14px}
-.lv{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;border-radius:22px;background:var(--ink2);padding:14px 18px 14px 14px;min-height:72px}
-.lv .n{font:800 26px/1 var(--fk);text-align:center;color:var(--mute)}
+.lv{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;border-radius:18px;background:var(--ink2);padding:9px 16px 9px 10px;min-height:58px}
+.lv .n{font:800 22px/1 var(--fk);text-align:center;color:var(--mute)}
 .lv.done{background:var(--green)}.lv.done .n{color:var(--cream)}
 .lv.next{background:var(--orange);color:var(--ink)}.lv.next .n,.lv.next small{color:var(--ink)}
 .lv small{display:block;font:500 14px/1.2 var(--fk);color:var(--mute)}
 .lv.done small{color:#c9d3bd}
-.lv b{display:block;font:800 17px/1.2 var(--fk)}
+.lv b{display:block;font:800 16px/1.2 var(--fk)}
 .st{display:flex;gap:3px;font-size:20px}
 /* presentación, pausa y resultado */
-#ovIntro .in,#ovPause .in{margin:auto 0 0}
+#ovIntro .in,#ovPause .in,#ovRes .in{text-align:center}
+#ovIntro .panel{text-align:left}
 #rTitle,#iName,#pName{font:800 clamp(38px,12vw,56px)/1 var(--fk);letter-spacing:-.015em;margin:4px 0 18px;text-wrap:balance}
 #ovRes{background:var(--red)}
 #ovRes.win{background:var(--green)}
 #rTitle{font-size:clamp(44px,15vw,72px)}
 #ovRes.win #rTitle{font-style:italic;font-size:clamp(70px,25vw,120px)}
-.stars{display:flex;gap:10px;font-size:64px;line-height:1}
+.stars{display:flex;justify-content:center;gap:10px;font-size:64px;line-height:1}
 .stars .sr{animation:pop2 .4s cubic-bezier(.2,1.600,.4,1) both}
 .stars .sr:nth-child(2){animation-delay:.12s}.stars .sr:nth-child(3){animation-delay:.24s}
 @keyframes pop2{0%{transform:scale(0)}100%{transform:none}}
@@ -178,8 +180,8 @@ textarea{font-size:16px}
 .msg details{font-size:14px}
 .msg summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 .msg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px var(--fk);margin:0 0 8px;user-select:text;-webkit-user-select:text}
-@media (max-width:350px){#goals{gap:9px;padding:0 10px}#goals i{font-size:12px}}
-@media (max-height:720px){.logo{width:min(70vw,40vh)}.sp{min-height:120px}.tile{min-height:88px;padding:12px 14px}#bGo{min-height:78px;font-size:30px}.tile.s{min-height:52px}}
+@media (max-width:375px){#goals{gap:8px;padding:0 10px}#goals i{font-size:12px;gap:3px}#goals .sr{width:16px;height:16px}}
+@media (max-height:720px){.logo{width:min(70vw,40vh)}.sp{min-height:120px}#bGo{min-height:58px}.tile{min-height:56px}.tile.s{min-height:48px}}
 @media (max-height:520px){.sp{min-height:0}.logo{width:200px}}
 </style>
 <div id="app"><div id="stage">
@@ -199,7 +201,7 @@ textarea{font-size:16px}
     </div>
 
     <div class="ov show" id="ovMenu"><div class="in">
-      <img class="logo" src="logo.webp" width="960" height="629" alt="OkHero!">
+      <img class="logo" src="logo.svg" width="908" height="336" alt="OkHero!">
       <div class="sp"></div>
       <div class="grid">
         <button class="tile" id="bGo"><span>Jugar<small id="goInfo"></small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></button>
@@ -208,6 +210,7 @@ textarea{font-size:16px}
         <button class="tile s" id="bRank"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Ranking</button>
         <button class="tile s" id="bRules"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.01"/></svg>Ayuda</button>
         <button class="tile s" id="bMe"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-5.500 7.500-5.500s6.700 1.500 7.500 5.500"/></svg>Perfil</button>
+        <button class="tile s" id="bLang"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.500 5 12.500 0 18c-5-5.500-5-12.500 0-18z"/></svg>Idioma</button>
       </div>
       <p class="small" id="loadMsg">Cargando el motor 3D…</p>
       <p class="small" id="offMsg" style="display:none"></p>
@@ -218,6 +221,11 @@ textarea{font-size:16px}
       <div id="cats"></div>
       <p class="onb" id="catInfo"></p>
       <div id="lvls"></div>
+    </div></div>
+
+    <div class="ov" id="ovLang"><div class="in">
+      <div class="top"><button class="ib" data-home aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Idioma</h2></div>
+      <div id="lgs"></div>
     </div></div>
 
     <div class="ov" id="ovMe"><div class="in">
@@ -324,6 +332,75 @@ textarea{font-size:16px}
 {
 'use strict';
 const $=id=>document.getElementById(id);
+// ---------- idiomas: el texto en castellano es la clave; [catalán, inglés, portugués] ----------
+const LANGS={es:'Español',ca:'Català',en:'English',pt:'Português'};
+const TXT={
+'Jugar':['Jugar','Play','Jogar'],'Racha infinita':['Ratxa infinita','Endless streak','Série infinita'],'Niveles':['Nivells','Levels','Níveis'],'Ranking':['Rànquing','Ranking','Ranking'],'Ayuda':['Ajuda','Help','Ajuda'],'Perfil':['Perfil','Profile','Perfil'],'Idioma':['Idioma','Language','Idioma'],
+'Pausa':['Pausa','Pause','Pausa'],'Volver al inicio':['Torna a l\'inici','Back to home','Voltar ao início'],'Volver al perfil':['Torna al perfil','Back to profile','Voltar ao perfil'],
+'Juegas como':['Jugues com a','You play as','Jogas como'],'Cambiar nombre':['Canvia el nom','Change name','Mudar o nome'],'Usar mi jugador en este móvil':['Fes servir el meu jugador en aquest mòbil','Use my player on this phone','Usar o meu jogador neste telemóvel'],
+'Tu opinión':['La teva opinió','Your feedback','A tua opinião'],'Gracias por probar la beta. Tu mensaje llega directo a quien hace el juego.':['Gràcies per provar la beta. El teu missatge arriba directament a qui fa el joc.','Thanks for trying the beta. Your message goes straight to the person making the game.','Obrigado por experimentares a beta. A tua mensagem chega diretamente a quem faz o jogo.'],
+'Tipo de mensaje':['Tipus de missatge','Message type','Tipo de mensagem'],'Opinión o idea':['Opinió o idea','Opinion or idea','Opinião ou ideia'],'Error':['Error','Bug','Erro'],'¿Qué te ha gustado, qué te ha costado, qué no se entiende?':['Què t\'ha agradat, què t\'ha costat, què no s\'entén?','What did you like, what was hard, what was unclear?','Do que gostaste, o que foi difícil, o que não se percebe?'],'Enviar':['Envia','Send','Enviar'],
+'Lo lee solo quien hace el juego. Con el mensaje van tu nombre de jugador, tus resultados por nivel y el tipo de móvil y navegador, para poder arreglar fallos.':['Només ho llegeix qui fa el joc. Amb el missatge s\'envien el teu nom de jugador, els teus resultats per nivell i el tipus de mòbil i navegador, per poder arreglar errors.','Only the person making the game reads it. Your player name, results per level and phone and browser type are sent along, so bugs can be fixed.','Só o lê quem faz o jogo. Com a mensagem vão o teu nome de jogador, os teus resultados por nível e o tipo de telemóvel e navegador, para poder corrigir erros.'],
+'Tu nombre o apodo *':['El teu nom o sobrenom *','Your name or nickname *','O teu nome ou alcunha *'],'Tu nombre o apodo':['El teu nom o sobrenom','Your name or nickname','O teu nome ou alcunha'],'Código (p. ej. K7PM3Q)':['Codi (p. ex. K7PM3Q)','Code (e.g. K7PM3Q)','Código (p. ex. K7PM3Q)'],'Código':['Codi','Code','Código'],
+'* Es solo un nombre para identificarte en el juego y en la clasificación, que ven los demás jugadores. No recopilamos datos personales: se guardan ese nombre, tu progreso y los comentarios que quieras enviarnos, nada más. Mejor un apodo que tu nombre completo.':['* És només un nom per identificar-te al joc i a la classificació, que veuen els altres jugadors. No recollim dades personals: es guarden aquest nom, el teu progrés i els comentaris que ens vulguis enviar, res més. Millor un sobrenom que el teu nom complet.','* It\'s just a name to identify you in the game and in the ranking, which other players can see. We don\'t collect personal data: we store that name, your progress and any comments you choose to send, nothing else. A nickname is better than your full name.','* É só um nome para te identificar no jogo e na classificação, que os outros jogadores veem. Não recolhemos dados pessoais: guardamos esse nome, o teu progresso e os comentários que nos quiseres enviar, mais nada. É melhor uma alcunha do que o teu nome completo.'],
+'Soy yo: tengo un código':['Soc jo: tinc un codi','That\'s me: I have a code','Sou eu: tenho um código'],'Cancelar':['Cancel·la','Cancel','Cancelar'],'Buzón':['Bústia','Inbox','Caixa de entrada'],'Jugadas':['Jugades','Plays','Jogadas'],
+'¡A jugar!':['A jugar!','Let\'s play!','Vamos jogar!'],'Elegir otro nivel':['Tria un altre nivell','Choose another level','Escolher outro nível'],'Seguir':['Continua','Resume','Continuar'],'Reintentar':['Torna-ho a provar','Try again','Tentar de novo'],'Salir al inicio':['Surt a l\'inici','Exit to home','Sair para o início'],
+'¡Gol!':['Gol!','Goal!','Golo!'],'Siguiente nivel':['Nivell següent','Next level','Nível seguinte'],'Cómo se juega':['Com es juga','How to play','Como se joga'],'Reglas que usa el juego':['Regles que fa servir el joc','Rules the game uses','Regras que o jogo usa'],'Entendido':['Entesos','Got it','Entendido'],'Cargando el motor 3D…':['Carregant el motor 3D…','Loading the 3D engine…','A carregar o motor 3D…'],
+// niveles y categorías
+'Primer contraataque':['Primer contraatac','First counter-attack','Primeiro contra-ataque'],'El cierre':['El tancament','The last man','O fecho'],'Dos en el camino':['Dos pel camí','Two in the way','Dois no caminho'],'Falta directa':['Falta directa','Direct free hit','Livre direto'],'Pista estrecha':['Pista estreta','Narrow rink','Pista estreita'],'La presión':['La pressió','The press','A pressão'],'Tres en línea':['Tres en línia','Three in a row','Três em linha'],'Falta directa decisiva':['Falta directa decisiva','Decisive free hit','Livre direto decisivo'],'Contra a la desesperada':['Contra a la desesperada','Desperate counter','Contra-ataque desesperado'],'Defensa en zigzag':['Defensa en ziga-zaga','Zigzag defence','Defesa em ziguezague'],'Prórroga':['Pròrroga','Extra time','Prolongamento'],'Final de Copa':['Final de Copa','Cup final','Final da Taça'],
+'Escoleta':['Escoleta','Under-7','Bambis'],'Prebenjamín':['Prebenjamí','Under-9','Benjamins'],'Benjamín':['Benjamí','Under-11','Escolares'],'Alevín':['Aleví','Under-13','Infantis'],'Infantil':['Infantil','Under-15','Iniciados'],'Juvenil':['Juvenil','Under-17','Juvenis'],'Júnior':['Júnior','Under-19','Juniores'],'Sénior':['Sènior','Senior','Seniores'],
+'6 años o menos':['6 anys o menys','6 and under','6 anos ou menos'],'7 y 8 años':['7 i 8 anys','7 and 8','7 e 8 anos'],'9 y 10 años':['9 i 10 anys','9 and 10','9 e 10 anos'],'11 y 12 años':['11 i 12 anys','11 and 12','11 e 12 anos'],'13 y 14 años':['13 i 14 anys','13 and 14','13 e 14 anos'],'15 y 16 años':['15 i 16 anys','15 and 16','15 e 16 anos'],'17 y 18 años':['17 i 18 anys','17 and 18','17 e 18 anos'],'19 años o más':['19 anys o més','19 and over','19 anos ou mais'],
+'Un defensa sale a por ti por el centro. Espera a que entre y cámbiale de lado: una vez lanzado no puede corregir.':['Un defensa surt a buscar-te pel centre. Espera que entri i canvia-li de costat: un cop llançat no pot corregir.','A defender comes at you through the middle. Wait for the tackle and switch sides: once committed, he can\'t correct.','Um defesa sai ao teu encontro pelo centro. Espera que entre e troca-lhe de lado: uma vez lançado, não consegue corrigir.'],
+'Uno barre la pista de banda a banda y detrás te espera el cierre. Calcula cuándo pasar al primero.':['Un escombra la pista de banda a banda i darrere t\'espera el tancament. Calcula quan passar el primer.','One sweeps the rink from side to side and the last man waits behind. Time your move past the first.','Um varre a pista de lado a lado e atrás espera-te o fecho. Calcula quando passar o primeiro.'],
+'Dos defensas juntos tapan el centro. Arrástralos hacia un lado y sal por el otro.':['Dos defenses junts tapen el centre. Arrossega\'ls cap a un costat i surt per l\'altre.','Two defenders together block the middle. Drag them to one side and go round the other.','Dois defesas juntos tapam o centro. Arrasta-os para um lado e sai pelo outro.'],
+'Dos defensas dejan un pasillo que se mueve. Métete por el hueco: por fuera no cabes. Y detrás hay otro.':['Dos defenses deixen un passadís que es mou. Fica\'t pel forat: per fora no hi caps. I darrere n\'hi ha un altre.','Two defenders leave a moving gap. Go through it: there\'s no room outside. And there\'s another one behind.','Dois defesas deixam um corredor que se move. Entra pelo espaço: por fora não cabes. E atrás há outro.'],
+'Presión: dos defensas salen lanzados a por ti, uno detrás del otro. Dos regates seguidos.':['Pressió: dos defenses surten llançats a buscar-te, un darrere l\'altre. Dos regats seguits.','Press: two defenders charge at you, one after the other. Two dodges in a row.','Pressão: dois defesas saem lançados contra ti, um atrás do outro. Duas fintas seguidas.'],
+'Tres en línea. Cada uno espera a que te pases del anterior.':['Tres en línia. Cadascun espera que superis l\'anterior.','Three in a row. Each one waits for you to beat the one before.','Três em linha. Cada um espera que passes o anterior.'],
+'Uno te presiona arriba y detrás te espera un muro de dos.':['Un et pressiona a dalt i darrere t\'espera un mur de dos.','One presses you high up and a wall of two waits behind.','Um pressiona-te à frente e atrás espera-te um muro de dois.'],
+'Zigzag: cuatro defensas barren la pista, cada uno al revés que el anterior.':['Ziga-zaga: quatre defenses escombren la pista, cadascun al revés que l\'anterior.','Zigzag: four defenders sweep the rink, each the opposite way to the one before.','Ziguezague: quatro defesas varrem a pista, cada um ao contrário do anterior.'],
+'Un pasillo que se mueve y, al salir, dos que te presionan.':['Un passadís que es mou i, en sortir-ne, dos que et pressionen.','A moving gap and, once through, two who press you.','Um corredor que se move e, à saída, dois que te pressionam.'],
+'La final: muro, barrida y cierre. Todo lo que has aprendido.':['La final: mur, escombrada i tancament. Tot el que has après.','The final: wall, sweep and last man. Everything you\'ve learned.','A final: muro, varrimento e fecho. Tudo o que aprendeste.'],
+'Falta directa a 7,4 m: el portero no se mueve hasta que tocas la bola. Amaga para que se tire y tira al otro lado.':['Falta directa a 7,4 m: el porter no es mou fins que toques la bola. Fes una finta perquè es llanci i xuta a l\'altre costat.','Direct free hit from 7.4 m: the keeper stays still until you touch the ball. Fake so he dives, then shoot the other way.','Livre direto a 7,4 m: o guarda-redes não se mexe até tocares na bola. Faz uma finta para ele se atirar e remata para o outro lado.'],
+// jugada
+'Gol':['Gol','Goal','Golo'],'Portero pica':['Porter pica','Keeper fooled','Finta feita'],'Por arriba':['Per dalt','Top half','Por cima'],'¡Uno contra uno!':['Un contra un!','One on one!','Um contra um!'],'Desliza a un lado para amagar. Desliza hacia arriba para tirar.':['Llisca cap a un costat per fer una finta. Llisca cap amunt per xutar.','Swipe sideways to fake. Swipe up to shoot.','Desliza para o lado para fintar. Desliza para cima para rematar.'],'¡Ha picado!':['Ha picat!','Fooled him!','Foi na finta!'],'¡Otra vez!':['Una altra vegada!','Again!','Outra vez!'],'Fuera':['Fora','Wide','Fora'],'Raso':['Ras','Low','Rasteiro'],'A {0} m':['A {0} m','{0} m high','A {0} m'],
+'¡Remata! Desliza hacia arriba.':['Remata! Llisca cap amunt.','Finish it! Swipe up.','Remata! Desliza para cima.'],'¡Toca y entra!':['Toca i entra!','In off the pads!','Toca e entra!'],'¡De rechace!':['De rebuig!','On the rebound!','Na recarga!'],'¡Rechace!':['Rebuig!','Rebound!','Ressalto!'],'¡Al palo!':['Al pal!','Off the post!','Ao poste!'],'Rechaza con {0}.':['Rebutja amb {0}.','Saved with {0}.','Defende com {0}.'],
+'el stick':['l\'estic','the stick','o stick'],'el patín':['el patí','the skate','o patim'],'el casco':['el casc','the helmet','o capacete'],'las guardas':['les guardes','the pads','as caneleiras'],'el guante del stick':['el guant de l\'estic','the stick glove','a luva do stick'],'el guante':['el guant','the glove','a luva'],'el peto':['el peto','the chest pad','o peitilho'],
+'Suelta el dedo para tirar':['Deixa anar el dit per xutar','Lift your finger to shoot','Levanta o dedo para rematar'],'¡Contraataque!':['Contraatac!','Counter-attack!','Contra-ataque!'],'Contraataque':['Contraatac','Counter-attack','Contra-ataque'],
+'Amaga y tira':['Fes una finta i xuta','Fake and shoot','Finta e remata'],'Desliza a un lado para engañar al portero y luego hacia arriba para tirar.':['Llisca cap a un costat per enganyar el porter i després cap amunt per xutar.','Swipe sideways to fool the keeper, then up to shoot.','Desliza para o lado para enganar o guarda-redes e depois para cima para rematar.'],'Pon el dedo y muévelo':['Posa el dit i mou-lo','Touch and drag','Põe o dedo e move-o'],'Tu jugador lo sigue. Suéltalo cerca del portero para tirar.':['El teu jugador el segueix. Deixa\'l anar a prop del porter per xutar.','Your player follows it. Let go near the keeper to shoot.','O teu jogador segue-o. Levanta-o perto do guarda-redes para rematar.'],
+'Te roban la bola':['Et prenen la bola','You lose the ball','Roubam-te a bola'],'El portero te gana el uno contra uno':['El porter et guanya l\'un contra un','The keeper wins the one on one','O guarda-redes ganha o um contra um'],'La defensa despeja el rechace':['La defensa allunya el rebuig','The defence clears the rebound','A defesa afasta o ressalto'],'El portero despeja el rechace':['El porter allunya el rebuig','The keeper clears the rebound','O guarda-redes afasta o ressalto'],'El rechace se va detrás de la portería':['El rebuig se\'n va darrere la porteria','The rebound goes behind the goal','O ressalto vai para trás da baliza'],'Se escapa el rechace':['S\'escapa el rebuig','The rebound gets away','O ressalto escapa-se'],'Por encima del larguero':['Per sobre del travesser','Over the bar','Por cima da trave'],'¡Fuera!':['Fora!','Wide!','Fora!'],'La bola no llega':['La bola no arriba','The ball doesn\'t get there','A bola não chega'],
+// resultado y menús
+'Racha {0}':['Ratxa {0}','Streak {0}','Série {0}'],'Contra {0}':['Contra {0}','Counter {0}','Contra-ataque {0}'],'{0}, racha infinita':['{0}, ratxa infinita','{0}, endless streak','{0}, série infinita'],'{0}, nivel {1}':['{0}, nivell {1}','{0}, level {1}','{0}, nível {1}'],'{0}, nivel {1}: {2}':['{0}, nivell {1}: {2}','{0}, level {1}: {2}','{0}, nível {1}: {2}'],
+'Fin de la racha':['Fi de la ratxa','Streak over','Fim da série'],'Llevas {0} seguidos. El siguiente contraataque es más difícil.':['En portes {0} de seguits. El pròxim contraatac és més difícil.','That\'s {0} in a row. The next counter-attack is harder.','Já vão {0} seguidos. O próximo contra-ataque é mais difícil.'],'{0}. Racha: {1}. Tu récord: {2}.':['{0}. Ratxa: {1}. El teu rècord: {2}.','{0}. Streak: {1}. Your best: {2}.','{0}. Série: {1}. O teu recorde: {2}.'],'{0} gol':['{0} gol','{0} goal','{0} golo'],'{0} goles':['{0} gols','{0} goals','{0} golos'],
+'Siguiente contra':['Pròxim contraatac','Next counter','Próximo contra-ataque'],'Plantarse aquí':['Planta\'t aquí','Stop here','Ficar por aqui'],'Empezar otra racha':['Comença una altra ratxa','Start a new streak','Começar outra série'],'Jugada perdida':['Jugada perduda','Chance lost','Jogada perdida'],
+'¡{0} superada! Subes a {1} ({2}): más altos, más rápidos y con un portero mejor.':['{0} superada! Puges a {1} ({2}): més alts, més ràpids i amb un porter millor.','{0} complete! You move up to {1} ({2}): taller, faster and with a better keeper.','{0} superado! Sobes a {1} ({2}): mais altos, mais rápidos e com um guarda-redes melhor.'],'¡Has ganado la carrera completa, de Escoleta a Sénior!':['Has guanyat la carrera completa, d\'Escoleta a Sènior!','You\'ve won the whole career, from Under-7 to Senior!','Ganhaste a carreira completa, de Bambis a Seniores!'],'Tres estrellas. Jugada de manual.':['Tres estrelles. Jugada de manual.','Three stars. Textbook move.','Três estrelas. Jogada de manual.'],'Gol. Para las tres estrellas: haz picar al portero y marca por arriba.':['Gol. Per a les tres estrelles: fes picar el porter i marca per dalt.','Goal. For three stars: fool the keeper and score in the top half.','Golo. Para as três estrelas: engana o guarda-redes e marca por cima.'],'Subir a {0}':['Puja a {0}','Move up to {0}','Subir a {0}'],
+'{0} de 36 estrellas':['{0} de 36 estrelles','{0} of 36 stars','{0} de 36 estrelas'],'Tu récord: {0}':['El teu rècord: {0}','Your best: {0}','O teu recorde: {0}'],'Hasta que falles':['Fins que fallis','Until you miss','Até falhares'],'Jugadores de {0}. Gana el nivel 12 para subir de categoría.':['Jugadors de {0}. Guanya el nivell 12 per pujar de categoria.','Players aged {0}. Win level 12 to move up a category.','Jogadores de {0}. Ganha o nível 12 para subires de escalão.'],'{0} de 3 estrellas':['{0} de 3 estrelles','{0} of 3 stars','{0} de 3 estrelas'],
+'Marca gol':['Marca gol','Score a goal','Marca golo'],'Haz picar al portero con un amago':['Fes picar el porter amb una finta','Fool the keeper with a fake','Engana o guarda-redes com uma finta'],'Marca por arriba (más de medio metro)':['Marca per dalt (més de mig metre)','Score high (over half a metre)','Marca por cima (mais de meio metro)'],
+// perfil, ranking y buzón
+'Sin conexión: tu progreso se guardará en cuanto vuelva.':['Sense connexió: el teu progrés es guardarà quan torni.','Offline: your progress will be saved when you reconnect.','Sem ligação: o teu progresso será guardado quando voltar.'],'No se ha podido guardar tu progreso.':['No s\'ha pogut guardar el teu progrés.','Your progress couldn\'t be saved.','Não foi possível guardar o teu progresso.'],'sin nombre':['sense nom','no name','sem nome'],'Elegir mi nombre':['Tria el meu nom','Choose my name','Escolher o meu nome'],'Tu código: ':['El teu codi: ','Your code: ','O teu código: '],'. Úsalo para jugar con este jugador en otros móviles.':['. Fes-lo servir per jugar amb aquest jugador en altres mòbils.','. Use it to play as this player on other phones.','. Usa-o para jogar com este jogador noutros telemóveis.'],'Con un nombre, tu progreso queda guardado y puedes seguir en otro móvil.':['Amb un nom, el teu progrés queda guardat i pots continuar en un altre mòbil.','With a name, your progress is saved and you can continue on another phone.','Com um nome, o teu progresso fica guardado e podes continuar noutro telemóvel.'],
+'Jugar en este móvil':['Juga en aquest mòbil','Play on this phone','Jogar neste telemóvel'],'¿Cómo te llamas?':['Com et dius?','What\'s your name?','Como te chamas?'],'Escribe tu nombre y el código de 6 letras que aparece en tu otro móvil, en Perfil.':['Escriu el teu nom i el codi de 6 lletres que surt al teu altre mòbil, a Perfil.','Enter your name and the 6-letter code shown on your other phone, under Profile.','Escreve o teu nome e o código de 6 letras que aparece no teu outro telemóvel, em Perfil.'],'Cada nombre es único: si ya lo tiene otro jugador, tendrás que elegir uno distinto.':['Cada nom és únic: si ja el té un altre jugador, n\'hauràs de triar un de diferent.','Names are unique: if another player has it, you\'ll need a different one.','Cada nome é único: se outro jogador já o tiver, terás de escolher outro.'],'Recuperar':['Recupera','Restore','Recuperar'],'Guardar':['Desa','Save','Guardar'],'Jugar sin conexión por ahora':['Juga sense connexió de moment','Play offline for now','Jogar sem ligação por agora'],'Volver':['Torna','Back','Voltar'],
+'Escribe el nombre y el código.':['Escriu el nom i el codi.','Enter the name and the code.','Escreve o nome e o código.'],'Escribe un nombre.':['Escriu un nom.','Enter a name.','Escreve um nome.'],'Comprobando…':['Comprovant…','Checking…','A verificar…'],'Nombre o código incorrectos.':['Nom o codi incorrectes.','Wrong name or code.','Nome ou código incorretos.'],'«{0}» ya lo usa otro jugador. Si eres tú, pulsa «Soy yo».':['«{0}» ja el fa servir un altre jugador. Si ets tu, prem «Soc jo».','"{0}" is already taken. If it\'s you, tap "That\'s me".','«{0}» já é usado por outro jogador. Se és tu, toca em «Sou eu».'],'No se ha podido guardar ese nombre. Prueba con otro.':['No s\'ha pogut desar aquest nom. Prova\'n un altre.','That name couldn\'t be saved. Try another.','Não foi possível guardar esse nome. Experimenta outro.'],'Sin conexión. Inténtalo de nuevo en un momento.':['Sense connexió. Torna-ho a provar d\'aquí a un moment.','You\'re offline. Try again in a moment.','Sem ligação. Tenta de novo daqui a pouco.'],
+'Estrellas sumadas en todas las categorías (máximo 288). En empate, más jugadas superadas; luego, quien llegó antes.':['Estrelles sumades en totes les categories (màxim 288). En cas d\'empat, més jugades superades; després, qui hi va arribar abans.','Stars across all categories (maximum 288). Ties go to most plays won, then to whoever got there first.','Estrelas somadas em todos os escalões (máximo 288). Em caso de empate, mais jogadas superadas; depois, quem chegou primeiro.'],'Goles seguidos en tu mejor racha. En empate, quien llegó antes.':['Gols seguits en la teva millor ratxa. En cas d\'empat, qui hi va arribar abans.','Goals in a row in your best streak. Ties go to whoever got there first.','Golos seguidos na tua melhor série. Em caso de empate, quem chegou primeiro.'],' (tú)':[' (tu)',' (you)',' (tu)'],'{0} jugada':['{0} jugada','{0} play','{0} jogada'],'{0} jugadas':['{0} jugades','{0} plays','{0} jogadas'],'Todavía no hay nadie. Marca un gol y estrena la lista.':['Encara no hi ha ningú. Marca un gol i estrena la llista.','Nobody here yet. Score a goal and start the list.','Ainda não há ninguém. Marca um golo e estreia a lista.'],'El ranking solo funciona en la versión publicada del juego.':['El rànquing només funciona a la versió publicada del joc.','The ranking only works in the published version of the game.','O ranking só funciona na versão publicada do jogo.'],'Actualizando…':['Actualitzant…','Updating…','A atualizar…'],'Elige un nombre para aparecer aquí.':['Tria un nom per aparèixer aquí.','Choose a name to appear here.','Escolhe um nome para apareceres aqui.'],'Sin conexión: es la última clasificación guardada.':['Sense connexió: és l\'última classificació guardada.','Offline: this is the last saved ranking.','Sem ligação: é a última classificação guardada.'],'Sin conexión: no se puede cargar la clasificación.':['Sense connexió: no es pot carregar la classificació.','Offline: the ranking can\'t be loaded.','Sem ligação: não é possível carregar a classificação.'],
+'Desde la vista previa no se puede enviar. Abre el juego en su enlace.':['Des de la vista prèvia no es pot enviar. Obre el joc al seu enllaç.','You can\'t send from the preview. Open the game at its link.','Não é possível enviar a partir da pré-visualização. Abre o jogo na sua ligação.'],'Escribe un poco más, por favor.':['Escriu una mica més, si us plau.','Please write a little more.','Escreve um pouco mais, por favor.'],'Enviando…':['Enviant…','Sending…','A enviar…'],'¡Gracias! Tu mensaje ha llegado.':['Gràcies! El teu missatge ha arribat.','Thanks! Your message has arrived.','Obrigado! A tua mensagem chegou.'],'Ya has enviado 5 mensajes hoy. Tu texto se queda aquí para mañana.':['Avui ja has enviat 5 missatges. El teu text es queda aquí per a demà.','You\'ve sent 5 messages today. Your text stays here for tomorrow.','Já enviaste 5 mensagens hoje. O teu texto fica aqui para amanhã.'],'No se ha podido enviar. Tu texto se queda aquí guardado.':['No s\'ha pogut enviar. El teu text es queda aquí guardat.','It couldn\'t be sent. Your text is saved here.','Não foi possível enviar. O teu texto fica aqui guardado.'],'Sin conexión. Tu texto se queda aquí guardado: envíalo cuando vuelva.':['Sense connexió. El teu text es queda aquí guardat: envia\'l quan torni.','You\'re offline. Your text is saved here: send it when you reconnect.','Sem ligação. O teu texto fica aqui guardado: envia-o quando voltar.'],
+'Buzón ({0} sin revisar)':['Bústia ({0} per revisar)','Inbox ({0} unread)','Caixa de entrada ({0} por rever)'],'Todavía no hay mensajes.':['Encara no hi ha missatges.','No messages yet.','Ainda não há mensagens.'],'Mensajes: {0}. Sin revisar: {1}.':['Missatges: {0}. Per revisar: {1}.','Messages: {0}. Unread: {1}.','Mensagens: {0}. Por rever: {1}.'],'Ver sus resultados':['Mostra els seus resultats','See their results','Ver os resultados'],'Volver a pendiente':['Torna a pendent','Mark as unread','Voltar a pendente'],'Marcar como revisado':['Marca com a revisat','Mark as read','Marcar como revisto'],'No se ha podido guardar. Revisa la conexión.':['No s\'ha pogut guardar. Revisa la connexió.','It couldn\'t be saved. Check your connection.','Não foi possível guardar. Verifica a ligação.'],
+'✓ Listo para jugar sin conexión.':['✓ A punt per jugar sense connexió.','✓ Ready to play offline.','✓ Pronto para jogar sem ligação.'],'Guardando el juego para jugar sin conexión…':['Desant el joc per jugar sense connexió…','Saving the game for offline play…','A guardar o jogo para jogar sem ligação…'],'Todavía no está guardado para jugar sin conexión. Vuelve a abrirlo con buena cobertura.':['Encara no està desat per jugar sense connexió. Torna\'l a obrir amb bona cobertura.','Not saved for offline play yet. Open it again with a good connection.','Ainda não está guardado para jogar sem ligação. Volta a abri-lo com boa rede.']};
+const RULES={
+ca:['<b>Contraatac</b>: posa el dit a la pantalla per arrencar. El teu jugador (verd) patina sol cap a la porteria i segueix el teu dit de costat a costat, com la pala d\'un Arkanoid. Esquiva els defenses (vermells): si un t\'atrapa, et pren la bola.','<b>Xut a càmera lenta</b>: quan deixes anar el dit, tot va a càmera lenta i continues avançant cap al porter. Si el deixes anar massa aviat, els defenses que quedin davant encara et poden prendre la bola.','<b>Fintar</b>: llisca cap a un costat. Si el porter pica, es llança cap a aquell costat i triga a aixecar-se: és el moment de xutar a l\'altre. Un bon porter pica menys i gairebé mai dues vegades.','<b>Xutar</b>: llisca cap amunt. Inclina el gest cap al costat on vols xutar; com més llarg, més alt; com més ràpid, més fort. Mentre llisques veus on anirà la bola. Un gest massa llarg o inclinat se\'n va fora.','També pots xutar de lluny durant el contraatac, però el porter tindrà temps de llegir-lo.','<b>Carrera per categories</b>: els 12 nivells es juguen a cada categoria, d\'Escoleta a Sènior. En guanyar el nivell 12 puges de categoria: els jugadors creixen, patinen i xuten més fort, però els defenses i el porter milloren encara més.','<b>Ratxa infinita</b>: un contraatac darrere l\'altre, cada cop amb més defenses i millor porter, fins que fallis. Cada dos gols puges de categoria.','El porter rival és dretà: estic ajagut a terra i guant lliure a l\'esquerra. Si té temps, atura amb <b>pas de tanca</b> o es llança en <b>pantalla</b>. Amb el guant lliure arriba a dalt; amb el de l\'estic, només fins a l\'espatlla. A les categories petites és més baix i pateix amb les boles altes.','<b>Rebuig</b>: el porter mai no reté la bola. A les guardes o l\'estic surt viva; al guant o al peto cau morta davant seu. El teu jugador hi va sol: traça una altra línia cap amunt per rematar abans que el porter s\'aixequi o tornin els defenses.','Quatre jugadors de pista i un porter per equip. La bola només es juga amb l\'estic.','Pista amb tanca d\'1 m i cantonades arrodonides; la bola hi rebota.','Porteria d\'1,70 × 1,05 m amb xarxa interior que esmorteeix la bola. Àrea de 9 × 5,4 m i semicercle del porter d\'1,5 m.','Penal a 5,4 m; falta directa a 7,4 m. A la falta directa el porter comença ajupit i no es mou fins que el llançador toca la bola.'],
+en:['<b>Counter-attack</b>: touch the screen to set off. Your player (green) skates towards goal on his own and follows your finger from side to side, like the paddle in Arkanoid. Dodge the defenders (red): if one reaches you, you lose the ball.','<b>Slow-motion shot</b>: when you lift your finger everything slows down and you keep moving towards the keeper. If you let go too early, defenders still ahead can take the ball.','<b>Faking</b>: swipe sideways. If the keeper falls for it, he dives that way and takes time to get up: that\'s when to shoot the other way. A good keeper falls for it less, and hardly ever twice.','<b>Shooting</b>: swipe up. Tilt the swipe towards the side you want; the longer, the higher; the faster, the harder. As you swipe you see where the ball will go. Too long or too tilted and it misses.','You can also shoot from distance during the counter-attack, but the keeper will have time to read it.','<b>Career by category</b>: the 12 levels are played in every category, from Under-7 to Senior. Win level 12 to move up: players grow, skate and shoot harder, but defenders and keeper improve even more.','<b>Endless streak</b>: one counter-attack after another, with more defenders and a better keeper each time, until you miss. Every two goals you move up a category.','The rival keeper is right-handed: stick flat on the floor and free glove on his left. Given time, he saves with a <b>half-split</b> or drops into a <b>stacked-pad save</b>. The free glove reaches high; the stick hand only up to the shoulder. In younger categories he is shorter and struggles with high balls.','<b>Rebound</b>: the keeper never holds the ball. Off the pads or stick it stays live; off the glove or chest it drops dead in front of him. Your player goes for it on his own: swipe up again to finish before the keeper gets up or the defenders return.','Four outfield players and a keeper per team. The ball is only played with the stick.','Rink with 1 m boards and rounded corners; the ball bounces off them.','Goal of 1.70 × 1.05 m with an inner net that cushions the ball. Area of 9 × 5.4 m and a 1.5 m keeper\'s semicircle.','Penalty from 5.4 m; direct free hit from 7.4 m. On a direct free hit the keeper starts crouched and stays still until the shooter touches the ball.'],
+pt:['<b>Contra-ataque</b>: põe o dedo no ecrã para arrancar. O teu jogador (verde) patina sozinho para a baliza e segue o teu dedo de lado a lado, como a raquete de um Arkanoid. Esquiva os defesas (vermelhos): se um te alcança, rouba-te a bola.','<b>Remate em câmara lenta</b>: quando levantas o dedo, tudo fica em câmara lenta e continuas a avançar para o guarda-redes. Se o levantares cedo demais, os defesas que ficarem à frente ainda te podem roubar a bola.','<b>Fintar</b>: desliza para o lado. Se o guarda-redes for na finta, atira-se para esse lado e demora a levantar-se: é o momento de rematar para o outro. Um bom guarda-redes cai menos e quase nunca duas vezes.','<b>Rematar</b>: desliza para cima. Inclina o gesto para o lado para onde queres rematar; quanto mais longo, mais alto; quanto mais rápido, mais forte. Enquanto deslizas vês para onde vai a bola. Um gesto demasiado longo ou inclinado vai para fora.','Também podes rematar de longe durante o contra-ataque, mas o guarda-redes terá tempo de ler o remate.','<b>Carreira por escalões</b>: os 12 níveis jogam-se em cada escalão, de Bambis a Seniores. Ao ganhares o nível 12 sobes de escalão: os jogadores crescem, patinam e rematam com mais força, mas os defesas e o guarda-redes melhoram ainda mais.','<b>Série infinita</b>: um contra-ataque atrás do outro, cada vez com mais defesas e melhor guarda-redes, até falhares. A cada dois golos sobes de escalão.','O guarda-redes adversário é destro: stick deitado no chão e luva livre à esquerda. Se tiver tempo, defende com <b>passo de barreira</b> ou atira-se em <b>ecrã</b>. Com a luva livre chega acima; com a do stick, só até ao ombro. Nos escalões mais novos é mais baixo e sofre com as bolas altas.','<b>Ressalto</b>: o guarda-redes nunca agarra a bola. Nas caneleiras ou no stick sai viva; na luva ou no peitilho cai morta à frente dele. O teu jogador vai sozinho atrás dela: traça outra linha para cima para rematar antes que o guarda-redes se levante ou os defesas voltem.','Quatro jogadores de pista e um guarda-redes por equipa. A bola só se joga com o stick.','Pista com tabela de 1 m e cantos arredondados; a bola ressalta nela.','Baliza de 1,70 × 1,05 m com rede interior que amortece a bola. Área de 9 × 5,4 m e semicírculo do guarda-redes de 1,5 m.','Penálti a 5,4 m; livre direto a 7,4 m. No livre direto o guarda-redes começa agachado e não se mexe até o marcador tocar na bola.']};
+let lang='es';
+{ let l=null; try{l=localStorage.getItem('stickhero-lang')}catch(e){}
+  if(!LANGS[l]){ l=(navigator.languages||[navigator.language||'es']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x])||'en'; }   // el idioma del móvil; si no lo tenemos, inglés
+  lang=l; }
+const _=(k,...v)=>{ const i=['ca','en','pt'].indexOf(lang), r=TXT[k]; let s=i>=0&&r?r[i]:k; return v.length?s.replace(/\{(\d)\}/g,(m,n)=>v[n]):s; };
+const goals=n=>_(n===1?'{0} gol':'{0} goles',n);
+// Textos fijos de la página: se guarda el castellano original y se cambian al elegir idioma.
+const FIX=[];
+{ let n; const w2=document.createTreeWalker($('stage'),NodeFilter.SHOW_TEXT); while(n=w2.nextNode()){ const node=n, raw=n.nodeValue, k=raw.trim(); if(TXT[k]&&!n.parentNode.closest('.rules')) FIX.push(()=>{ node.nodeValue=raw.replace(k,()=>_(k)); }); }
+  for(const e of document.querySelectorAll('[aria-label],[placeholder]')) for(const a of ['aria-label','placeholder']){ const k=e.getAttribute(a); if(TXT[k]) FIX.push(()=>e.setAttribute(a,_(k))); }
+  document.querySelectorAll('.rules li').forEach((e,i)=>{ const es=e.innerHTML; FIX.push(()=>{ e.innerHTML=lang==='es'?es:RULES[lang][i]; }); }); }
+function setLang(l){ lang=l; try{localStorage.setItem('stickhero-lang',l)}catch(e){} applyLang(); }
+function applyLang(){ document.documentElement.lang=lang; FIX.forEach(f=>f()); $('lgs').innerHTML=Object.entries(LANGS).map(([k,n])=>`<button class="btn${k===lang?' go':''}" lang="${k}" data-l="${k}" aria-pressed="${k===lang}">${n}</button>`).join(''); }
+
 addEventListener('error',e=>{ const m=$('loadMsg'); if(m){ m.textContent='Error del juego: '+(e.message||'desconocido')+'. Hazme una captura de esto.'; } $('ovMenu').classList.add('show'); });
 if(!window.THREE){ $('loadMsg').textContent='No se ha podido cargar el motor 3D. Revisa la conexión y recarga.'; throw new Error('three'); }
 $('loadMsg').textContent='';
@@ -382,7 +459,7 @@ function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; 
 function makeLevel(n,endless,c){
   c=c||0; const t=c/7, sc=CATEG[c].h/1.77;
   const r=rng(1000+n*7919+(endless?55:0)), fd=!endless&&(n===3||n===7);
-  const lv={n,endless,fd,c,sc,dk:.6+.55*t,pk:.72+.28*t,sk:.62+.38*t,name:endless?'Contra '+(n+1):NAMES[n],cat:CATEG[c].name,
+  const lv={n,endless,fd,c,sc,dk:.6+.55*t,pk:.72+.28*t,sk:.62+.38*t,name:endless?_('Contra {0}',n+1):NAMES[n],cat:CATEG[c].name,
     gk:{q:clamp(.3+n*.04+c*.035+(fd?.25:0),.3,.97),react:clamp(.3-n*.008-c*.02,.08,.3),spd:(3+n*.12)*(.65+.5*t),read:clamp(15+n*.55,15,21),bite:clamp(.95-n*.04-c*.03,.3,.95)},defs:[]};
   let play=PLAYS[n];
   if(endless){ const L=PLAYS.filter(Boolean); play=L[n<3?n:Math.floor(r()*L.length)]; }   // racha: jugadas al azar, cada vez más rápidas
@@ -575,9 +652,9 @@ const star=on=>`<svg class="sr${on?' on':''}" viewBox="0 0 24 24" aria-hidden="t
 function renderGoals(live){
   const lv=S.lv; if(!lv){ $('goals').innerHTML=''; return; }
   const st=live||[false,false,false];
-  $('goals').innerHTML=endless?'':['Gol','Portero pica','Por arriba'].map((t,i)=>`<i class="${st[i]?'ok':''}">${star(st[i])}${t}</i>`).join('');
+  $('goals').innerHTML=endless?'':[_('Gol'),_('Portero pica'),_('Por arriba')].map((t,i)=>`<i class="${st[i]?'ok':''}">${star(st[i])}${t}</i>`).join('');
 }
-function updKicks(){ $('kicks').textContent=endless?('Racha '+streak):''; }
+function updKicks(){ $('kicks').textContent=endless?_('Racha {0}',streak):''; }
 // =====================================================================
 // 3D
 // =====================================================================
@@ -647,7 +724,7 @@ const drawAd=(g,w,h)=>{ g.fillStyle='#324e44'; g.fillRect(0,0,w/2,h); g.fillStyl
   if(adImg.naturalWidth){ const ih=h*.86, iw=ih*adImg.naturalWidth/adImg.naturalHeight; g.drawImage(adImg,w/4-iw/2,h*.03,iw,ih); }
   g.font='italic 800 50px Kanit,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.fillStyle='#1a1a1a'; g.fillText('Hoquei patins',w*.75,h*.48); };
 const boardTex=tex(1024,128,drawAd);
-adImg.onload=()=>{ drawAd(boardTex.image.getContext('2d'),1024,128); boardTex.needsUpdate=true; adTex.forEach(t=>t.needsUpdate=true); }; adImg.src='wordmark.webp'; if(document.fonts) document.fonts.load('italic 800 50px Kanit').then(()=>adImg.onload());
+adImg.onload=()=>{ drawAd(boardTex.image.getContext('2d'),1024,128); boardTex.needsUpdate=true; adTex.forEach(t=>t.needsUpdate=true); }; adImg.src='logo.svg'; if(document.fonts) document.fonts.load('italic 800 50px Kanit').then(()=>adImg.onload());
 boardTex.wrapS=THREE.RepeatWrapping;
 function board(x1,y1,x2,y2,ads){
   const len=hyp(x2-x1,y2-y1);
@@ -901,7 +978,7 @@ function load(i){
   figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
   figs.riv.forEach((f,j)=>{f.lx=S.riv[j].x;f.ly=S.riv[j].y});
   if(figs.gk) poseKeeper();
-  $('hTitle').textContent=lv.name; $('hSub').textContent=lv.cat+(endless?', racha infinita':', nivel '+(i+1));
+  $('hTitle').textContent=_(lv.name); $('hSub').textContent=endless?_('{0}, racha infinita',_(lv.cat)):_('{0}, nivel {1}',_(lv.cat),i+1);
   renderGoals(); updKicks(); aim=null; showAim(); snapCam=true; vignette(false);
 }
 function placeBall(){
@@ -912,8 +989,8 @@ function vignette(on){ $('vig').style.display=on?'block':'none'; }
 function banner(txt){ const el=$('banner'); el.textContent=txt; el.style.display='block'; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); clearTimeout(banner.t); banner.t=setTimeout(()=>el.style.display='none',1400); }
 function enterDuel(){
   S.drag=null; sw=null;
-  mode='duel'; S.ts=SLOW; vignette(true); banner('¡Uno contra uno!');
-  $('read').textContent='Desliza a un lado para amagar. Desliza hacia arriba para tirar.';
+  mode='duel'; S.ts=SLOW; vignette(true); banner(_('¡Uno contra uno!'));
+  $('read').textContent=_('Desliza a un lado para amagar. Desliza hacia arriba para tirar.');
 }
 // Amago: el jugador sale hacia un lado; si el portero pica, se tira a ese lado y tarda en levantarse.
 function feint(side){
@@ -928,7 +1005,7 @@ function feint(side){
     g.side=side>0?1:-1; g.stance='valla';   // abre la pierna de ese lado; el stick no cambia de mano
     const kx=b.x-g.x, ky=b.y-g.y, kl=hyp(kx,ky)||1, lx=ky/kl, ly=-kx/kl, sd=Math.sign(lx*side)||side;
     g.dvx=lx*sd; g.dvy=ly*sd; g.slide=.65;
-    banner(S.bites===1?'¡Ha picado!':'¡Otra vez!');
+    banner(S.bites===1?_('¡Ha picado!'):_('¡Otra vez!'));
   }
 }
 function shotFrom(s){
@@ -962,13 +1039,13 @@ function showAim(){
   const out=aim.th>=CB||Math.abs(aim.tx-GX)>PW/2;
   ring.visible=true; ring.position.set(clamp(aim.tx,P1-.6,P2+.6),Math.max(.12,Math.min(aim.th,1.5)),GY+.02); ring.rotation.set(0,0,0); ring.material.color.set(out?'#d0391b':'#324e44');
   const kmh=Math.round(hyp(a.vx,a.vy,a.vz)*3.6);
-  chip.innerHTML=`<span class="r"><b>${kmh} km/h</b>${out?'<span class="w">Fuera</span>':`<span>${aim.th>.14?'A '+aim.th.toFixed(1).replace('.',',')+' m':'Raso'}</span>`}</span><span class="g"><i style="width:${Math.round(12+aim.pw*88)}%"></i></span>`;
+  chip.innerHTML=`<span class="r"><b>${kmh} km/h</b>${out?'<span class="w">Fuera</span>':`<span>${aim.th>.14?_('A {0} m',lang==='en'?aim.th.toFixed(1):aim.th.toFixed(1).replace('.',',')):_('Raso')}</span>`}</span><span class="g"><i style="width:${Math.round(12+aim.pw*88)}%"></i></span>`;
   chip.style.display='block';
 }
 function finish(goal,msg){
   if(mode==='ended') return;
   mode='ended'; endT=goal?1.8:1.4; S.result={goal,msg}; vignette(false); $('read').textContent=''; if(goal) renderGoals(stars(true));
-  const big=$('big'); big.firstElementChild.textContent=goal?'¡Gol!':msg; big.classList.toggle('f',!goal); big.style.display='grid';
+  const big=$('big'); big.firstElementChild.textContent=goal?_('¡Gol!'):_(msg); big.classList.toggle('f',!goal); big.style.display='grid';
 }
 function showResult(){
   $('big').style.display='none';
@@ -977,19 +1054,19 @@ function showResult(){
   saveStats(); renderGoals(st);
   if(endless){
     if(goal){ streak++; bestStreak=Math.max(bestStreak,streak); saveBest(); }
-    $('rTitle').textContent=goal?'¡Gol!':'Fin de la racha';
-    $('rMsg').textContent=goal?`Llevas ${streak} ${streak===1?'gol':'goles'} seguidos. El siguiente contraataque es más difícil.`:`${msg}. Racha: ${streak} · tu mejor marca: ${bestStreak}.`;
-    $('rStars').innerHTML=''; $('bNext').textContent='Siguiente contra'; $('bNext').style.display=goal?'block':'none';
-    $('bAgain').textContent=goal?'Plantarse aquí':'Empezar otra racha';
+    $('rTitle').textContent=goal?_('¡Gol!'):_('Fin de la racha');
+    $('rMsg').textContent=goal?_('Llevas {0} seguidos. El siguiente contraataque es más difícil.',goals(streak)):_('{0}. Racha: {1}. Tu récord: {2}.',_(msg).replace(/^¡|!$/g,''),streak,bestStreak);
+    $('rStars').innerHTML=''; $('bNext').textContent=_('Siguiente contra'); $('bNext').style.display=goal?'block':'none';
+    $('bAgain').textContent=goal?_('Plantarse aquí'):_('Empezar otra racha');
   } else {
     if(goal){ best[bk(curCat,lvIdx)]=Math.max(best[bk(curCat,lvIdx)]||0,n); saveBest(); }
     const lastLv=lvIdx===LEVELS.length-1, up=goal&&lastLv&&curCat<7;
-    $('rTitle').textContent=goal?'¡Gol!':'Jugada perdida';
-    $('rMsg').textContent=up?`¡${CATEG[curCat].name} superada! Subes a ${CATEG[curCat+1].name} (${CATEG[curCat+1].ages}): más altos, más rápidos y con un portero mejor.`
-      :goal&&lastLv?'¡Has ganado la carrera completa, de Escoleta a Sénior!'
-      :goal?(n===3?'Tres estrellas. Jugada de manual.':'Gol. Para las tres estrellas: haz picar al portero y marca por arriba.'):msg+'.';
+    $('rTitle').textContent=goal?_('¡Gol!'):_('Jugada perdida');
+    $('rMsg').textContent=up?_('¡{0} superada! Subes a {1} ({2}): más altos, más rápidos y con un portero mejor.',_(CATEG[curCat].name),_(CATEG[curCat+1].name),_(CATEG[curCat+1].ages))
+      :goal&&lastLv?_('¡Has ganado la carrera completa, de Escoleta a Sénior!')
+      :goal?(n===3?_('Tres estrellas. Jugada de manual.'):_('Gol. Para las tres estrellas: haz picar al portero y marca por arriba.')):_(msg)+(/!$/.test(msg)?'':'.');
     $('rStars').innerHTML=[0,1,2].map(i=>star(st[i])).join('');
-    $('bNext').textContent=up?'Subir a '+CATEG[curCat+1].name:'Siguiente nivel'; $('bNext').style.display=goal&&(!lastLv||up)?'block':'none'; $('bAgain').textContent='Reintentar';
+    $('bNext').textContent=up?_('Subir a {0}',_(CATEG[curCat+1].name)):_('Siguiente nivel'); $('bNext').style.display=goal&&(!lastLv||up)?'block':'none'; $('bAgain').textContent=_('Reintentar');
   }
   $('ovRes').classList.toggle('win',goal); show('ovRes');
 }
@@ -1027,7 +1104,7 @@ function tickRun(dt){
 // El portero está vencido hasta que se levanta, y los defensas vuelven.
 function enterLoose(txt,msg){
   const g=S.gk; if(!S.loose){ S.loose=true; S.looseT=0; S.rebs++; S.ctrl=false; S.buf=null; S.tx=0; const v=S.kicks.length?S.kicks[S.kicks.length-1].sp:15; g.down=Math.max(g.down,.32+gkRecover()*.4+v*.008); g.read=false; }
-  if(txt) banner(txt); $('read').textContent=(msg?msg+' ':'')+'¡Remata! Desliza hacia arriba.';
+  if(txt) banner(txt); $('read').textContent=(msg?msg+' ':'')+_('¡Remata! Desliza hacia arriba.');
 }
 function tickLoose(dt){
   const c=S.team[0], b=S.ball, g=S.gk; S.looseT+=dt;
@@ -1061,13 +1138,13 @@ function update(rdt){
   for(let s=0;s<ns;s++){
     stepBall(b,dt/ns,ev);
     if(P && !b.inNet) gkHit(P,ev);
-    if(ev.goal!==undefined && mode==='play'){ S.goalX=ev.goal; if(S.rebs) banner(ev.save||ev.post?'¡Toca y entra!':'¡De rechace!'); finish(true); }
+    if(ev.goal!==undefined && mode==='play'){ S.goalX=ev.goal; if(S.rebs) banner(ev.save||ev.post?_('¡Toca y entra!'):_('¡De rechace!')); finish(true); }
   }
   if(mode!=='play'){ endT-=rdt; if(endT<=0 && !$('ovRes').classList.contains('show')) showResult(); return; }
   S.playT+=dt; g.react-=dt;
   if(g.read && g.react<=0){ g.read=false; gkDecide(); }
-  if(ev.save){ S.saved=true; if(!S.loose) enterLoose('¡Rechace!','Rechaza con '+ev.save.n+'.'); }
-  else if(ev.post && !S.loose) enterLoose('¡Al palo!');
+  if(ev.save){ S.saved=true; if(!S.loose) enterLoose(_('¡Rechace!'),_('Rechaza con {0}.',_(ev.save.n))); }
+  else if(ev.post && !S.loose) enterLoose(_('¡Al palo!'));
   if(S.loose){ tickLoose(dt); if(mode==='play') gkIdeal(false,dt); return; }
   // tras tirar, el jugador sigue la jugada hacia el rechace
   c.y=Math.max(GY+2.6,c.y-2.6*S.lv.pk*dt);
@@ -1100,7 +1177,7 @@ function draw2d(){
 const canShoot=()=>mode==='duel'||(mode==='play'&&S.loose);
 c2d.addEventListener('pointerdown',e=>{
   if(mode==='ready'||mode==='run'){ c2d.setPointerCapture(e.pointerId); const r=c2d.getBoundingClientRect();
-    if(mode==='ready'){ mode='run'; $('hint').style.display='none'; $('read').textContent='Suelta el dedo para tirar'; }
+    if(mode==='ready'){ mode='run'; $('hint').style.display='none'; $('read').textContent=_('Suelta el dedo para tirar'); }
     S.drag={fx:e.clientX-r.left,px:S.tx}; return; }
   if(!canShoot()) return; c2d.setPointerCapture(e.pointerId);
   const r=c2d.getBoundingClientRect(); sw={rx:r.left,ry:r.top,pts:[[e.clientX-r.left,e.clientY-r.top]],t0:performance.now(),len:0,side:false}; });
@@ -1142,53 +1219,53 @@ let syncP=null, syncAgain=false;
 function push(){
   if(!ONLINE||!me.name) return Promise.resolve();
   if(syncP){ syncAgain=true; return syncP; }
-  syncP=doSync().catch(()=>note('Sin conexión: tu progreso se guardará en cuanto vuelva.')).finally(()=>{ syncP=null; if(syncAgain){ syncAgain=false; push(); } });
+  syncP=doSync().catch(()=>note(_('Sin conexión: tu progreso se guardará en cuanto vuelva.'))).finally(()=>{ syncP=null; if(syncAgain){ syncAgain=false; push(); } });
   return syncP;
 }
 async function doSync(){
   const who=me.id, arr=[]; for(let c=0;c<8;c++) for(let i=0;i<12;i++) arr.push(best[bk(c,i)]||0);
   const r=await rpc('hs_sync_player',{...auth(),p:{best:arr,streak:bestStreak}});
   if(who!==me.id) return;                                  // se ha cambiado de jugador mientras viajaba
-  if(!r||r.error){ note('No se ha podido guardar tu progreso.'); return; }
+  if(!r||r.error){ note(_('No se ha podido guardar tu progreso.')); return; }
   let news=false; (r.best||[]).forEach((v,k)=>{ const key=bk(Math.floor(k/12),k%12); if(v>(best[key]||0)){ best[key]=v; news=true; } });
   if(r.streak>bestStreak){ bestStreak=r.streak; news=true; }
   me.name=r.name; me.code=r.code; saveMe(); note(''); showMe();
   if(news){ try{localStorage.setItem('stickhero-cat-best',JSON.stringify(best));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){} if(mode==='menu'){ if($('ovMenu').classList.contains('show')) menu(); else if($('ovCareer').classList.contains('show')) career(); } }
 }
 function showMe(){
-  $('mePanel').style.display=ONLINE?'block':'none'; $('meName').textContent=me.name||'sin nombre';
-  $('bName').textContent=me.name?'Cambiar nombre':'Elegir mi nombre';
+  $('mePanel').style.display=ONLINE?'block':'none'; $('meName').textContent=me.name||_('sin nombre');
+  $('bName').textContent=me.name?_('Cambiar nombre'):_('Elegir mi nombre');
   const el=$('meCode'); el.textContent='';
-  if(me.name&&me.code){ const b=document.createElement('b'); b.textContent=me.code; el.append('Tu código: ',b,'. Úsalo para jugar con este jugador en otros móviles.'); }
-  else if(!me.name) el.textContent='Con un nombre, tu progreso queda guardado y puedes seguir en otro móvil.';
+  if(me.name&&me.code){ const b=document.createElement('b'); b.textContent=me.code; el.append(_('Tu código: '),b,_('. Úsalo para jugar con este jugador en otros móviles.')); }
+  else if(!me.name) el.textContent=_('Con un nombre, tu progreso queda guardado y puedes seguir en otro móvil.');
 }
 let recMode=false, later=false;   // later: sin conexión se puede jugar; la próxima vez que se abra vuelve a pedirlo
 // Sin nombre, esta ventana sale cada vez que se abre el juego y no se puede cerrar. Con nombre, no vuelve a salir.
 function askName(rec){
   recMode=!!rec; $('nErr').textContent=''; $('nOk').disabled=false;
-  $('nT').textContent=rec?'Jugar en este móvil':'¿Cómo te llamas?';
-  $('nP').textContent=rec?'Escribe tu nombre y el código de 6 letras que aparece en tu otro móvil, en Perfil.':'Cada nombre es único: si ya lo tiene otro jugador, tendrás que elegir uno distinto.';
+  $('nT').textContent=rec?_('Jugar en este móvil'):_('¿Cómo te llamas?');
+  $('nP').textContent=rec?_('Escribe tu nombre y el código de 6 letras que aparece en tu otro móvil, en Perfil.'):_('Cada nombre es único: si ya lo tiene otro jugador, tendrás que elegir uno distinto.');
   $('nCode').style.display=rec?'block':'none'; $('nCode').value=''; $('nRec').style.display=rec?'none':'block';
-  $('nOk').textContent=rec?'Recuperar':'Guardar'; $('nNo').textContent=!me.name&&!rec?'Jugar sin conexión por ahora':me.name?'Cancelar':'Volver'; $('nNo').style.display=me.name||rec?'block':'none'; $('nName').value=me.name||'';
+  $('nOk').textContent=rec?_('Recuperar'):_('Guardar'); $('nNo').textContent=!me.name&&!rec?_('Jugar sin conexión por ahora'):me.name?_('Cancelar'):_('Volver'); $('nNo').style.display=me.name||rec?'block':'none'; $('nName').value=me.name||'';
   show('ovName');
 }
 const closeName=()=>{ if(recMode&&!me.name) askName(); else if(me.name){ leave(); show('ovMe'); } else menu(); };
 $('nOk').onclick=async()=>{
   const v=$('nName').value.trim().replace(/\s+/g,' ').slice(0,24), code=$('nCode').value.replace(/[^a-z0-9]/gi,'').toUpperCase(), err=t=>{ $('nErr').textContent=t; $('nOk').disabled=false; };
-  if(!v||(recMode&&!code)) return err(recMode?'Escribe el nombre y el código.':'Escribe un nombre.');
-  $('nOk').disabled=true; $('nErr').textContent='Comprobando…';
+  if(!v||(recMode&&!code)) return err(recMode?_('Escribe el nombre y el código.'):_('Escribe un nombre.'));
+  $('nOk').disabled=true; $('nErr').textContent=_('Comprobando…');
   try{
     if(recMode){
-      const r=await rpc('hs_restore_player',{p_name:v,p_code:code}); if(!r||!r.id) return err('Nombre o código incorrectos.');
+      const r=await rpc('hs_restore_player',{p_name:v,p_code:code}); if(!r||!r.id) return err(_('Nombre o código incorrectos.'));
       me={id:r.id,secret:r.secret,name:r.name,code:r.code};   // este móvil se une al jugador y suma lo que ya tenía aquí
     } else {
       const r=await rpc('hs_claim_name',{...auth(),p_name:v});
-      if(r==='taken') return err('«'+v+'» ya lo usa otro jugador. Si eres tú, pulsa «Soy yo».');
-      if(r!=='ok') return err('No se ha podido guardar ese nombre. Prueba con otro.');
+      if(r==='taken') return err(_('«{0}» ya lo usa otro jugador. Si eres tú, pulsa «Soy yo».',v));
+      if(r!=='ok') return err(_('No se ha podido guardar ese nombre. Prueba con otro.'));
       me.name=v;
     }
     saveMe(); await push(); showMe(); INBOX=null; inboxBtn(); loadInbox(); menu();
-  }catch(e){ err('Sin conexión. Inténtalo de nuevo en un momento.'); if(!me.name){ recMode=false; $('nNo').textContent='Jugar sin conexión por ahora'; $('nNo').style.display='block'; } }
+  }catch(e){ err(_('Sin conexión. Inténtalo de nuevo en un momento.')); if(!me.name){ recMode=false; $('nNo').textContent=_('Jugar sin conexión por ahora'); $('nNo').style.display='block'; } }
 };
 $('nRec').onclick=()=>askName(true); $('nNo').onclick=()=>{ if(!recMode&&!me.name) later=true; closeName(); };
 $('bName').onclick=()=>askName(); $('bRecover').onclick=()=>askName(true);
@@ -1198,24 +1275,24 @@ let rkTab='jugadas', rkData=null; try{rkData=JSON.parse(localStorage.getItem('st
 function drawRank(){
   const j=rkTab==='jugadas', ol=$('rk'), rows=(rkData&&rkData[rkTab])||[]; ol.textContent='';
   document.querySelectorAll('#ovRank .cat').forEach(b=>{ b.classList.toggle('on',b.dataset.k===rkTab); b.setAttribute('aria-pressed',b.dataset.k===rkTab); });
-  $('rkInfo').textContent=j?'Estrellas sumadas en todas las categorías (máximo 288). En empate, más jugadas superadas; luego, quien llegó antes.':'Goles seguidos en tu mejor racha. En empate, quien llegó antes.';
+  $('rkInfo').textContent=j?_('Estrellas sumadas en todas las categorías (máximo 288). En empate, más jugadas superadas; luego, quien llegó antes.'):_('Goles seguidos en tu mejor racha. En empate, quien llegó antes.');
   const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; e.textContent=x; return e; }; let last=0;
   for(const r of rows){
     if(r.pos>last+1) ol.append(el('li','gap','···')); last=r.pos;
-    const li=el('li',r.me?'me':'',''), v=el('span','v',j?'★ '+r.v:r.v+(r.v===1?' gol':' goles')); if(j) v.append(el('small','',r.n+(r.n===1?' jugada':' jugadas')));
-    li.append(el('span','p',r.pos),el('span','nm',r.name+(r.me?' (tú)':'')),v); ol.append(li);
+    const li=el('li',r.me?'me':'',''), v=el('span','v',j?'★ '+r.v:goals(r.v)); if(j) v.append(el('small','',_(r.n===1?'{0} jugada':'{0} jugadas',r.n)));
+    li.append(el('span','p',r.pos),el('span','nm',r.name+(r.me?_(' (tú)'):'')),v); ol.append(li);
   }
-  if(rkData&&!rows.length) ol.append(el('li','gap','Todavía no hay nadie. Marca un gol y estrena la lista.'));
+  if(rkData&&!rows.length) ol.append(el('li','gap',_('Todavía no hay nadie. Marca un gol y estrena la lista.')));
 }
 async function openRank(){
-  show('ovRank'); drawRank(); if(!ONLINE){ $('rkNote').textContent='El ranking solo funciona en la versión publicada del juego.'; return; } $('rkNote').textContent='Actualizando…';
-  try{ await push(); rkData=await rpc('hs_ranking',{p_id:me.id}); try{localStorage.setItem('stickhero-ranking',JSON.stringify(rkData))}catch(e){} $('rkNote').textContent=me.name?'':'Elige un nombre para aparecer aquí.'; drawRank(); }
-  catch(e){ $('rkNote').textContent=rkData?'Sin conexión: es la última clasificación guardada.':'Sin conexión: no se puede cargar la clasificación.'; }
+  show('ovRank'); drawRank(); if(!ONLINE){ $('rkNote').textContent=_('El ranking solo funciona en la versión publicada del juego.'); return; } $('rkNote').textContent=_('Actualizando…');
+  try{ await push(); rkData=await rpc('hs_ranking',{p_id:me.id}); try{localStorage.setItem('stickhero-ranking',JSON.stringify(rkData))}catch(e){} $('rkNote').textContent=me.name?'':_('Elige un nombre para aparecer aquí.'); drawRank(); }
+  catch(e){ $('rkNote').textContent=rkData?_('Sin conexión: es la última clasificación guardada.'):_('Sin conexión: no se puede cargar la clasificación.'); }
 }
 $('bRank').onclick=openRank; $('bBackRk').onclick=()=>menu();
 document.querySelectorAll('#ovRank .cat').forEach(b=>b.onclick=()=>{ rkTab=b.dataset.k; drawRank(); });
 // ---------- pantallas ----------
-const OVS=['ovMenu','ovCareer','ovMe','ovName','ovRank','ovInbox','ovIntro','ovPause','ovRes','ovRules'];
+const OVS=['ovMenu','ovLang','ovCareer','ovMe','ovName','ovRank','ovInbox','ovIntro','ovPause','ovRes','ovRules'];
 function show(id){ OVS.forEach(o=>$(o).classList.toggle('show',o===id)); $('hud').style.display=id?'none':'flex'; $('foot').style.display=id?'none':'block'; if(id) $(id).scrollTop=0; }
 // Pausa: congela la jugada. Entra sola si sales del juego a media carrera.
 let paused=false;
@@ -1226,31 +1303,31 @@ const nextLv=()=>{ const i=LEVELS.findIndex((l,k)=>!(best[bk(curCat,k)]>0)); ret
 function leave(){ mode='menu'; paused=false; endless=false; S={}; buildFigures(); aim=null; showAim(); renderGoals(); $('kicks').textContent=''; snapCam=true; vignette(false); $('big').style.display='none'; if(!unlocked(curCat)) curCat=0; }
 function menu(){
   leave(); const n=nextLv();
-  $('goInfo').textContent=`${CATEG[curCat].name}, nivel ${n+1}: ${LEVELS[n].name}`;
-  $('starInfo').textContent=LEVELS.reduce((t,l,i)=>t+(best[bk(curCat,i)]||0),0)+' de 36 estrellas';
-  $('bestStreak').textContent=bestStreak?`Tu récord: ${bestStreak} ${bestStreak===1?'gol':'goles'}`:'Hasta que falles';
+  $('goInfo').textContent=_('{0}, nivel {1}: {2}',_(CATEG[curCat].name),n+1,_(LEVELS[n].name));
+  $('starInfo').textContent=_('{0} de 36 estrellas',LEVELS.reduce((t,l,i)=>t+(best[bk(curCat,i)]||0),0));
+  $('bestStreak').textContent=bestStreak?_('Tu récord: {0}',goals(bestStreak)):_('Hasta que falles');
   show('ovMenu');
 }
 function career(){
   leave(); const n=nextLv();
-  $('cats').innerHTML=CATEG.map((k,c)=>`<button class="cat${c===curCat?' on':''}" data-c="${c}" ${unlocked(c)?'':'disabled'}>${k.name}</button>`).join('');
-  $('catInfo').textContent=`Jugadores de ${CATEG[curCat].ages}. Gana el nivel 12 para subir de categoría.`;
+  $('cats').innerHTML=CATEG.map((k,c)=>`<button class="cat${c===curCat?' on':''}" data-c="${c}" ${unlocked(c)?'':'disabled'}>${_(k.name)}</button>`).join('');
+  $('catInfo').textContent=_('Jugadores de {0}. Gana el nivel 12 para subir de categoría.',_(CATEG[curCat].ages));
   $('lvls').innerHTML=LEVELS.map((l,i)=>{ const st=best[bk(curCat,i)]||0;
-    return `<button class="lv${st?' done':i===n?' next':''}" data-i="${i}"><span class="n">${i+1}</span><span><b>${l.name}</b><small>${l.fd?'Falta directa':'Contraataque'}</small></span><span class="st" aria-label="${st} de 3 estrellas">${[0,1,2].map(k=>star(k<st)).join('')}</span></button>`; }).join('');
+    return `<button class="lv${st?' done':i===n?' next':''}" data-i="${i}"><span class="n">${i+1}</span><span><b>${_(l.name)}</b><small>${l.fd?_('Falta directa'):_('Contraataque')}</small></span><span class="st" aria-label="${_('{0} de 3 estrellas',st)}">${[0,1,2].map(k=>star(k<st)).join('')}</span></button>`; }).join('');
   show('ovCareer'); const on=document.querySelector('#cats .on'); if(on) $('cats').scrollLeft=on.offsetLeft-60;
 }
 function intro(i){
   endless=false; load(i); mode='intro'; const l=S.lv;
-  $('iCat').textContent=`${CATEG[curCat].name}, nivel ${i+1}`; $('iName').textContent=l.name; $('iBrief').textContent=l.brief;
-  $('iObj').innerHTML=['Marca gol','Haz picar al portero con un amago','Marca por arriba (más de medio metro)'].map(t=>`<li>${star(false)}${t}</li>`).join('');
+  $('iCat').textContent=_('{0}, nivel {1}',_(CATEG[curCat].name),i+1); $('iName').textContent=_(l.name); $('iBrief').textContent=_(l.brief);
+  $('iObj').innerHTML=[_('Marca gol'),_('Haz picar al portero con un amago'),_('Marca por arriba (más de medio metro)')].map(t=>`<li>${star(false)}${t}</li>`).join('');
   show('ovIntro');
 }
 function start(){
   paused=false;   stat(endless?'racha':bk(curCat,lvIdx)).intentos++; saveStats(); load(lvIdx);
   mode=S.lv.fd?'duel':'ready'; show(null); $('big').style.display='none';
   $('read').textContent=''; $('hint').style.display='flex';
-  if(S.lv.fd){ S.ts=SLOW; vignette(true); banner('Falta directa'); $('hintT').innerHTML='<b>Amaga y tira</b>Desliza a un lado para engañar al portero y luego hacia arriba para tirar.'; }
-  else { banner('¡Contraataque!'); $('hintT').innerHTML='<b>Pon el dedo y muévelo</b>Tu jugador lo sigue. Suéltalo cerca del portero para tirar.'; }
+  if(S.lv.fd){ S.ts=SLOW; vignette(true); banner(_('Falta directa')); $('hintT').innerHTML='<b>'+_('Amaga y tira')+'</b>'+_('Desliza a un lado para engañar al portero y luego hacia arriba para tirar.'); }
+  else { banner(_('¡Contraataque!')); $('hintT').innerHTML='<b>'+_('Pon el dedo y muévelo')+'</b>'+_('Tu jugador lo sigue. Suéltalo cerca del portero para tirar.'); }
 }
 function startEndless(){ endless=true; streak=0; start(); }
 $('cats').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(b&&!b.disabled){ curCat=+b.dataset.c; saveBest(); career(); } });
@@ -1262,12 +1339,13 @@ $('bRetry').onclick=()=>{ if(S.lv){ if(endless) startEndless(); else start(); } 
 $('bNext').onclick=()=>{ if(endless) start(); else if(lvIdx<LEVELS.length-1) intro(lvIdx+1); else { curCat=Math.min(7,curCat+1); saveBest(); intro(0); } };
 const home=()=>{ if(ONLINE&&!me.name&&!later){ leave(); return askName(); } menu(); };
 $('bMenu').onclick=pause; $('bResume').onclick=resume; $('bQuit').onclick=home; $('bBack1').onclick=career; $('bBack2').onclick=()=>endless?home():career();
-$('bGo').onclick=()=>intro(nextLv()); $('bCareer').onclick=career; $('bMe').onclick=()=>{ showMe(); show('ovMe'); };
+$('bGo').onclick=()=>intro(nextLv()); $('bCareer').onclick=career; $('bLang').onclick=()=>show('ovLang');
+$('lgs').onclick=e=>{ const b=e.target.closest('[data-l]'); if(b){ setLang(b.dataset.l); showMe(); inboxBtn(); home(); } }; $('bMe').onclick=()=>{ showMe(); show('ovMe'); };
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='21';
+const VER='22';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -1281,15 +1359,15 @@ let fbKind='idea';
 document.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ fbKind=b.dataset.fk; document.querySelectorAll('[data-fk]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b); }); });
 $('bSend').onclick=async()=>{
   const v=$('fb').value.trim(), say=t=>{ $('fbMsg').textContent=t; };
-  if(!ONLINE) return say('Desde la vista previa no se puede enviar. Abre el juego en su enlace.');
+  if(!ONLINE) return say(_('Desde la vista previa no se puede enviar. Abre el juego en su enlace.'));
   if(!me.name) return askName();
-  if(v.length<10) return say('Escribe un poco más, por favor.');
-  $('bSend').disabled=true; say('Enviando…');
+  if(v.length<10) return say(_('Escribe un poco más, por favor.'));
+  $('bSend').disabled=true; say(_('Enviando…'));
   try{
     const r=await rpc('hs_submit_feedback',{...auth(),p_kind:fbKind,p_body:v,p_results:resultsText(),p_ver:VER,p_ua:navigator.userAgent});
-    if(r&&r.ok){ $('fb').value=''; try{localStorage.removeItem('stickhero-beta-fb')}catch(e){} say('¡Gracias! Tu mensaje ha llegado.'); loadInbox(); }
-    else say(r&&r.error==='limit'?'Ya has enviado 5 mensajes hoy. Tu texto se queda aquí para mañana.':'No se ha podido enviar. Tu texto se queda aquí guardado.');
-  }catch(e){ say('Sin conexión. Tu texto se queda aquí guardado: envíalo cuando vuelva.'); }
+    if(r&&r.ok){ $('fb').value=''; try{localStorage.removeItem('stickhero-beta-fb')}catch(e){} say(_('¡Gracias! Tu mensaje ha llegado.')); loadInbox(); }
+    else say(r&&r.error==='limit'?_('Ya has enviado 5 mensajes hoy. Tu texto se queda aquí para mañana.'):_('No se ha podido enviar. Tu texto se queda aquí guardado.'));
+  }catch(e){ say(_('Sin conexión. Tu texto se queda aquí guardado: envíalo cuando vuelva.')); }
   $('bSend').disabled=false;
 };
 // ---------- buzón: el servidor solo lo entrega al jugador que hace el juego ----------
@@ -1298,17 +1376,17 @@ async function loadInbox(){
   if(!ONLINE||!me.name) return; let r=null; try{ r=await rpc('hs_list_feedback',auth()); }catch(e){ return; }
   INBOX=Array.isArray(r)?r:null; inboxBtn();
 }
-function inboxBtn(){ const b=$('bInbox'); b.style.display=INBOX?'block':'none'; if(INBOX){ const n=INBOX.filter(f=>!f.done).length; b.textContent=n?`Buzón (${n} ${n===1?'nuevo':'nuevos'})`:'Buzón'; } }
+function inboxBtn(){ const b=$('bInbox'); b.style.display=INBOX?'block':'none'; if(INBOX){ const n=INBOX.filter(f=>!f.done).length; b.textContent=n?_('Buzón ({0} sin revisar)',n):_('Buzón'); } }
 function drawInbox(){
   const box=$('ib'); box.textContent=''; const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
-  if(!INBOX||!INBOX.length){ $('ibNote').textContent='Todavía no hay mensajes.'; return; }
-  const n=INBOX.filter(f=>!f.done).length; $('ibNote').textContent=`${INBOX.length} ${INBOX.length===1?'mensaje':'mensajes'}, ${n} sin revisar.`;
+  if(!INBOX||!INBOX.length){ $('ibNote').textContent=_('Todavía no hay mensajes.'); return; }
+  const n=INBOX.filter(f=>!f.done).length; $('ibNote').textContent=_('Mensajes: {0}. Sin revisar: {1}.',INBOX.length,n);
   for(const f of INBOX){
     const m=el('div','msg'+(f.done?' done':'')), h=el('div','hd'), d=new Date(f.at);
-    h.append(el('b','',(f.kind==='bug'?'Error · ':'Opinión · ')+f.name),el('span','small',d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · v'+(f.ver||'')));
-    const de=el('details'); de.append(el('summary','','Ver sus resultados'),el('pre','',(f.results||'Sin partidas')+'\n'+(f.ua||'')));
-    const b=el('button','cat',f.done?'Volver a pendiente':'Marcar como revisado');
-    b.onclick=async()=>{ b.disabled=true; let ok=false; try{ ok=await rpc('hs_done_feedback',{...auth(),p_fid:f.id,p_done:!f.done}); }catch(e){} if(ok){ f.done=!f.done; inboxBtn(); drawInbox(); } else { b.disabled=false; $('ibNote').textContent='No se ha podido guardar. Revisa la conexión.'; } };
+    h.append(el('b','',(f.kind==='bug'?_('Error')+': ':_('Opinión o idea')+': ')+f.name),el('span','small',d.toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · v'+(f.ver||'')));
+    const de=el('details'); de.append(el('summary','',_('Ver sus resultados')),el('pre','',(f.results||'Sin partidas')+'\n'+(f.ua||'')));
+    const b=el('button','cat',f.done?_('Volver a pendiente'):_('Marcar como revisado'));
+    b.onclick=async()=>{ b.disabled=true; let ok=false; try{ ok=await rpc('hs_done_feedback',{...auth(),p_fid:f.id,p_done:!f.done}); }catch(e){} if(ok){ f.done=!f.done; inboxBtn(); drawInbox(); } else { b.disabled=false; $('ibNote').textContent=_('No se ha podido guardar. Revisa la conexión.'); } };
     m.append(h,el('p','bd',f.body),de,b); box.append(m);
   }
 }
@@ -1320,16 +1398,16 @@ $('bRulesOk').onclick=menu;
 let lt=performance.now();
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; if(!paused){ update(dt); sync(dt); } updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
-resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); requestAnimationFrame(loop);
+applyLang(); resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); requestAnimationFrame(loop);
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   const say=t=>{ const m=$('offMsg'); m.textContent=t; m.style.display='block'; };
   const ready=async()=>{ try{ return !!(await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
-  const check=async()=>{ const ok=await ready(); if(ok) say('✓ Listo para jugar sin conexión.'); return ok; };
+  const check=async()=>{ const ok=await ready(); if(ok) say(_('✓ Listo para jugar sin conexión.')); return ok; };
   const reg=()=>navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); return r; }).catch(()=>null);
-  (async()=>{ if(!await check()) say('Guardando el juego para jugar sin conexión…'); await reg();
+  (async()=>{ if(!await check()) say(_('Guardando el juego para jugar sin conexión…')); await reg();
     for(let i=0;i<30;i++){ if(await check()) return; await new Promise(r=>setTimeout(r,2000)); }
-    say('Todavía no está guardado para jugar sin conexión. Vuelve a abrirlo con buena cobertura.'); })();
+    say(_('Todavía no está guardado para jugar sin conexión. Vuelve a abrirlo con buena cobertura.')); })();
   addEventListener('online',()=>reg().then(()=>setTimeout(check,4000)));
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&navigator.onLine) reg(); });
   try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}   // pide que el móvil no borre la copia
