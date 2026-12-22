@@ -96,6 +96,11 @@ footer{display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(
 .btn.go{color:#fff;background:repeating-linear-gradient(115deg,var(--blue) 0 14px,var(--blue2) 14px 17px)}
 .btn.alt{background:var(--wood)}
 .btn.rd{color:#fff;background:repeating-linear-gradient(115deg,var(--red) 0 14px,var(--red2) 14px 17px)}
+/* categorías */
+#cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cat{min-height:38px;padding:4px 12px;font:800 italic 14px var(--fk);border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);transform:skewX(-8deg)}
+.cat.on{background:repeating-linear-gradient(115deg,var(--blue) 0 10px,var(--blue2) 10px 12px);color:#fff}
+.cat[disabled]{opacity:.45;box-shadow:none}
 /* niveles: baldosas numeradas */
 #lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin-top:16px}
 .lv{position:relative;text-align:left;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 10px 8px 52px;min-height:88px}
@@ -158,6 +163,8 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
       <button class="btn rd" id="bEndless">Racha infinita</button>
       <p class="small" id="bestStreak" style="text-align:center;margin-top:6px"></p>
       <h2 style="font-size:22px;margin-top:18px">Carrera</h2>
+      <div id="cats"></div>
+      <p class="small" id="catInfo" style="margin-top:8px"></p>
       <div id="lvls"></div>
       <button class="btn alt" id="bRules">Cómo se juega</button>
       <div class="panel">
@@ -196,7 +203,8 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
         <li><b>Amagar</b>: desliza a un lado. Si el portero pica, se tira hacia ese lado y tarda en levantarse: es el momento de tirar al otro. Un portero bueno pica menos y casi nunca dos veces.</li>
         <li><b>Tirar</b>: desliza hacia arriba. Inclina el gesto hacia el lado al que quieres tirar; cuanto más largo, más alto; cuanto más rápido, más fuerte. Mientras deslizas ves dónde irá la bola. Un gesto demasiado largo o inclinado se va fuera.</li>
         <li>También puedes tirar de lejos durante el contraataque, pero el portero tendrá tiempo de leerlo.</li>
-        <li><b>Racha infinita</b>: un contraataque detrás de otro, cada vez con más defensas y mejor portero, hasta que falles.</li>
+        <li><b>Carrera por categorías</b>: los 12 niveles se juegan en cada categoría, de Escoleta a Sénior. Al ganar el nivel 12 subes de categoría: los jugadores crecen, patinan y tiran más fuerte, pero los defensas y el portero mejoran todavía más.</li>
+        <li><b>Racha infinita</b>: un contraataque detrás de otro, cada vez con más defensas y mejor portero, hasta que falles. Cada dos goles subes de categoría.</li>
         <li>El portero rival es diestro: stick tumbado en el suelo y guante libre en la izquierda. Si le da tiempo, para con <b>paso de valla</b> o se tira en <b>pantalla</b>. No atrapa la bola: la rechaza.</li>
       </ul>
       <h2 style="margin-top:14px;font-size:22px">Reglas que usa el juego</h2>
@@ -233,13 +241,23 @@ const hyp=Math.hypot;
 
 // ---------- niveles: contraataques que acaban en un uno contra uno ----------
 const NAMES=['Primer contraataque','El cierre','Dos en el camino','Falta directa','Pista estrecha','La presión','Tres en línea','Falta directa decisiva','Contra a la desesperada','Defensa en zigzag','Prórroga','Final de Copa'];
-const CATS=['Infantil','Infantil','Infantil','Juvenil','Juvenil','Juvenil','Júnior','Júnior','Sènior','Sènior','Élite','Élite'];
+// Cada vuelta a los 12 niveles es una categoría. Edades de la temporada 2025-26; estatura media aproximada de la edad.
+const CATEG=[
+  {name:'Escoleta',ages:'6 años o menos',h:1.14},
+  {name:'Prebenjamín',ages:'7 y 8 años',h:1.26},
+  {name:'Benjamín',ages:'9 y 10 años',h:1.37},
+  {name:'Alevín',ages:'11 y 12 años',h:1.48},
+  {name:'Infantil',ages:'13 y 14 años',h:1.61},
+  {name:'Juvenil',ages:'15 y 16 años',h:1.70},
+  {name:'Júnior',ages:'17 y 18 años',h:1.75},
+  {name:'Sénior',ages:'19 años o más',h:1.77}];
 const LANES=[6.8,10,13.2];
 function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
-function makeLevel(n,endless){
+function makeLevel(n,endless,c){
+  c=c||0; const t=c/7, sc=CATEG[c].h/1.77;
   const r=rng(1000+n*7919+(endless?55:0)), fd=!endless&&(n===3||n===7);
-  const lv={n,endless,fd,name:endless?'Contra '+(n+1):NAMES[n],cat:endless?'Racha infinita':CATS[n],
-    gk:{q:clamp(.36+n*.045+(fd?.3:0),.36,.95),react:clamp(.34-n*.012,.2,.34),spd:clamp(2.3+n*.12,2.3,3.8),read:clamp(15+n*.55,15,21),bite:clamp(.92-n*.045,.38,.92)},defs:[]};
+  const lv={n,endless,fd,c,sc,dk:.6+.55*t,pk:.72+.28*t,sk:.62+.38*t,name:endless?'Contra '+(n+1):NAMES[n],cat:CATEG[c].name,
+    gk:{q:clamp(.3+n*.04+c*.035+(fd?.25:0),.3,.97),react:clamp(.4-n*.01-c*.02,.16,.42),spd:(2.3+n*.1)*(.6+.55*t),read:clamp(15+n*.55,15,21),bite:clamp(.95-n*.04-c*.03,.3,.95)},defs:[]};
   if(!fd){ // filas de defensas separadas 4 m como mínimo; en niveles altos, filas de dos que solo dejan un hueco
     const rows=Math.min(1+Math.floor((n+1)/3),3), track=clamp(.1+n*.04,.1,.5), dbl=clamp((n-2)*.12,0,.7); let y=15.4, last=-1, prevFree=-1;
     for(let i=0;i<rows;i++){
@@ -256,17 +274,20 @@ function makeLevel(n,endless){
     :`Contraataque con ${d} ${d===1?'defensa':'defensas'} en el camino. Esquívalos y gana el uno contra uno.`;
   return lv;
 }
-const LEVELS=NAMES.map((_,i)=>makeLevel(i,false));
+const LEVELS=NAMES.map((_,i)=>makeLevel(i,false,0));   // plantilla (nombres); cada partida se genera con su categoría
 
 // ---------- estado ----------
-let S={}, best=[], mode='menu', lvIdx=0, endless=false, streak=0, bestStreak=0, aim=null, endT=0, sw=null;
-try{best=JSON.parse(localStorage.getItem('stickhero-contra-best')||'[]')}catch(e){best=[]}
+let S={}, best={}, curCat=0, mode='menu', lvIdx=0, endless=false, streak=0, bestStreak=0, aim=null, endT=0, sw=null;
+try{best=JSON.parse(localStorage.getItem('stickhero-cat-best')||'{}')}catch(e){best={}}
+try{curCat=Math.min(7,+localStorage.getItem('stickhero-cat-cur')||0)}catch(e){}
+const bk=(c,i)=>c+'-'+i;
+const unlocked=c=>c===0||(best[bk(c-1,11)]||0)>0;
 try{bestStreak=+localStorage.getItem('stickhero-contra-racha')||0}catch(e){}
 let stats={};
 try{stats=JSON.parse(localStorage.getItem('stickhero-beta-stats2')||'{}')}catch(e){stats={}}
 const saveStats=()=>{try{localStorage.setItem('stickhero-beta-stats2',JSON.stringify(stats))}catch(e){}};
 const stat=i=>stats[i]||(stats[i]={intentos:0,goles:0,fallos:{}});
-const saveBest=()=>{try{localStorage.setItem('stickhero-contra-best',JSON.stringify(best));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){}};
+const saveBest=()=>{try{localStorage.setItem('stickhero-cat-best',JSON.stringify(best));localStorage.setItem('stickhero-cat-cur',String(curCat));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){}};
 // ---------- física (idéntica a la versión 2D, con red amortiguadora) ----------
 function stepBall(b,dt,ev){
   let sp=hyp(b.vx,b.vy);
@@ -329,7 +350,7 @@ const GKI={
   'pantalla-1':{lo:[-1.15,.3],hi:[-.85,.25]}
 };
 function gkInt(z){
-  const g=S.gk, k=.55+.4*S.lv.gk.q, key=g.stance==='pantalla'?'pantalla'+g.side:g.stance;
+  const g=S.gk, k=(.55+.4*S.lv.gk.q)*(.8+.2*S.lv.sc), key=g.stance==='pantalla'?'pantalla'+g.side:g.stance;
   const sp=hyp(S.ball.vx,S.ball.vy), iv=GKI[key][z>.4?'hi':'lo'], ex=z>.4&&g.arms?.2:0, st=z<.12?.12+(sp<9?.1:0):0;
   return [(iv[0]-ex-st)*k,(iv[1]+ex+(sp<9&&z<.12?.06:0))*k];
 }
@@ -574,6 +595,7 @@ function buildFigures(){
   figs.team=S.team.map(p=>makeSkater(true,p.n));
   figs.riv=S.riv.map(()=>makeSkater(false,''));
   figs.gk=makeKeeper();
+  const sc=S.lv.sc||1; figs.team.forEach(f=>f.root.scale.setScalar(sc)); figs.riv.forEach(f=>f.root.scale.setScalar(sc)); figs.gk.root.scale.setScalar(.86*sc);
 }
 function poseSkater(f,p,face,dt){
   const vx=(p.x-f.lx)/Math.max(dt,1e-3), vy=(p.y-f.ly)/Math.max(dt,1e-3); f.lx=p.x; f.ly=p.y;
@@ -665,7 +687,7 @@ const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
 const sideX=()=>(-cam.uy>=0?1:-1);   // a qué signo de x apunta "derecha en pantalla"
 
 function load(i){
-  lvIdx=i; const lv=endless?makeLevel(streak,true):LEVELS[i];
+  lvIdx=i; const c=endless?Math.min(7,Math.floor(streak/2)):curCat, lv=makeLevel(endless?streak:i,endless,c);
   const sx=lv.fd?GX:LANES[1], sy=lv.fd?GY+7.4+.5:21;
   S={lv,team:[{x:sx,y:sy,n:10}],riv:lv.defs.map(d=>({x:LANES[d.lane],y:d.y,track:d.track,home:LANES[d.lane],range:d.pair?.8:2.2,react:0,gone:false})),
     gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,arms:false,react:0,read:false,cd:0,down:0},
@@ -676,7 +698,7 @@ function load(i){
   figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
   figs.riv.forEach((f,j)=>{f.lx=S.riv[j].x;f.ly=S.riv[j].y});
   if(figs.gk) poseKeeper(0,true);
-  $('hTitle').textContent=lv.name; $('hSub').textContent=lv.cat;
+  $('hTitle').textContent=lv.name; $('hSub').textContent=lv.cat+(endless?' · racha':'');
   renderGoals(); updKicks(); aim=null; showAim(); snapCam=true; vignette(false);
 }
 function placeBall(){
@@ -707,7 +729,7 @@ function feint(side){
   }
 }
 function shotFrom(s){
-  const b=S.ball, vh=13+s.pw*15, dx=s.tx-b.x, dy=GY-b.y, dist=hyp(dx,dy)||1, tt=dist/vh;
+  const b=S.ball, vh=(13+s.pw*15)*S.lv.sk, dx=s.tx-b.x, dy=GY-b.y, dist=hyp(dx,dy)||1, tt=dist/vh;
   return {vx:dx/dist*vh,vy:dy/dist*vh,vz:s.th>.14?(s.th-.02+4.9*tt*tt)/tt:0};
 }
 // Gesto hacia arriba: inclinación = lado de la portería, longitud = altura, velocidad = fuerza
@@ -747,7 +769,7 @@ function finish(goal,msg){
 }
 function showResult(){
   $('big').style.display='none';
-  const {goal,msg}=S.result, st=stars(goal), n=st.filter(Boolean).length, key=endless?'racha':lvIdx;
+  const {goal,msg}=S.result, st=stars(goal), n=st.filter(Boolean).length, key=endless?'racha':bk(curCat,lvIdx);
   if(goal) stat(key).goles++; else { const f=stat(key).fallos; f[msg]=(f[msg]||0)+1; }
   saveStats(); renderGoals(st);
   if(endless){
@@ -757,17 +779,20 @@ function showResult(){
     $('rStars').innerHTML=''; $('bNext').textContent='Siguiente contra'; $('bNext').style.display=goal?'block':'none';
     $('bAgain').textContent=goal?'Plantarse aquí':'Empezar otra racha';
   } else {
-    if(goal){ best[lvIdx]=Math.max(best[lvIdx]||0,n); saveBest(); }
+    if(goal){ best[bk(curCat,lvIdx)]=Math.max(best[bk(curCat,lvIdx)]||0,n); saveBest(); }
+    const lastLv=lvIdx===LEVELS.length-1, up=goal&&lastLv&&curCat<7;
     $('rTitle').textContent=goal?'¡GOL!':'Jugada perdida';
-    $('rMsg').textContent=goal?(n===3?'Tres estrellas. Jugada de manual.':'Gol. Para las tres estrellas: haz picar al portero y marca por arriba.'):msg;
+    $('rMsg').textContent=up?`¡${CATEG[curCat].name} superada! Subes a ${CATEG[curCat+1].name} (${CATEG[curCat+1].ages}): más altos, más rápidos y con un portero mejor.`
+      :goal&&lastLv?'¡Has ganado la carrera completa, de Escoleta a Sénior!'
+      :goal?(n===3?'Tres estrellas. Jugada de manual.':'Gol. Para las tres estrellas: haz picar al portero y marca por arriba.'):msg;
     $('rStars').innerHTML=[0,1,2].map(i=>`<span class="${st[i]?'':'off'}">★</span>`).join('');
-    $('bNext').textContent='Siguiente nivel'; $('bNext').style.display=goal&&lvIdx<LEVELS.length-1?'block':'none'; $('bAgain').textContent='Reintentar';
+    $('bNext').textContent=up?'Subir a '+CATEG[curCat+1].name:'Siguiente nivel'; $('bNext').style.display=goal&&(!lastLv||up)?'block':'none'; $('bAgain').textContent='Reintentar';
   }
   show('ovRes');
 }
 function tickRun(dt){
   const c=S.team[0], b=S.ball, g=S.gk;
-  const fwd=mode==='duel'?(S.fdWait?0:(c.y>9.5?5:ADV_V)):RUN_V;
+  const fwd=(mode==='duel'?(S.fdWait?0:(c.y>9.5?5:ADV_V)):RUN_V)*S.lv.pk;
   c.y-=fwd*dt;
   const dx=S.tx-c.x, st=LAT_V*dt, mx=Math.abs(dx)<=st?dx:Math.sign(dx)*st; c.x+=mx;
   placeBall(); b.vx=mx/Math.max(dt,1e-4); b.vy=-fwd;
@@ -775,9 +800,9 @@ function tickRun(dt){
   for(const r of S.riv){
     if(r.gone) continue;
     // salen a tu encuentro y se desplazan para cortarte, a ritmo de patinaje defensivo (más lentos que tú de lado)
-    if(r.y<c.y+.4){ r.y+=(.8+.6*r.track)*dt;
-      if(c.y-r.y<10){ const tgt=(S.tx+c.x)/2, lat=(1.2+2.4*r.track)*dt; r.x=clamp(r.x+clamp(tgt-r.x,-lat,lat),Math.max(6,r.home-r.range),Math.min(14,r.home+r.range)); } }
-    if(Math.abs(r.x-b.x)<.85 && Math.abs(r.y-b.y)<.7) return finish(false,'Te roban la bola');
+    if(r.y<c.y+.4){ r.y+=(.8+.6*r.track)*S.lv.dk*dt;
+      if(c.y-r.y<10){ const tgt=(S.tx+c.x)/2, lat=(1.2+2.4*r.track)*S.lv.dk*dt; r.x=clamp(r.x+clamp(tgt-r.x,-lat,lat),Math.max(6,r.home-r.range),Math.min(14,r.home+r.range)); } }
+    if(Math.abs(r.x-b.x)<.85*(.6+.4*S.lv.sc) && Math.abs(r.y-b.y)<.7) return finish(false,'Te roban la bola');
     if(r.y>c.y+1.2) r.gone=true;
   }
   // portero
@@ -861,39 +886,43 @@ function menu(){
   mode='menu'; endless=false; S={}; buildFigures(); aim=null; showAim(); renderGoals(); $('kicks').textContent=''; snapCam=true; vignette(false);
   $('big').style.display='none'; $('hTitle').textContent='Stick Hero'; $('hSub').textContent='Hoquei patins';
   $('bestStreak').textContent=bestStreak?`Tu mejor racha: ${bestStreak} ${bestStreak===1?'gol':'goles'}`:'Encadena goles hasta que falles.';
-  $('lvls').innerHTML=LEVELS.map((l,i)=>{ const st=best[i]||0;
-    return `<button class="lv" data-i="${i}"><span class="n">${i+1}</span><small>${l.cat}</small><b>${l.name}</b><span class="st">${[0,1,2].map(k=>`<span class="${k<st?'':'off'}">★</span>`).join('')}</span></button>`; }).join('');
+  if(!unlocked(curCat)) curCat=0;
+  $('cats').innerHTML=CATEG.map((k,c)=>`<button class="cat${c===curCat?' on':''}" data-c="${c}" ${unlocked(c)?'':'disabled'}>${k.name}</button>`).join('');
+  $('catInfo').textContent=`${CATEG[curCat].name}: jugadores de ${CATEG[curCat].ages}. Gana el nivel 12 para subir de categoría.`;
+  $('lvls').innerHTML=LEVELS.map((l,i)=>{ const st=best[bk(curCat,i)]||0;
+    return `<button class="lv" data-i="${i}"><span class="n">${i+1}</span><small>${l.fd?'Falta directa':CATEG[curCat].name}</small><b>${l.name}</b><span class="st">${[0,1,2].map(k=>`<span class="${k<st?'':'off'}">★</span>`).join('')}</span></button>`; }).join('');
   show('ovMenu');
 }
 function intro(i){
-  endless=false; load(i); mode='intro'; const l=LEVELS[i];
-  $('iCat').textContent=(i+1)+' · '+l.cat; $('iName').textContent=l.name; $('iBrief').textContent=l.brief;
+  endless=false; load(i); mode='intro'; const l=S.lv;
+  $('iCat').textContent=`${CATEG[curCat].name} · ${CATEG[curCat].ages} · nivel ${i+1}`; $('iName').textContent=l.name; $('iBrief').textContent=l.brief;
   $('iObj').innerHTML=['Marcar','Hacer picar al portero con un amago','Marcar por arriba (más de medio metro)'].map(t=>`<li>${t}</li>`).join('');
   show('ovIntro');
 }
 function start(){
-  stat(endless?'racha':lvIdx).intentos++; saveStats(); load(lvIdx);
+  stat(endless?'racha':bk(curCat,lvIdx)).intentos++; saveStats(); load(lvIdx);
   mode=S.lv.fd?'duel':'ready'; show(null); $('big').style.display='none';
   $('hint').style.display='block';
   if(S.lv.fd){ S.ts=SLOW; vignette(true); banner('Falta directa'); $('read').textContent='Desliza ← → para amagar · ↑ para tirar'; }
   else { banner('¡Contraataque!'); $('read').textContent='Pon el dedo y muévelo de lado a lado · suéltalo para tirar'; }
 }
 function startEndless(){ endless=true; streak=0; start(); }
+$('cats').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(b&&!b.disabled){ curCat=+b.dataset.c; saveBest(); menu(); } });
 $('lvls').addEventListener('click',e=>{ const b=e.target.closest('.lv'); if(b&&!b.disabled) intro(+b.dataset.i); });
 $('bEndless').onclick=startEndless;
 $('bPlay').onclick=start;
 $('bAgain').onclick=()=>{ if(endless){ if(S.result&&S.result.goal){ menu(); } else startEndless(); } else start(); };
 $('bRetry').onclick=()=>{ if(S.lv){ if(endless) startEndless(); else start(); } };
-$('bNext').onclick=()=>{ if(endless) start(); else intro(lvIdx+1); };
+$('bNext').onclick=()=>{ if(endless) start(); else if(lvIdx<LEVELS.length-1) intro(lvIdx+1); else { curCat=Math.min(7,curCat+1); saveBest(); intro(0); } };
 $('bMenu').onclick=menu; $('bBack1').onclick=menu; $('bBack2').onclick=menu;
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 $('bCopy').onclick=async()=>{
   const lines=['STICK HERO BETA · resultados',''];
-  LEVELS.forEach((l,i)=>{ const x=stats[i]; if(!x||!x.intentos) return;
-    const fl=Object.entries(x.fallos).map(([k,v])=>k+' ×'+v).join(', ');
-    lines.push(`${i+1}. ${l.name}: ${x.intentos} intentos, ${x.goles} goles, ${best[i]||0}/3 estrellas${fl?' · fallos: '+fl:''}`); });
+  CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
+    const fl=Object.entries(x.fallos).map(([kk,v])=>kk+' ×'+v).join(', ');
+    lines.push(`${k.name} ${i+1}. ${l.name}: ${x.intentos} intentos, ${x.goles} goles, ${best[bk(c,i)]||0}/3 estrellas${fl?' · fallos: '+fl:''}`); }));
   if(stats.racha&&stats.racha.intentos) lines.push(`Racha infinita: ${stats.racha.intentos} rachas, mejor marca ${bestStreak} goles`);
   if(lines.length===2) lines.push('(Aún no he jugado ningún nivel)');
   lines.push('','Comentarios: '+($('fb').value.trim()||'—'),'',`Pantalla ${screen.width}×${screen.height} · ${navigator.userAgent}`);
