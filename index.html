@@ -124,6 +124,16 @@ ul.obj li::before{content:"★ ";color:var(--gold);-webkit-text-stroke:1px var(-
 .rules{margin-top:6px}
 .rules li{margin:7px 0 7px 20px}
 .fld{width:100%;margin-top:8px;font:700 18px var(--fk);padding:10px;min-height:48px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;user-select:text;-webkit-user-select:text}
+.tabs{display:flex;gap:10px;margin:14px 0 6px;flex-wrap:wrap}
+.tabs .cat{min-height:44px}
+#rk{list-style:none;margin:10px 0;padding:0}
+#rk li{display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;padding:8px 10px;margin:6px 0;border:2px solid var(--ink);background:#fff}
+#rk li.me{background:var(--blue);color:#fff}
+#rk li.gap{border:0;background:none;padding:0;display:block;text-align:center}
+#rk .p{font:400 17px var(--fd)}
+#rk .nm{font-weight:700;overflow-wrap:anywhere}
+#rk .v{font:400 17px var(--fd);text-align:right;white-space:nowrap}
+#rk .v small{display:block;font:500 12px var(--fk)}
 .err{min-height:1.4em;color:var(--red2);font-weight:700}
 #meCode b{letter-spacing:.12em;user-select:text;-webkit-user-select:text}
 textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
@@ -172,6 +182,7 @@ textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;fon
         <p class="small" id="meNote"></p>
       </div>
       <button class="btn rd" id="bEndless">Racha infinita</button>
+      <button class="btn go" id="bRank" style="display:none">Clasificación</button>
       <p class="small" id="bestStreak" style="text-align:center;margin-top:6px"></p>
       <h2 style="font-size:22px;margin-top:18px">Carrera</h2>
       <div id="cats"></div>
@@ -191,12 +202,22 @@ textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;fon
     <div class="ov" id="ovName"><div class="in"><div class="panel">
       <h2 id="nT"></h2>
       <p id="nP"></p>
-      <input class="fld" id="nName" maxlength="24" autocomplete="nickname" placeholder="Tu nombre o apodo" aria-label="Tu nombre o apodo">
+      <input class="fld" id="nName" maxlength="24" autocomplete="nickname" placeholder="Tu nombre o apodo *" aria-label="Tu nombre o apodo">
       <input class="fld" id="nCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código (p. ej. K7PM3Q)" aria-label="Código">
+      <p class="small" id="nInfo">* Es solo un nombre para identificarte en el juego y en la clasificación, que ven los demás jugadores. No recopilamos datos personales: se guardan ese nombre y tu progreso, nada más. Mejor un apodo que tu nombre completo.</p>
       <p class="err" id="nErr" role="status"></p>
       <button class="btn go" id="nOk"></button>
       <button class="btn alt" id="nRec">Soy yo: tengo un código</button>
       <button class="btn alt" id="nNo">Cancelar</button>
+    </div></div></div>
+
+    <div class="ov" id="ovRank"><div class="in"><div class="panel">
+      <h2>Clasificación</h2>
+      <div class="tabs"><button class="cat on" data-k="jugadas">Jugadas</button><button class="cat" data-k="racha">Racha infinita</button></div>
+      <p class="small" id="rkInfo"></p>
+      <ol id="rk"></ol>
+      <p class="small" id="rkNote" role="status"></p>
+      <button class="btn alt" id="bBackRk">Volver</button>
     </div></div></div>
 
     <div class="ov" id="ovIntro"><div class="in"><div class="panel">
@@ -1045,22 +1066,23 @@ async function doSync(){
   if(news){ try{localStorage.setItem('stickhero-cat-best',JSON.stringify(best));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){} if(mode==='menu'&&$('ovMenu').classList.contains('show')) menu(); }
 }
 function showMe(){
-  $('mePanel').style.display=ONLINE?'block':'none'; $('meName').textContent=me.name||'sin nombre';
+  $('mePanel').style.display=$('bRank').style.display=ONLINE?'block':'none'; $('meName').textContent=me.name||'sin nombre';
   $('bName').textContent=me.name?'Cambiar nombre':'Elegir mi nombre';
   const el=$('meCode'); el.textContent='';
   if(me.name&&me.code){ const b=document.createElement('b'); b.textContent=me.code; el.append('Tu código: ',b,' · úsalo para jugar con este jugador en otros móviles.'); }
   else if(!me.name) el.textContent='Con un nombre, tu progreso queda guardado y puedes seguir en otro móvil.';
 }
-let nameThen=null, recMode=false;
-function askName(then,rec){
-  nameThen=then||null; recMode=!!rec; $('nErr').textContent=''; $('nOk').disabled=false;
+let recMode=false, later=false;   // later: sin conexión se puede jugar; la próxima vez que se abra vuelve a pedirlo
+// Sin nombre, esta ventana sale cada vez que se abre el juego y no se puede cerrar. Con nombre, no vuelve a salir.
+function askName(rec){
+  recMode=!!rec; $('nErr').textContent=''; $('nOk').disabled=false;
   $('nT').textContent=rec?'Jugar en este móvil':'¿Cómo te llamas?';
   $('nP').textContent=rec?'Escribe tu nombre y el código de 6 letras que aparece en tu otro móvil, debajo de «Juegas como».':'Cada nombre es único: si ya lo tiene otro jugador, tendrás que elegir uno distinto.';
   $('nCode').style.display=rec?'block':'none'; $('nCode').value=''; $('nRec').style.display=rec?'none':'block';
-  $('nOk').textContent=rec?'Recuperar':'Guardar'; $('nNo').textContent=then?'Jugar sin nombre':'Cancelar'; $('nName').value=me.name||'';
+  $('nOk').textContent=rec?'Recuperar':'Guardar'; $('nNo').textContent=!me.name&&!rec?'Jugar sin conexión por ahora':me.name?'Cancelar':'Volver'; $('nNo').style.display=me.name||rec?'block':'none'; $('nName').value=me.name||'';
   show('ovName');
 }
-const closeName=()=>{ const t=nameThen; nameThen=null; if(t) t(); else menu(); };
+const closeName=()=>{ if(recMode&&!me.name) askName(); else menu(); };
 $('nOk').onclick=async()=>{
   const v=$('nName').value.trim().replace(/\s+/g,' ').slice(0,24), code=$('nCode').value.replace(/[^a-z0-9]/gi,'').toUpperCase(), err=t=>{ $('nErr').textContent=t; $('nOk').disabled=false; };
   if(!v||(recMode&&!code)) return err(recMode?'Escribe el nombre y el código.':'Escribe un nombre.');
@@ -1075,17 +1097,35 @@ $('nOk').onclick=async()=>{
       if(r!=='ok') return err('No se ha podido guardar ese nombre. Prueba con otro.');
       me.name=v;
     }
-    saveMe(); await push(); showMe(); closeName();
-  }catch(e){ err('Sin conexión. Inténtalo de nuevo en un momento.'); }
+    saveMe(); await push(); showMe(); menu();
+  }catch(e){ err('Sin conexión. Inténtalo de nuevo en un momento.'); if(!me.name){ recMode=false; $('nNo').textContent='Jugar sin conexión por ahora'; $('nNo').style.display='block'; } }
 };
-$('nRec').onclick=()=>askName(nameThen,true); $('nNo').onclick=closeName;
-$('bName').onclick=()=>askName(); $('bRecover').onclick=()=>askName(null,true);
-// la primera vez que juegas con conexión te pide el nombre; puedes seguir sin él
-let asked=false; try{asked=!!localStorage.getItem('stickhero-asked')}catch(e){}
-function withName(go){ if(!ONLINE||me.name||asked||!navigator.onLine) return go(); asked=true; try{localStorage.setItem('stickhero-asked','1')}catch(e){} askName(go); }
+$('nRec').onclick=()=>askName(true); $('nNo').onclick=()=>{ if(!recMode&&!me.name) later=true; closeName(); };
+$('bName').onclick=()=>askName(); $('bRecover').onclick=()=>askName(true);
 addEventListener('online',()=>push()); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) push(); });
+// ---------- clasificación: jugadas (estrellas de la carrera) y racha infinita ----------
+let rkTab='jugadas', rkData=null; try{rkData=JSON.parse(localStorage.getItem('stickhero-ranking'))}catch(e){}
+function drawRank(){
+  const j=rkTab==='jugadas', ol=$('rk'), rows=(rkData&&rkData[rkTab])||[]; ol.textContent='';
+  document.querySelectorAll('.tabs .cat').forEach(b=>{ b.classList.toggle('on',b.dataset.k===rkTab); b.setAttribute('aria-pressed',b.dataset.k===rkTab); });
+  $('rkInfo').textContent=j?'Estrellas sumadas en todas las categorías (máximo 288). En empate, más jugadas superadas; luego, quien llegó antes.':'Goles seguidos en tu mejor racha. En empate, quien llegó antes.';
+  const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; e.textContent=x; return e; }; let last=0;
+  for(const r of rows){
+    if(r.pos>last+1) ol.append(el('li','gap','···')); last=r.pos;
+    const li=el('li',r.me?'me':'',''), v=el('span','v',j?'★ '+r.v:r.v+(r.v===1?' gol':' goles')); if(j) v.append(el('small','',r.n+(r.n===1?' jugada':' jugadas')));
+    li.append(el('span','p',r.pos),el('span','nm',r.name+(r.me?' (tú)':'')),v); ol.append(li);
+  }
+  if(rkData&&!rows.length) ol.append(el('li','gap','Todavía no hay nadie. ¡Sé el primero!'));
+}
+async function openRank(){
+  show('ovRank'); drawRank(); $('rkNote').textContent='Actualizando…';
+  try{ await push(); rkData=await rpc('hs_ranking',{p_id:me.id}); try{localStorage.setItem('stickhero-ranking',JSON.stringify(rkData))}catch(e){} $('rkNote').textContent=me.name?'':'Elige un nombre para aparecer aquí.'; drawRank(); }
+  catch(e){ $('rkNote').textContent=rkData?'Sin conexión: es la última clasificación guardada.':'Sin conexión: no se puede cargar la clasificación.'; }
+}
+$('bRank').onclick=openRank; $('bBackRk').onclick=()=>menu();
+document.querySelectorAll('.tabs .cat').forEach(b=>b.onclick=()=>{ rkTab=b.dataset.k; drawRank(); });
 // ---------- pantallas ----------
-const OVS=['ovMenu','ovName','ovIntro','ovRes','ovRules'];
+const OVS=['ovMenu','ovName','ovRank','ovIntro','ovRes','ovRules'];
 function show(id){ OVS.forEach(o=>$(o).classList.toggle('show',o===id)); }
 function menu(){
   mode='menu'; endless=false; S={}; buildFigures(); aim=null; showAim(); renderGoals(); $('kicks').textContent=''; snapCam=true; vignette(false);
@@ -1114,12 +1154,12 @@ function start(){
 function startEndless(){ endless=true; streak=0; start(); }
 $('cats').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(b&&!b.disabled){ curCat=+b.dataset.c; saveBest(); menu(); } });
 $('lvls').addEventListener('click',e=>{ const b=e.target.closest('.lv'); if(b&&!b.disabled) intro(+b.dataset.i); });
-$('bEndless').onclick=()=>withName(startEndless);
-$('bPlay').onclick=()=>withName(start);
+$('bEndless').onclick=startEndless;
+$('bPlay').onclick=start;
 $('bAgain').onclick=()=>{ if(endless){ if(S.result&&S.result.goal){ menu(); } else startEndless(); } else start(); };
 $('bRetry').onclick=()=>{ if(S.lv){ if(endless) startEndless(); else start(); } };
 $('bNext').onclick=()=>{ if(endless) start(); else if(lvIdx<LEVELS.length-1) intro(lvIdx+1); else { curCat=Math.min(7,curCat+1); saveBest(); intro(0); } };
-$('bMenu').onclick=menu; $('bBack1').onclick=menu; $('bBack2').onclick=menu;
+$('bMenu').onclick=()=>{ if(ONLINE&&!me.name&&!later) return askName(); menu(); }; $('bBack1').onclick=menu; $('bBack2').onclick=menu;
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
@@ -1139,7 +1179,7 @@ $('bCopy').onclick=async()=>{
 let lt=performance.now();
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; update(dt); sync(dt); updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
-resize(); showMe(); menu(); push(); requestAnimationFrame(loop);
+resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); requestAnimationFrame(loop);
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   const say=t=>{ const m=$('offMsg'); m.textContent=t; m.style.display='block'; };

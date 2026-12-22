@@ -1,5 +1,5 @@
 // Stick Hero: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
-const CACHE = 'stickhero-v15';
+const CACHE = 'stickhero-v16';
 const LIBS = 'stickhero-libs-1';   // motor 3D y fuentes: no cambian con cada versión, no se vuelven a descargar
 const CORE = ['./', './index.html', './manifest.webmanifest'];
 const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png'];

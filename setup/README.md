@@ -1,5 +1,5 @@
 # Jugador único (Supabase)
-Tabla `hs_players` y funciones `hs_claim_name`, `hs_my_code`, `hs_restore_player` y `hs_sync_player`, en el mismo proyecto de Supabase que Obrador (migración `stick_hero_players`).
+Tabla `hs_players` y funciones `hs_claim_name`, `hs_my_code`, `hs_restore_player`, `hs_sync_player` y `hs_ranking`, en el mismo proyecto de Supabase que Obrador (migraciones `stick_hero_players` y `stick_hero_ranking`).
 No comparte jugadores ni datos con Obrador; solo reutiliza su función `gen_code()`.
 
 - Un nombre = un jugador (sin distinguir mayúsculas, máximo 24 letras).
