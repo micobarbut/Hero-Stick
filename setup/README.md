@@ -1,0 +1,7 @@
+# Jugador único (Supabase)
+Tabla `hs_players` y funciones `hs_claim_name`, `hs_my_code`, `hs_restore_player` y `hs_sync_player`, en el mismo proyecto de Supabase que Obrador (migración `stick_hero_players`).
+No comparte jugadores ni datos con Obrador; solo reutiliza su función `gen_code()`.
+
+- Un nombre = un jugador (sin distinguir mayúsculas, máximo 24 letras).
+- Código de 6 letras para usar el mismo jugador en otros móviles.
+- Se juega con la copia de cada móvil; al sincronizar se guarda lo mejor de cada nivel y la mejor racha.

@@ -123,7 +123,10 @@ ul.obj li{padding:7px 10px;margin:7px 0;border:2px solid var(--ink);background:#
 ul.obj li::before{content:"★ ";color:var(--gold);-webkit-text-stroke:1px var(--ink)}
 .rules{margin-top:6px}
 .rules li{margin:7px 0 7px 20px}
-textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+.fld{width:100%;margin-top:8px;font:700 18px var(--fk);padding:10px;min-height:48px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;user-select:text;-webkit-user-select:text}
+.err{min-height:1.4em;color:var(--red2);font-weight:700}
+#meCode b{letter-spacing:.12em;user-select:text;-webkit-user-select:text}
+textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
 #fbOut{display:none;font:13px ui-monospace,monospace;margin-top:8px}
 </style>
 <div id="app">
@@ -161,6 +164,13 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
         <p class="small" id="offMsg" style="display:none"></p>
         <p class="small">Todos los niveles están abiertos. Mejor en el móvil y en vertical.</p>
       </div>
+      <div class="panel" id="mePanel" style="display:none">
+        <p>Juegas como <b id="meName"></b></p>
+        <p class="small" id="meCode"></p>
+        <button class="btn alt" id="bName">Cambiar nombre</button>
+        <button class="btn alt" id="bRecover">Usar mi jugador en este móvil</button>
+        <p class="small" id="meNote"></p>
+      </div>
       <button class="btn rd" id="bEndless">Racha infinita</button>
       <p class="small" id="bestStreak" style="text-align:center;margin-top:6px"></p>
       <h2 style="font-size:22px;margin-top:18px">Carrera</h2>
@@ -177,6 +187,17 @@ textarea{width:100%;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3
         <p class="small" id="copyMsg"></p>
       </div>
     </div></div>
+
+    <div class="ov" id="ovName"><div class="in"><div class="panel">
+      <h2 id="nT"></h2>
+      <p id="nP"></p>
+      <input class="fld" id="nName" maxlength="24" autocomplete="nickname" placeholder="Tu nombre o apodo" aria-label="Tu nombre o apodo">
+      <input class="fld" id="nCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código (p. ej. K7PM3Q)" aria-label="Código">
+      <p class="err" id="nErr" role="status"></p>
+      <button class="btn go" id="nOk"></button>
+      <button class="btn alt" id="nRec">Soy yo: tengo un código</button>
+      <button class="btn alt" id="nNo">Cancelar</button>
+    </div></div></div>
 
     <div class="ov" id="ovIntro"><div class="in"><div class="panel">
       <p class="sub" id="iCat"></p>
@@ -266,26 +287,33 @@ const CATEG=[
   {name:'Júnior',ages:'17 y 18 años',h:1.75},
   {name:'Sénior',ages:'19 años o más',h:1.77}];
 const LANES=[6.8,10,13.2];
+// Cada nivel es una jugada distinta. Todos los defensas salen a tu camino: no hay ninguno de adorno en un lateral.
+//  sigue: te busca y, cuando te tiene cerca, entra (se lanza una vez y no puede corregir) · presion: igual, pero sale a por ti a toda velocidad
+//  barre: patina de banda a banda · muro: dos juntos que tapan el centro · pasillo: dos separados; el hueco se mueve
+const D=(k,x,y,o)=>Object.assign({k,x,y},o);
+const PLAYS=[
+ {t:'Un defensa sale a por ti por el centro. Espera a que entre y cámbiale de lado: una vez lanzado no puede corregir.',d:[D('sigue',10,15)]},
+ {t:'Uno barre la pista de banda a banda y detrás te espera el cierre. Calcula cuándo pasar al primero.',d:[D('barre',8,15.2),D('sigue',10,11)]},
+ {t:'Dos defensas juntos tapan el centro. Arrástralos hacia un lado y sal por el otro.',d:[D('muro',10,14.6,{o:-.62}),D('muro',10,14.6,{o:.62})]},
+ null,
+ {t:'Dos defensas dejan un pasillo que se mueve. Métete por el hueco: por fuera no cabes. Y detrás hay otro.',d:[D('pasillo',10,14.6,{o:-1.9}),D('pasillo',10,14.6,{o:1.9}),D('sigue',10,10.4)]},
+ {t:'Presión: dos defensas salen lanzados a por ti, uno detrás del otro. Dos regates seguidos.',d:[D('presion',8.5,13.4),D('presion',11.5,9.4)]},
+ {t:'Tres en línea. Cada uno espera a que te pases del anterior.',d:[D('sigue',10,15.4),D('sigue',9,12),D('sigue',11,8.6)]},
+ null,
+ {t:'Uno te presiona arriba y detrás te espera un muro de dos.',d:[D('presion',10,14.4),D('muro',10,9.6,{o:-.62}),D('muro',10,9.6,{o:.62})]},
+ {t:'Zigzag: cuatro defensas barren la pista, cada uno al revés que el anterior.',d:[D('barre',7,15.6,{v:1}),D('barre',13,13,{v:-1}),D('barre',7,10.6,{v:1}),D('barre',13,8.4,{v:-1})]},
+ {t:'Un pasillo que se mueve y, al salir, dos que te presionan.',d:[D('pasillo',10,15,{o:-1.9}),D('pasillo',10,15,{o:1.9}),D('presion',9,9.6),D('presion',11,6.6)]},
+ {t:'La final: muro, barrida y cierre. Todo lo que has aprendido.',d:[D('muro',10,15,{o:-.62}),D('muro',10,15,{o:.62}),D('barre',7,11.2),D('sigue',10,8.4)]}];
 function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
 function makeLevel(n,endless,c){
   c=c||0; const t=c/7, sc=CATEG[c].h/1.77;
   const r=rng(1000+n*7919+(endless?55:0)), fd=!endless&&(n===3||n===7);
   const lv={n,endless,fd,c,sc,dk:.6+.55*t,pk:.72+.28*t,sk:.62+.38*t,name:endless?'Contra '+(n+1):NAMES[n],cat:CATEG[c].name,
     gk:{q:clamp(.3+n*.04+c*.035+(fd?.25:0),.3,.97),react:clamp(.3-n*.008-c*.02,.08,.3),spd:(3+n*.12)*(.65+.5*t),read:clamp(15+n*.55,15,21),bite:clamp(.95-n*.04-c*.03,.3,.95)},defs:[]};
-  if(!fd){ // filas de defensas separadas 4 m como mínimo; en niveles altos, filas de dos que solo dejan un hueco
-    const rows=Math.min(1+Math.floor((n+1)/3),3), track=clamp(.3+n*.04,.3,.75), dbl=clamp((n-2)*.12,0,.7); let y=15.4, last=-1, prevFree=-1;
-    for(let i=0;i<rows;i++){
-      let lane=Math.floor(r()*3); if(lane===last) lane=(lane+1+Math.floor(r()*2))%3; last=lane;
-      if(lv.defs.length>=4) break;   // en pista nunca hay más de 4 jugadores de campo (más el portero)
-      lv.defs.push({lane,y,track});
-      if(r()<dbl && lv.defs.length<4){ // la fila doble deja un único hueco, siempre a un carril como mucho del hueco anterior
-        const free=[0,1,2].filter(l=>l!==lane&&(prevFree<0||Math.abs(l-prevFree)<=1));
-        if(free.length){ const f=free[Math.floor(r()*free.length)], other=[0,1,2].find(l=>l!==lane&&l!==f); lv.defs[lv.defs.length-1].pair=true; lv.defs.push({lane:other,y:y+.3,track:track*.5,pair:true}); prevFree=f; }
-        else prevFree=-1; } else prevFree=-1;
-      y-=3.5; } }
-  const d=lv.defs.length;
-  lv.brief=fd?'Falta directa a 7,4 m: el portero no se mueve hasta que tocas la bola. Amaga para que se tire y tira al otro lado.'
-    :`Contraataque con ${d} ${d===1?'defensa':'defensas'} en el camino. Esquívalos y gana el uno contra uno.`;
+  let play=PLAYS[n];
+  if(endless){ const L=PLAYS.filter(Boolean); play=L[n<3?n:Math.floor(r()*L.length)]; }   // racha: jugadas al azar, cada vez más rápidas
+  lv.diff=clamp(n/11,0,1); if(!fd) lv.defs=play.d;
+  lv.brief=fd?'Falta directa a 7,4 m: el portero no se mueve hasta que tocas la bola. Amaga para que se tire y tira al otro lado.':play.t;
   return lv;
 }
 const LEVELS=NAMES.map((_,i)=>makeLevel(i,false,0));   // plantilla (nombres); cada partida se genera con su categoría
@@ -301,7 +329,7 @@ let stats={};
 try{stats=JSON.parse(localStorage.getItem('stickhero-beta-stats2')||'{}')}catch(e){stats={}}
 const saveStats=()=>{try{localStorage.setItem('stickhero-beta-stats2',JSON.stringify(stats))}catch(e){}};
 const stat=i=>stats[i]||(stats[i]={intentos:0,goles:0,fallos:{}});
-const saveBest=()=>{try{localStorage.setItem('stickhero-cat-best',JSON.stringify(best));localStorage.setItem('stickhero-cat-cur',String(curCat));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){}};
+const saveBest=()=>{try{localStorage.setItem('stickhero-cat-best',JSON.stringify(best));localStorage.setItem('stickhero-cat-cur',String(curCat));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){} push(); };
 // ---------- física (idéntica a la versión 2D, con red amortiguadora) ----------
 function stepBall(b,dt,ev){
   let sp=hyp(b.vx,b.vy);
@@ -747,14 +775,14 @@ const view={w:1,h:1};
 // =====================================================================
 // MECÁNICA: contraataque (esquivar) + uno contra uno a cámara lenta (amagar y tirar)
 // =====================================================================
-const RUN_V=6.4, LAT_V=13, DUEL_Y=7.6, SLOW=.4, ADV_V=2.6, DRAG_M=9;
+const RUN_V=6.4, LAT_V=13, DUEL_Y=7.6, SLOW=.4, LUNGE_D=3.6, ADV_V=2.6, DRAG_M=9;
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
 const sideX=()=>(-cam.uy>=0?1:-1);   // a qué signo de x apunta "derecha en pantalla"
 
 function load(i){
   lvIdx=i; const c=endless?Math.min(7,Math.floor(streak/2)):curCat, lv=makeLevel(endless?streak:i,endless,c);
   const sx=lv.fd?GX:LANES[1], sy=lv.fd?GY+7.4+.5:21;
-  S={lv,team:[{x:sx,y:sy,n:10}],riv:lv.defs.map(d=>({x:LANES[d.lane],y:d.y,track:d.track,home:LANES[d.lane],range:d.pair?1.2:3,ph:Math.random()*6.3,react:0,gone:false})),
+  S={lv,team:[{x:sx,y:sy,n:10}],riv:lv.defs.map(d=>({k:d.k,x:d.x+(d.o||0),y:d.y,o:d.o||0,mid:d.x,v:d.v||1,lunge:0,lx:0,gone:false})),ph:Math.random()*6.3,
     gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,face:0,cur:null,hand:null,react:0,read:false,down:0},
     ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,inNet:false},
     lane:1,tx:sx,ts:1,feints:0,bit:false,bites:0,fdWait:lv.fd,kicks:[],shot:null,saved:false,goalX:null,result:null,playT:0,loose:false,looseT:0,ctrl:false,buf:null,rebs:0};
@@ -855,21 +883,27 @@ function showResult(){
   }
   show('ovRes');
 }
+function moveDef(r,c,dt){
+  const f=S.lv.diff, dk=S.lv.dk, gap=c.y-r.y, near=LUNGE_D*(.75+.25*S.lv.sc);
+  const go=(x,v)=>{ r.x=clamp(r.x+clamp(x-r.x,-v*dt,v*dt),6.2,13.8); };
+  if(r.k==='barre'){ r.y+=.7*dk*dt; r.x+=r.v*(3.4+1.8*f)*dk*dt; if(r.x>13.4){r.x=13.4;r.v=-1} if(r.x<6.6){r.x=6.6;r.v=1} return; }
+  if(r.k==='pasillo'){ r.y+=.9*dk*dt; r.x=10+Math.sin(S.ph*(1+.5*f)*dk)*1.4+r.o; return; }
+  r.y+=(r.k==='presion'?3+1.4*f:r.k==='muro'?1.1:1.5+.8*f)*dk*dt;
+  if(r.k==='muro'){ const v=(2.6+1.2*f)*Math.max(.85,dk)*dt; r.mid=clamp(r.mid+clamp(c.x-r.mid,-v,v),7.2,12.8); r.x=r.mid+r.o; return; }   // el muro no se abre: se desplaza entero
+  if(!r.lunge&&gap<near&&gap>.6){ r.lunge=1; r.lt=.5; r.lx=S.tx*.5+c.x*.5; }        // entra hacia donde vas en ese instante
+  if(r.lunge===1){ go(r.lx,(5+2.2*f)*dk); r.lt-=dt; if(r.lt<=0) r.lunge=2; }
+  else go(r.lunge?c.x:S.tx*.6+c.x*.4,(r.lunge?.8:3+1.6*f)*Math.max(.85,dk));
+}
 function tickRun(dt){
   const c=S.team[0], b=S.ball, g=S.gk;
   const fwd=(mode==='duel'?(S.fdWait?0:(c.y>9.5?5:ADV_V)):RUN_V)*S.lv.pk;
   c.y-=fwd*dt;
   const dx=S.tx-c.x, st=LAT_V*dt, mx=Math.abs(dx)<=st?dx:Math.sign(dx)*st; c.x+=mx;
   placeBall(); b.vx=mx/Math.max(dt,1e-4); b.vy=-fwd;
-  // defensas: salen a tu encuentro y se cierran hacia tu carril
+  S.ph+=dt;
   for(const r of S.riv){
     if(r.gone) continue;
-    // salen a tu encuentro y se desplazan para cortarte, a ritmo de patinaje defensivo (más lentos que tú de lado)
-    if(r.y<c.y+.4){ r.y+=(1.5+1.3*r.track)*S.lv.dk*dt; r.ph+=dt*3.4;
-      const lat=(2.2+3.2*r.track)*S.lv.dk*dt, far=c.y-r.y>=12;
-      // lejos: se balancean de lado a lado; cerca: van a cortarte hacia donde vas
-      const tgt=far?r.home+Math.sin(r.ph)*1.1:(S.tx*.6+c.x*.4)+Math.sin(r.ph)*.35;
-      r.x=clamp(r.x+clamp(tgt-r.x,-lat,lat),Math.max(6,r.home-r.range),Math.min(14,r.home+r.range)); }
+    if(r.y<c.y+.4) moveDef(r,c,dt);
     if(Math.abs(r.x-b.x)<.85*(.6+.4*S.lv.sc) && Math.abs(r.y-b.y)<.7) return finish(false,'Te roban la bola');
     if(r.y>c.y+1.2) r.gone=true;
   }
@@ -980,8 +1014,78 @@ function lateral(side){
   else if(mode==='duel') feint(side);
   else if(mode==='play'&&S.loose) S.tx=clamp(S.tx+side*.8,-.8,.8);   // en el rechace: te abres a un lado
 }
+// ---------- jugador único y varios móviles (mismas normas que Obrador) ----------
+// Un nombre = un jugador. El código de 6 letras permite usar el mismo jugador en otros móviles. Se juega siempre con la copia
+// de cada móvil; al haber conexión se junta con la del servidor y se queda lo mejor de cada nivel.
+// La clave es publicable: la base de datos solo deja actuar sobre tu jugador y con su clave secreta.
+const SB={u:'https://dnagzzbgpbjglqcbqgql.supabase.co',k:'sb_publishable_dbd--EdyQhEIUcvB50e6Xw_KMK-WfkN'};
+const ONLINE=location.hostname.endsWith('github.io');   // la vista previa no puede hablar con el servidor
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+let me=null; try{me=JSON.parse(localStorage.getItem('stickhero-player'))}catch(e){}
+if(!me||!me.id||!me.secret) me={id:uuid(),secret:uuid(),name:''};
+const saveMe=()=>{try{localStorage.setItem('stickhero-player',JSON.stringify(me))}catch(e){}}; saveMe();
+const rpc=(fn,body)=>fetch(SB.u+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.k,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{ if(!r.ok) throw new Error('rpc '+r.status); const t=await r.text(); return t?JSON.parse(t):null; });
+const auth=()=>({p_id:me.id,p_secret:me.secret});
+const note=t=>{ $('meNote').textContent=t; };
+let syncP=null, syncAgain=false;
+function push(){
+  if(!ONLINE||!me.name) return Promise.resolve();
+  if(syncP){ syncAgain=true; return syncP; }
+  syncP=doSync().catch(()=>note('Sin conexión: tu progreso se guardará en cuanto vuelva.')).finally(()=>{ syncP=null; if(syncAgain){ syncAgain=false; push(); } });
+  return syncP;
+}
+async function doSync(){
+  const who=me.id, arr=[]; for(let c=0;c<8;c++) for(let i=0;i<12;i++) arr.push(best[bk(c,i)]||0);
+  const r=await rpc('hs_sync_player',{...auth(),p:{best:arr,streak:bestStreak}});
+  if(who!==me.id) return;                                  // se ha cambiado de jugador mientras viajaba
+  if(!r||r.error){ note('No se ha podido guardar tu progreso.'); return; }
+  let news=false; (r.best||[]).forEach((v,k)=>{ const key=bk(Math.floor(k/12),k%12); if(v>(best[key]||0)){ best[key]=v; news=true; } });
+  if(r.streak>bestStreak){ bestStreak=r.streak; news=true; }
+  me.name=r.name; me.code=r.code; saveMe(); note(''); showMe();
+  if(news){ try{localStorage.setItem('stickhero-cat-best',JSON.stringify(best));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){} if(mode==='menu'&&$('ovMenu').classList.contains('show')) menu(); }
+}
+function showMe(){
+  $('mePanel').style.display=ONLINE?'block':'none'; $('meName').textContent=me.name||'sin nombre';
+  $('bName').textContent=me.name?'Cambiar nombre':'Elegir mi nombre';
+  const el=$('meCode'); el.textContent='';
+  if(me.name&&me.code){ const b=document.createElement('b'); b.textContent=me.code; el.append('Tu código: ',b,' · úsalo para jugar con este jugador en otros móviles.'); }
+  else if(!me.name) el.textContent='Con un nombre, tu progreso queda guardado y puedes seguir en otro móvil.';
+}
+let nameThen=null, recMode=false;
+function askName(then,rec){
+  nameThen=then||null; recMode=!!rec; $('nErr').textContent=''; $('nOk').disabled=false;
+  $('nT').textContent=rec?'Jugar en este móvil':'¿Cómo te llamas?';
+  $('nP').textContent=rec?'Escribe tu nombre y el código de 6 letras que aparece en tu otro móvil, debajo de «Juegas como».':'Cada nombre es único: si ya lo tiene otro jugador, tendrás que elegir uno distinto.';
+  $('nCode').style.display=rec?'block':'none'; $('nCode').value=''; $('nRec').style.display=rec?'none':'block';
+  $('nOk').textContent=rec?'Recuperar':'Guardar'; $('nNo').textContent=then?'Jugar sin nombre':'Cancelar'; $('nName').value=me.name||'';
+  show('ovName');
+}
+const closeName=()=>{ const t=nameThen; nameThen=null; if(t) t(); else menu(); };
+$('nOk').onclick=async()=>{
+  const v=$('nName').value.trim().replace(/\s+/g,' ').slice(0,24), code=$('nCode').value.replace(/[^a-z0-9]/gi,'').toUpperCase(), err=t=>{ $('nErr').textContent=t; $('nOk').disabled=false; };
+  if(!v||(recMode&&!code)) return err(recMode?'Escribe el nombre y el código.':'Escribe un nombre.');
+  $('nOk').disabled=true; $('nErr').textContent='Comprobando…';
+  try{
+    if(recMode){
+      const r=await rpc('hs_restore_player',{p_name:v,p_code:code}); if(!r||!r.id) return err('Nombre o código incorrectos.');
+      me={id:r.id,secret:r.secret,name:r.name,code:r.code};   // este móvil se une al jugador y suma lo que ya tenía aquí
+    } else {
+      const r=await rpc('hs_claim_name',{...auth(),p_name:v});
+      if(r==='taken') return err('«'+v+'» ya lo usa otro jugador. Si eres tú, pulsa «Soy yo».');
+      if(r!=='ok') return err('No se ha podido guardar ese nombre. Prueba con otro.');
+      me.name=v;
+    }
+    saveMe(); await push(); showMe(); closeName();
+  }catch(e){ err('Sin conexión. Inténtalo de nuevo en un momento.'); }
+};
+$('nRec').onclick=()=>askName(nameThen,true); $('nNo').onclick=closeName;
+$('bName').onclick=()=>askName(); $('bRecover').onclick=()=>askName(null,true);
+// la primera vez que juegas con conexión te pide el nombre; puedes seguir sin él
+let asked=false; try{asked=!!localStorage.getItem('stickhero-asked')}catch(e){}
+function withName(go){ if(!ONLINE||me.name||asked||!navigator.onLine) return go(); asked=true; try{localStorage.setItem('stickhero-asked','1')}catch(e){} askName(go); }
+addEventListener('online',()=>push()); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) push(); });
 // ---------- pantallas ----------
-const OVS=['ovMenu','ovIntro','ovRes','ovRules'];
+const OVS=['ovMenu','ovName','ovIntro','ovRes','ovRules'];
 function show(id){ OVS.forEach(o=>$(o).classList.toggle('show',o===id)); }
 function menu(){
   mode='menu'; endless=false; S={}; buildFigures(); aim=null; showAim(); renderGoals(); $('kicks').textContent=''; snapCam=true; vignette(false);
@@ -1010,8 +1114,8 @@ function start(){
 function startEndless(){ endless=true; streak=0; start(); }
 $('cats').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(b&&!b.disabled){ curCat=+b.dataset.c; saveBest(); menu(); } });
 $('lvls').addEventListener('click',e=>{ const b=e.target.closest('.lv'); if(b&&!b.disabled) intro(+b.dataset.i); });
-$('bEndless').onclick=startEndless;
-$('bPlay').onclick=start;
+$('bEndless').onclick=()=>withName(startEndless);
+$('bPlay').onclick=()=>withName(start);
 $('bAgain').onclick=()=>{ if(endless){ if(S.result&&S.result.goal){ menu(); } else startEndless(); } else start(); };
 $('bRetry').onclick=()=>{ if(S.lv){ if(endless) startEndless(); else start(); } };
 $('bNext').onclick=()=>{ if(endless) start(); else if(lvIdx<LEVELS.length-1) intro(lvIdx+1); else { curCat=Math.min(7,curCat+1); saveBest(); intro(0); } };
@@ -1035,7 +1139,7 @@ $('bCopy').onclick=async()=>{
 let lt=performance.now();
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; update(dt); sync(dt); updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
-resize(); menu(); requestAnimationFrame(loop);
+resize(); showMe(); menu(); push(); requestAnimationFrame(loop);
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   const say=t=>{ const m=$('offMsg'); m.textContent=t; m.style.display='block'; };
