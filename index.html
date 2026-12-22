@@ -137,7 +137,13 @@ ul.obj li::before{content:"★ ";color:var(--gold);-webkit-text-stroke:1px var(-
 .err{min-height:1.4em;color:var(--red2);font-weight:700}
 #meCode b{letter-spacing:.12em;user-select:text;-webkit-user-select:text}
 textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;font:500 16px var(--fk);padding:10px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
-#fbOut{display:none;font:13px ui-monospace,monospace;margin-top:8px}
+.msg{border:2px solid var(--ink);background:#fff;padding:10px 12px;margin:10px 0}
+.msg.done{opacity:.6}
+.msg .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.msg .bd{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.msg details{font-size:14px}
+.msg summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.msg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace;margin:0 0 8px;user-select:text;-webkit-user-select:text}
 </style>
 <div id="app">
   <header>
@@ -169,7 +175,7 @@ textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;fon
       </svg>
       <span class="tag">Hoquei patins · beta</span>
       <div class="panel">
-        <p>Gracias por probarlo. Juega los niveles que quieras, tantas veces como quieras. Cuando acabes, escribe abajo tus impresiones, pulsa <b>Copiar mis resultados</b> y pégalos en un mensaje a quien te pasó el juego.</p>
+        <p>Gracias por probarlo. Juega los niveles que quieras, tantas veces como quieras. Cuando acabes, cuéntanos abajo qué te ha parecido: el mensaje llega directo a quien hace el juego.</p>
         <p class="small" id="loadMsg">Cargando el motor 3D…</p>
         <p class="small" id="offMsg" style="display:none"></p>
         <p class="small">Todos los niveles están abiertos. Mejor en el móvil y en vertical.</p>
@@ -179,6 +185,7 @@ textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;fon
         <p class="small" id="meCode"></p>
         <button class="btn alt" id="bName">Cambiar nombre</button>
         <button class="btn alt" id="bRecover">Usar mi jugador en este móvil</button>
+        <button class="btn go" id="bInbox" style="display:none"></button>
         <p class="small" id="meNote"></p>
       </div>
       <button class="btn rd" id="bEndless">Racha infinita</button>
@@ -191,11 +198,12 @@ textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;fon
       <button class="btn alt" id="bRules">Cómo se juega</button>
       <div class="panel">
         <h2 style="font-size:22px">Tu opinión</h2>
+        <div class="tabs" role="group" aria-label="Tipo de mensaje"><button class="cat on" data-fk="idea" aria-pressed="true">Opinión o idea</button><button class="cat" data-fk="bug" aria-pressed="false">Error</button></div>
         <label for="fb" class="small">¿Qué te ha gustado, qué te ha costado, qué no se entiende?</label>
-        <textarea id="fb" rows="4"></textarea>
-        <button class="btn go" id="bCopy">Copiar mis resultados</button>
-        <textarea id="fbOut" rows="8" readonly></textarea>
-        <p class="small" id="copyMsg"></p>
+        <textarea id="fb" rows="4" maxlength="2000"></textarea>
+        <button class="btn go" id="bSend">Enviar</button>
+        <p class="small" id="fbMsg" role="status"></p>
+        <p class="small">Lo lee solo quien hace el juego. Con el mensaje van tu nombre de jugador, tus resultados por nivel y el tipo de móvil y navegador, para poder arreglar fallos.</p>
       </div>
     </div></div>
 
@@ -204,11 +212,18 @@ textarea{width:100%;user-select:text;-webkit-user-select:text;margin-top:6px;fon
       <p id="nP"></p>
       <input class="fld" id="nName" maxlength="24" autocomplete="nickname" placeholder="Tu nombre o apodo *" aria-label="Tu nombre o apodo">
       <input class="fld" id="nCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Código (p. ej. K7PM3Q)" aria-label="Código">
-      <p class="small" id="nInfo">* Es solo un nombre para identificarte en el juego y en la clasificación, que ven los demás jugadores. No recopilamos datos personales: se guardan ese nombre y tu progreso, nada más. Mejor un apodo que tu nombre completo.</p>
+      <p class="small" id="nInfo">* Es solo un nombre para identificarte en el juego y en la clasificación, que ven los demás jugadores. No recopilamos datos personales: se guardan ese nombre, tu progreso y los comentarios que quieras enviarnos, nada más. Mejor un apodo que tu nombre completo.</p>
       <p class="err" id="nErr" role="status"></p>
       <button class="btn go" id="nOk"></button>
       <button class="btn alt" id="nRec">Soy yo: tengo un código</button>
       <button class="btn alt" id="nNo">Cancelar</button>
+    </div></div></div>
+
+    <div class="ov" id="ovInbox"><div class="in"><div class="panel">
+      <h2>Buzón</h2>
+      <p class="small" id="ibNote" role="status"></p>
+      <div id="ib"></div>
+      <button class="btn alt" id="bBackIb">Volver</button>
     </div></div></div>
 
     <div class="ov" id="ovRank"><div class="in"><div class="panel">
@@ -1097,7 +1112,7 @@ $('nOk').onclick=async()=>{
       if(r!=='ok') return err('No se ha podido guardar ese nombre. Prueba con otro.');
       me.name=v;
     }
-    saveMe(); await push(); showMe(); menu();
+    saveMe(); await push(); showMe(); INBOX=null; inboxBtn(); loadInbox(); menu();
   }catch(e){ err('Sin conexión. Inténtalo de nuevo en un momento.'); if(!me.name){ recMode=false; $('nNo').textContent='Jugar sin conexión por ahora'; $('nNo').style.display='block'; } }
 };
 $('nRec').onclick=()=>askName(true); $('nNo').onclick=()=>{ if(!recMode&&!me.name) later=true; closeName(); };
@@ -1107,7 +1122,7 @@ addEventListener('online',()=>push()); document.addEventListener('visibilitychan
 let rkTab='jugadas', rkData=null; try{rkData=JSON.parse(localStorage.getItem('stickhero-ranking'))}catch(e){}
 function drawRank(){
   const j=rkTab==='jugadas', ol=$('rk'), rows=(rkData&&rkData[rkTab])||[]; ol.textContent='';
-  document.querySelectorAll('.tabs .cat').forEach(b=>{ b.classList.toggle('on',b.dataset.k===rkTab); b.setAttribute('aria-pressed',b.dataset.k===rkTab); });
+  document.querySelectorAll('#ovRank .cat').forEach(b=>{ b.classList.toggle('on',b.dataset.k===rkTab); b.setAttribute('aria-pressed',b.dataset.k===rkTab); });
   $('rkInfo').textContent=j?'Estrellas sumadas en todas las categorías (máximo 288). En empate, más jugadas superadas; luego, quien llegó antes.':'Goles seguidos en tu mejor racha. En empate, quien llegó antes.';
   const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; e.textContent=x; return e; }; let last=0;
   for(const r of rows){
@@ -1123,9 +1138,9 @@ async function openRank(){
   catch(e){ $('rkNote').textContent=rkData?'Sin conexión: es la última clasificación guardada.':'Sin conexión: no se puede cargar la clasificación.'; }
 }
 $('bRank').onclick=openRank; $('bBackRk').onclick=()=>menu();
-document.querySelectorAll('.tabs .cat').forEach(b=>b.onclick=()=>{ rkTab=b.dataset.k; drawRank(); });
+document.querySelectorAll('#ovRank .cat').forEach(b=>b.onclick=()=>{ rkTab=b.dataset.k; drawRank(); });
 // ---------- pantallas ----------
-const OVS=['ovMenu','ovName','ovRank','ovIntro','ovRes','ovRules'];
+const OVS=['ovMenu','ovName','ovRank','ovInbox','ovIntro','ovRes','ovRules'];
 function show(id){ OVS.forEach(o=>$(o).classList.toggle('show',o===id)); }
 function menu(){
   mode='menu'; endless=false; S={}; buildFigures(); aim=null; showAim(); renderGoals(); $('kicks').textContent=''; snapCam=true; vignette(false);
@@ -1163,23 +1178,60 @@ $('bMenu').onclick=()=>{ if(ONLINE&&!me.name&&!later) return askName(); menu(); 
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-$('bCopy').onclick=async()=>{
-  const lines=['STICK HERO BETA · resultados',''];
+const VER='17';
+function resultsText(){
+  const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
     const fl=Object.entries(x.fallos).map(([kk,v])=>kk+' ×'+v).join(', ');
     lines.push(`${k.name} ${i+1}. ${l.name}: ${x.intentos} intentos, ${x.goles} goles, ${best[bk(c,i)]||0}/3 estrellas${fl?' · fallos: '+fl:''}`); }));
-  if(stats.racha&&stats.racha.intentos) lines.push(`Racha infinita: ${stats.racha.intentos} rachas, mejor marca ${bestStreak} goles`);
-  if(lines.length===2) lines.push('(Aún no he jugado ningún nivel)');
-  lines.push('','Comentarios: '+($('fb').value.trim()||'—'),'',`Pantalla ${screen.width}×${screen.height} · ${navigator.userAgent}`);
-  const txt=lines.join('\n'), out=$('fbOut');
-  try{ await navigator.clipboard.writeText(txt); $('copyMsg').textContent='Copiado. Pégalo en un mensaje.'; out.style.display='none'; }
-  catch(e){ out.value=txt; out.style.display='block'; out.focus(); out.select(); $('copyMsg').textContent='No se ha podido copiar solo: mantén pulsado el texto, cópialo y pégalo en un mensaje.'; }
-}; $('bRulesOk').onclick=menu;
+  if(stats.racha&&stats.racha.intentos) lines.push(`Racha infinita: ${stats.racha.intentos} intentos, mejor marca ${bestStreak} goles`);
+  lines.push(`Pantalla ${screen.width}×${screen.height}`);
+  return lines.join('\n');
+}
+let fbKind='idea';
+document.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{ fbKind=b.dataset.fk; document.querySelectorAll('[data-fk]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b); }); });
+$('bSend').onclick=async()=>{
+  const v=$('fb').value.trim(), say=t=>{ $('fbMsg').textContent=t; };
+  if(!ONLINE) return say('Desde la vista previa no se puede enviar. Abre el juego en su enlace.');
+  if(!me.name) return askName();
+  if(v.length<10) return say('Escribe un poco más, por favor.');
+  $('bSend').disabled=true; say('Enviando…');
+  try{
+    const r=await rpc('hs_submit_feedback',{...auth(),p_kind:fbKind,p_body:v,p_results:resultsText(),p_ver:VER,p_ua:navigator.userAgent});
+    if(r&&r.ok){ $('fb').value=''; try{localStorage.removeItem('stickhero-beta-fb')}catch(e){} say('¡Gracias! Tu mensaje ha llegado.'); loadInbox(); }
+    else say(r&&r.error==='limit'?'Ya has enviado 5 mensajes hoy. Tu texto se queda aquí para mañana.':'No se ha podido enviar. Tu texto se queda aquí guardado.');
+  }catch(e){ say('Sin conexión. Tu texto se queda aquí guardado: envíalo cuando vuelva.'); }
+  $('bSend').disabled=false;
+};
+// ---------- buzón: el servidor solo lo entrega al jugador que hace el juego ----------
+let INBOX=null;
+async function loadInbox(){
+  if(!ONLINE||!me.name) return; let r=null; try{ r=await rpc('hs_list_feedback',auth()); }catch(e){ return; }
+  INBOX=Array.isArray(r)?r:null; inboxBtn();
+}
+function inboxBtn(){ const b=$('bInbox'); b.style.display=INBOX?'block':'none'; if(INBOX){ const n=INBOX.filter(f=>!f.done).length; b.textContent=n?`Buzón (${n} ${n===1?'nuevo':'nuevos'})`:'Buzón'; } }
+function drawInbox(){
+  const box=$('ib'); box.textContent=''; const el=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  if(!INBOX||!INBOX.length){ $('ibNote').textContent='Todavía no hay mensajes.'; return; }
+  const n=INBOX.filter(f=>!f.done).length; $('ibNote').textContent=`${INBOX.length} ${INBOX.length===1?'mensaje':'mensajes'}, ${n} sin revisar.`;
+  for(const f of INBOX){
+    const m=el('div','msg'+(f.done?' done':'')), h=el('div','hd'), d=new Date(f.at);
+    h.append(el('b','',(f.kind==='bug'?'Error · ':'Opinión · ')+f.name),el('span','small',d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · v'+(f.ver||'')));
+    const de=el('details'); de.append(el('summary','','Ver sus resultados'),el('pre','',(f.results||'Sin partidas')+'\n'+(f.ua||'')));
+    const b=el('button','cat',f.done?'Volver a pendiente':'Marcar como revisado');
+    b.onclick=async()=>{ b.disabled=true; let ok=false; try{ ok=await rpc('hs_done_feedback',{...auth(),p_fid:f.id,p_done:!f.done}); }catch(e){} if(ok){ f.done=!f.done; inboxBtn(); drawInbox(); } else { b.disabled=false; $('ibNote').textContent='No se ha podido guardar. Revisa la conexión.'; } };
+    m.append(h,el('p','bd',f.body),de,b); box.append(m);
+  }
+}
+$('bInbox').onclick=async()=>{ show('ovInbox'); drawInbox(); await loadInbox(); if(INBOX) drawInbox(); else menu(); };
+$('bBackIb').onclick=()=>menu();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadInbox(); });
+$('bRulesOk').onclick=menu;
 
 let lt=performance.now();
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; update(dt); sync(dt); updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
-resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); requestAnimationFrame(loop);
+resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); requestAnimationFrame(loop);
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   const say=t=>{ const m=$('offMsg'); m.textContent=t; m.style.display='block'; };

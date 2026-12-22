@@ -5,3 +5,7 @@ No comparte jugadores ni datos con Obrador; solo reutiliza su función `gen_code
 - Un nombre = un jugador (sin distinguir mayúsculas, máximo 24 letras).
 - Código de 6 letras para usar el mismo jugador en otros móviles.
 - Se juega con la copia de cada móvil; al sincronizar se guarda lo mejor de cada nivel y la mejor racha.
+
+## Comentarios (migración `stick_hero_feedback`)
+Tabla `hs_feedback` y funciones `hs_submit_feedback` (máximo 5 al día por jugador), `hs_list_feedback` y `hs_done_feedback`.
+Solo lee el buzón el jugador con `staff = true` en `hs_players`.
