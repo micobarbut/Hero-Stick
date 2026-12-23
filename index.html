@@ -79,6 +79,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 #foot{position:absolute;left:12px;right:12px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:2;pointer-events:none;display:none;text-align:center}
 #read{display:inline-block;background:var(--ink);border-radius:16px;padding:10px 18px;font:500 16px/1.3 var(--fk);text-wrap:balance}
 #read:empty{display:none}
+.hint.sube svg{transform:rotate(-90deg)}
 .hint{display:none;align-items:center;gap:16px;text-align:left;background:var(--ink);border-radius:24px;padding:16px 18px;font:500 15px/1.35 var(--fk);color:var(--mute)}
 .hint b{display:block;font:800 19px/1.2 var(--fk);color:var(--cream);margin-bottom:2px}
 .hint svg{flex:none;width:58px;height:44px;overflow:visible}
@@ -362,6 +363,7 @@ textarea{font-size:16px}
       <h2 id="iName"></h2>
       <div class="panel"><p id="iBrief"></p><ul class="obj" id="iObj"></ul></div>
       <button class="btn go" id="bPlay">¡A jugar!</button>
+      <button class="btn rd" id="bJugada" style="display:none">Hacer jugada</button>
       <button class="btn alt" id="bBack1">Elegir otro nivel</button>
     </div></div>
 
@@ -401,7 +403,7 @@ textarea{font-size:16px}
         <li>Cuatro jugadores de pista y un portero por equipo. La bola solo se juega con el stick.</li>
         <li>Pista con valla de 1 m y esquinas redondeadas; la bola rebota en ella.</li>
         <li>Portería de 1,70 × 1,05 m con red interior que amortigua la bola. Área de 9 × 5,4 m y semicírculo del portero de 1,5 m.</li>
-        <li>Penalti a 5,4 m; falta directa a 7,4 m. En la falta directa el portero empieza en cuclillas y no se mueve hasta que el lanzador toca la bola.</li>
+        <li>Penalti a 5,4 m, siempre a balón parado. Falta directa a 7,4 m: antes de empezar eliges chut directo o jugada. En la falta directa el portero empieza en cuclillas y no se mueve hasta que el lanzador toca la bola.</li>
       </ul>
       
       <button class="btn go" id="bRulesOk">Entendido</button></div>
@@ -436,7 +438,7 @@ const TXT={
 '¡A jugar!':['A jugar!','Let\'s play!','Vamos jogar!'],'Elegir otro nivel':['Tria un altre nivell','Choose another level','Escolher outro nível'],'Seguir':['Continua','Resume','Continuar'],'Reintentar':['Torna-ho a provar','Try again','Tentar de novo'],'Salir al inicio':['Surt a l\'inici','Exit to home','Sair para o início'],
 '¡Gol!':['Gol!','Goal!','Golo!'],'Siguiente nivel':['Nivell següent','Next level','Nível seguinte'],'Cómo se juega':['Com es juga','How to play','Como se joga'],'Reglas que usa el juego':['Regles que fa servir el joc','Rules the game uses','Regras que o jogo usa'],'Entendido':['Entesos','Got it','Entendido'],'Cargando el motor 3D…':['Carregant el motor 3D…','Loading the 3D engine…','A carregar o motor 3D…'],
 // niveles y categorías
-'Primer contraataque':['Primer contraatac','First counter-attack','Primeiro contra-ataque'],'El cierre':['El tancament','The last man','O fecho'],'Dos en el camino':['Dos pel camí','Two in the way','Dois no caminho'],'Falta directa':['Falta directa','Direct free hit','Livre direto'],'Pista estrecha':['Pista estreta','Narrow rink','Pista estreita'],'La presión':['La pressió','The press','A pressão'],'Tres en línea':['Tres en línia','Three in a row','Três em linha'],'Falta directa decisiva':['Falta directa decisiva','Decisive free hit','Livre direto decisivo'],'Contra a la desesperada':['Contra a la desesperada','Desperate counter','Contra-ataque desesperado'],'Defensa en zigzag':['Defensa en ziga-zaga','Zigzag defence','Defesa em ziguezague'],'Prórroga':['Pròrroga','Extra time','Prolongamento'],'Final de Copa':['Final de Copa','Cup final','Final da Taça'],
+'Primer contraataque':['Primer contraatac','First counter-attack','Primeiro contra-ataque'],'El cierre':['El tancament','The last man','O fecho'],'Dos en el camino':['Dos pel camí','Two in the way','Dois no caminho'],'Falta directa':['Falta directa','Direct free hit','Livre direto'],'Pista estrecha':['Pista estreta','Narrow rink','Pista estreita'],'La presión':['La pressió','The press','A pressão'],'Tres en línea':['Tres en línia','Three in a row','Três em linha'],'Penalti':['Penal','Penalty','Penálti'],'Contra a la desesperada':['Contra a la desesperada','Desperate counter','Contra-ataque desesperado'],'Defensa en zigzag':['Defensa en ziga-zaga','Zigzag defence','Defesa em ziguezague'],'Prórroga':['Pròrroga','Extra time','Prolongamento'],'Final de Copa':['Final de Copa','Cup final','Final da Taça'],
 'Iniciación':['Iniciació','Under-7','Bambis'],'Prebenjamín':['Prebenjamí','Under-9','Benjamins'],'Benjamín':['Benjamí','Under-11','Escolares'],'Alevín':['Aleví','Under-13','Infantis'],'Infantil':['Infantil','Under-15','Iniciados'],'Juvenil':['Juvenil','Under-17','Juvenis'],'Júnior':['Júnior','Under-19','Juniores'],'Sénior':['Sènior','Senior','Seniores'],
 '6 años o menos':['6 anys o menys','6 and under','6 anos ou menos'],'7 y 8 años':['7 i 8 anys','7 and 8','7 e 8 anos'],'9 y 10 años':['9 i 10 anys','9 and 10','9 e 10 anos'],'11 y 12 años':['11 i 12 anys','11 and 12','11 e 12 anos'],'13 y 14 años':['13 i 14 anys','13 and 14','13 e 14 anos'],'15 y 16 años':['15 i 16 anys','15 and 16','15 e 16 anos'],'17 y 18 años':['17 i 18 anys','17 and 18','17 e 18 anos'],'19 años o más':['19 anys o més','19 and over','19 anos ou mais'],
 'Un defensa sale a por ti por el centro. Espera a que entre y cámbiale de lado: una vez lanzado no puede corregir.':['Un defensa surt a buscar-te pel centre. Espera que entri i canvia-li de costat: un cop llançat no pot corregir.','A defender comes at you through the middle. Wait for the tackle and switch sides: once committed, he can\'t correct.','Um defesa sai ao teu encontro pelo centro. Espera que entre e troca-lhe de lado: uma vez lançado, não consegue corrigir.'],
@@ -449,7 +451,12 @@ const TXT={
 'Zigzag: cuatro defensas barren la pista, cada uno al revés que el anterior.':['Ziga-zaga: quatre defenses escombren la pista, cadascun al revés que l\'anterior.','Zigzag: four defenders sweep the rink, each the opposite way to the one before.','Ziguezague: quatro defesas varrem a pista, cada um ao contrário do anterior.'],
 'Un pasillo que se mueve y, al salir, dos que te presionan.':['Un passadís que es mou i, en sortir-ne, dos que et pressionen.','A moving gap and, once through, two who press you.','Um corredor que se move e, à saída, dois que te pressionam.'],
 'La final: muro, barrida y cierre. Todo lo que has aprendido.':['La final: mur, escombrada i tancament. Tot el que has après.','The final: wall, sweep and last man. Everything you\'ve learned.','A final: muro, varrimento e fecho. Tudo o que aprendeste.'],
-'Falta directa a 7,4 m: el portero no se mueve hasta que tocas la bola. Amaga para que se tire y tira al otro lado.':['Falta directa a 7,4 m: el porter no es mou fins que toques la bola. Fes una finta perquè es llanci i xuta a l\'altre costat.','Direct free hit from 7.4 m: the keeper stays still until you touch the ball. Fake so he dives, then shoot the other way.','Livre direto a 7,4 m: o guarda-redes não se mexe até tocares na bola. Faz uma finta para ele se atirar e remata para o outro lado.'],
+'Penalti a 5,4 m, a balón parado. Sin jugada: desliza hacia arriba y chuta.':['Penal a 5,4 m, a bola aturada. Sense jugada: llisca cap amunt i xuta.','Penalty from 5.4 m, dead ball. No dribbling: swipe up and shoot.','Penálti a 5,4 m, com a bola parada. Sem jogada: desliza para cima e remata.'],
+'Falta directa a 7,4 m. Tú eliges: chut directo, como un penalti, o jugada, con finta al portero y chut.':['Falta directa a 7,4 m. Tu tries: xut directe, com un penal, o jugada, amb finta al porter i xut.','Direct free hit from 7.4 m. Your choice: a direct shot, like a penalty, or a run at the keeper with a fake and a shot.','Livre direto a 7,4 m. Tu escolhes: remate direto, como um penálti, ou jogada, com finta ao guarda-redes e remate.'],
+'Chut directo':['Xut directe','Direct shot','Remate direto'],'Hacer jugada':['Fer jugada','Take on the keeper','Fazer jogada'],'Apunta y chuta':['Apunta i xuta','Aim and shoot','Aponta e remata'],
+'Desliza hacia arriba desde cualquier punto. La inclinación da el lado; la longitud, la altura; la rapidez, la fuerza.':['Llisca cap amunt des de qualsevol punt. La inclinació dona el costat; la llargada, l\'altura; la rapidesa, la força.','Swipe up from anywhere. The angle sets the side; the length, the height; the speed, the power.','Desliza para cima a partir de qualquer ponto. A inclinação dá o lado; o comprimento, a altura; a rapidez, a força.'],
+'Junto al palo':['Arran de pal','By the post','Junto ao poste'],'Ajusta al palo (chut) o haz picar al portero (jugada)':['Ajusta al pal (xut) o fes picar el porter (jugada)','Place it by a post (shot) or fool the keeper (run)','Coloca junto ao poste (remate) ou engana o guarda-redes (jogada)'],'Ajusta el tiro al palo':['Ajusta el xut al pal','Place it close to a post','Coloca a bola junto ao poste'],
+'Gol. Para las tres estrellas: ajusta al palo y marca por arriba.':['Gol. Per a les tres estrelles: ajusta al pal i marca per dalt.','Goal. For three stars: place it by a post and in the top half.','Golo. Para as três estrelas: coloca junto ao poste e marca por cima.'],
 // jugada
 'Gol':['Gol','Goal','Golo'],'Portero pica':['Porter pica','Keeper fooled','Finta feita'],'Por arriba':['Per dalt','Top half','Por cima'],'¡Uno contra uno!':['Un contra un!','One on one!','Um contra um!'],'De lado a lado: finta. Hacia arriba: tiras.':['De costat a costat: finta. Cap amunt: xutes.','Side to side: fake. Up: shoot.','De lado a lado: finta. Para cima: rematas.'],'¡Ha picado!':['Ha picat!','Fooled him!','Foi na finta!'],'¡Otra vez!':['Una altra vegada!','Again!','Outra vez!'],'Fuera':['Fora','Wide','Fora'],'Raso':['Ras','Low','Rasteiro'],'A {0} m':['A {0} m','{0} m high','A {0} m'],
 'Traza el camino y suelta para chutar.':['Traça el camí i deixa anar per xutar.','Trace a path and let go to shoot.','Traça o caminho e solta para rematar.'],'¡Toca y entra!':['Toca i entra!','In off the pads!','Toca e entra!'],'¡De rechace!':['De rebuig!','On the rebound!','Na recarga!'],'¡Rechace!':['Rebuig!','Rebound!','Ressalto!'],'¡Al palo!':['Al pal!','Off the post!','Ao poste!'],'Rechaza con {0}.':['Rebutja amb {0}.','Saved with {0}.','Defende com {0}.'],
@@ -473,9 +480,9 @@ const TXT={
 'Buzón ({0} sin revisar)':['Bústia ({0} per revisar)','Inbox ({0} unread)','Caixa de entrada ({0} por rever)'],'Todavía no hay mensajes.':['Encara no hi ha missatges.','No messages yet.','Ainda não há mensagens.'],'Mensajes: {0}. Sin revisar: {1}.':['Missatges: {0}. Per revisar: {1}.','Messages: {0}. Unread: {1}.','Mensagens: {0}. Por rever: {1}.'],'Ver sus resultados':['Mostra els seus resultats','See their results','Ver os resultados'],'Volver a pendiente':['Torna a pendent','Mark as unread','Voltar a pendente'],'Marcar como revisado':['Marca com a revisat','Mark as read','Marcar como revisto'],'No se ha podido guardar. Revisa la conexión.':['No s\'ha pogut guardar. Revisa la connexió.','It couldn\'t be saved. Check your connection.','Não foi possível guardar. Verifica a ligação.'],
 '✓ Listo para jugar sin conexión.':['✓ A punt per jugar sense connexió.','✓ Ready to play offline.','✓ Pronto para jogar sem ligação.'],'Guardando el juego para jugar sin conexión…':['Desant el joc per jugar sense connexió…','Saving the game for offline play…','A guardar o jogo para jogar sem ligação…'],'Todavía no está guardado para jugar sin conexión. Vuelve a abrirlo con buena cobertura.':['Encara no està desat per jugar sense connexió. Torna\'l a obrir amb bona cobertura.','Not saved for offline play yet. Open it again with a good connection.','Ainda não está guardado para jogar sem ligação. Volta a abri-lo com boa rede.']};
 const RULES={
-ca:['<b>Contraatac</b>: posa el dit a la pantalla per arrencar. El teu jugador patina sol cap a la porteria i segueix el teu dit de costat a costat, com la pala d\'un Arkanoid. Esquiva els defenses: si un t\'atrapa, et pren la bola.','<b>Xut a càmera lenta</b>: quan deixes anar el dit, tot va a càmera lenta i continues avançant cap al porter. Si el deixes anar massa aviat, els defenses que quedin davant encara et poden prendre la bola.','<b>Fintar</b>: mou el dit de costat a costat. El jugador et segueix i l\'estic va d\'un extrem a l\'altre: com més brusc el canvi, més s\'estira i més fàcil és que el porter piqui. Si el porter pica, es llança cap a aquell costat i triga a aixecar-se: és el moment de xutar a l\'altre. Un bon porter pica menys i gairebé mai dues vegades.','<b>Xutar</b>: llisca cap amunt. Inclina el gest cap al costat on vols xutar; com més llarg, més alt; com més ràpid, més fort. Mentre llisques veus on anirà la bola. Un gest massa llarg o inclinat se\'n va fora.','També pots xutar de lluny durant el contraatac, però el porter tindrà temps de llegir-lo.','<b>Carrera per categories</b>: els 12 nivells es juguen a cada categoria, d\'Iniciació a Sènior. En guanyar el nivell 12 puges de categoria: els jugadors creixen, patinen i xuten més fort, però els defenses i el porter milloren encara més.','<b>Ratxa infinita</b>: un contraatac darrere l\'altre, cada cop amb més defenses i millor porter, fins que fallis. Cada dos gols puges de categoria.','El porter rival és dretà: estic ajagut a terra i guant lliure a l\'esquerra. Si té temps, atura amb <b>pas de tanca</b> o es llança en <b>pantalla</b>. Amb el guant lliure arriba a dalt; amb el de l\'estic, només fins a l\'espatlla. A les categories petites és més baix i pateix amb les boles altes.','<b>Rebuig</b>: el porter mai no reté la bola. A les guardes o l\'estic surt viva; al guant o al peto cau morta davant seu. El teu jugador hi va sol. Traça amb el dit el camí cap a la porteria: la condueix per allà i xuta quan deixes anar. Fes-ho abans que el porter s\'aixequi o tornin els defenses.','Quatre jugadors de pista i un porter per equip. La bola només es juga amb l\'estic.','Pista amb tanca d\'1 m i cantonades arrodonides; la bola hi rebota.','Porteria d\'1,70 × 1,05 m amb xarxa interior que esmorteeix la bola. Àrea de 9 × 5,4 m i semicercle del porter d\'1,5 m.','Penal a 5,4 m; falta directa a 7,4 m. A la falta directa el porter comença ajupit i no es mou fins que el llançador toca la bola.'],
-en:['<b>Counter-attack</b>: touch the screen to set off. Your player skates towards goal on his own and follows your finger from side to side, like the paddle in Arkanoid. Dodge the defenders: if one reaches you, you lose the ball.','<b>Slow-motion shot</b>: when you lift your finger everything slows down and you keep moving towards the keeper. If you let go too early, defenders still ahead can take the ball.','<b>Faking</b>: move your finger side to side. Your player follows and the stick swings from one side to the other: the sharper the change, the further it reaches and the easier it is to fool the keeper. If the keeper falls for it, he dives that way and takes time to get up: that\'s when to shoot the other way. A good keeper falls for it less, and hardly ever twice.','<b>Shooting</b>: swipe up. Tilt the swipe towards the side you want; the longer, the higher; the faster, the harder. As you swipe you see where the ball will go. Too long or too tilted and it misses.','You can also shoot from distance during the counter-attack, but the keeper will have time to read it.','<b>Career by category</b>: the 12 levels are played in every category, from Under-7 to Senior. Win level 12 to move up: players grow, skate and shoot harder, but defenders and keeper improve even more.','<b>Endless streak</b>: one counter-attack after another, with more defenders and a better keeper each time, until you miss. Every two goals you move up a category.','The rival keeper is right-handed: stick flat on the floor and free glove on his left. Given time, he saves with a <b>half-split</b> or drops into a <b>stacked-pad save</b>. The free glove reaches high; the stick hand only up to the shoulder. In younger categories he is shorter and struggles with high balls.','<b>Rebound</b>: the keeper never holds the ball. Off the pads or stick it stays live; off the glove or chest it drops dead in front of him. Your player goes for it on his own. Trace a path to the goal with your finger: he carries the ball along it and shoots when you let go. Do it before the keeper gets up or the defenders return.','Four outfield players and a keeper per team. The ball is only played with the stick.','Rink with 1 m boards and rounded corners; the ball bounces off them.','Goal of 1.70 × 1.05 m with an inner net that cushions the ball. Area of 9 × 5.4 m and a 1.5 m keeper\'s semicircle.','Penalty from 5.4 m; direct free hit from 7.4 m. On a direct free hit the keeper starts crouched and stays still until the shooter touches the ball.'],
-pt:['<b>Contra-ataque</b>: põe o dedo no ecrã para arrancar. O teu jogador patina sozinho para a baliza e segue o teu dedo de lado a lado, como a raquete de um Arkanoid. Esquiva os defesas: se um te alcança, rouba-te a bola.','<b>Remate em câmara lenta</b>: quando levantas o dedo, tudo fica em câmara lenta e continuas a avançar para o guarda-redes. Se o levantares cedo demais, os defesas que ficarem à frente ainda te podem roubar a bola.','<b>Fintar</b>: move o dedo de lado a lado. O jogador segue-te e o stick vai de um extremo ao outro: quanto mais brusca a mudança, mais se estica e mais fácil é o guarda-redes ir na finta. Se o guarda-redes for na finta, atira-se para esse lado e demora a levantar-se: é o momento de rematar para o outro. Um bom guarda-redes cai menos e quase nunca duas vezes.','<b>Rematar</b>: desliza para cima. Inclina o gesto para o lado para onde queres rematar; quanto mais longo, mais alto; quanto mais rápido, mais forte. Enquanto deslizas vês para onde vai a bola. Um gesto demasiado longo ou inclinado vai para fora.','Também podes rematar de longe durante o contra-ataque, mas o guarda-redes terá tempo de ler o remate.','<b>Carreira por escalões</b>: os 12 níveis jogam-se em cada escalão, de Bambis a Seniores. Ao ganhares o nível 12 sobes de escalão: os jogadores crescem, patinam e rematam com mais força, mas os defesas e o guarda-redes melhoram ainda mais.','<b>Série infinita</b>: um contra-ataque atrás do outro, cada vez com mais defesas e melhor guarda-redes, até falhares. A cada dois golos sobes de escalão.','O guarda-redes adversário é destro: stick deitado no chão e luva livre à esquerda. Se tiver tempo, defende com <b>passo de barreira</b> ou atira-se em <b>ecrã</b>. Com a luva livre chega acima; com a do stick, só até ao ombro. Nos escalões mais novos é mais baixo e sofre com as bolas altas.','<b>Ressalto</b>: o guarda-redes nunca agarra a bola. Nas caneleiras ou no stick sai viva; na luva ou no peitilho cai morta à frente dele. O teu jogador vai sozinho atrás dela. Traça com o dedo o caminho para a baliza: ele conduz a bola por aí e remata quando soltas. Fá-lo antes que o guarda-redes se levante ou os defesas voltem.','Quatro jogadores de pista e um guarda-redes por equipa. A bola só se joga com o stick.','Pista com tabela de 1 m e cantos arredondados; a bola ressalta nela.','Baliza de 1,70 × 1,05 m com rede interior que amortece a bola. Área de 9 × 5,4 m e semicírculo do guarda-redes de 1,5 m.','Penálti a 5,4 m; livre direto a 7,4 m. No livre direto o guarda-redes começa agachado e não se mexe até o marcador tocar na bola.']};
+ca:['<b>Contraatac</b>: posa el dit a la pantalla per arrencar. El teu jugador patina sol cap a la porteria i segueix el teu dit de costat a costat, com la pala d\'un Arkanoid. Esquiva els defenses: si un t\'atrapa, et pren la bola.','<b>Xut a càmera lenta</b>: quan deixes anar el dit, tot va a càmera lenta i continues avançant cap al porter. Si el deixes anar massa aviat, els defenses que quedin davant encara et poden prendre la bola.','<b>Fintar</b>: mou el dit de costat a costat. El jugador et segueix i l\'estic va d\'un extrem a l\'altre: com més brusc el canvi, més s\'estira i més fàcil és que el porter piqui. Si el porter pica, es llança cap a aquell costat i triga a aixecar-se: és el moment de xutar a l\'altre. Un bon porter pica menys i gairebé mai dues vegades.','<b>Xutar</b>: llisca cap amunt. Inclina el gest cap al costat on vols xutar; com més llarg, més alt; com més ràpid, més fort. Mentre llisques veus on anirà la bola. Un gest massa llarg o inclinat se\'n va fora.','També pots xutar de lluny durant el contraatac, però el porter tindrà temps de llegir-lo.','<b>Carrera per categories</b>: els 12 nivells es juguen a cada categoria, d\'Iniciació a Sènior. En guanyar el nivell 12 puges de categoria: els jugadors creixen, patinen i xuten més fort, però els defenses i el porter milloren encara més.','<b>Ratxa infinita</b>: un contraatac darrere l\'altre, cada cop amb més defenses i millor porter, fins que fallis. Cada dos gols puges de categoria.','El porter rival és dretà: estic ajagut a terra i guant lliure a l\'esquerra. Si té temps, atura amb <b>pas de tanca</b> o es llança en <b>pantalla</b>. Amb el guant lliure arriba a dalt; amb el de l\'estic, només fins a l\'espatlla. A les categories petites és més baix i pateix amb les boles altes.','<b>Rebuig</b>: el porter mai no reté la bola. A les guardes o l\'estic surt viva; al guant o al peto cau morta davant seu. El teu jugador hi va sol. Traça amb el dit el camí cap a la porteria: la condueix per allà i xuta quan deixes anar. Fes-ho abans que el porter s\'aixequi o tornin els defenses.','Quatre jugadors de pista i un porter per equip. La bola només es juga amb l\'estic.','Pista amb tanca d\'1 m i cantonades arrodonides; la bola hi rebota.','Porteria d\'1,70 × 1,05 m amb xarxa interior que esmorteeix la bola. Àrea de 9 × 5,4 m i semicercle del porter d\'1,5 m.','Penal a 5,4 m, sempre a bola aturada. Falta directa a 7,4 m: abans de començar tries xut directe o jugada. A la falta directa el porter comença ajupit i no es mou fins que el llançador toca la bola.'],
+en:['<b>Counter-attack</b>: touch the screen to set off. Your player skates towards goal on his own and follows your finger from side to side, like the paddle in Arkanoid. Dodge the defenders: if one reaches you, you lose the ball.','<b>Slow-motion shot</b>: when you lift your finger everything slows down and you keep moving towards the keeper. If you let go too early, defenders still ahead can take the ball.','<b>Faking</b>: move your finger side to side. Your player follows and the stick swings from one side to the other: the sharper the change, the further it reaches and the easier it is to fool the keeper. If the keeper falls for it, he dives that way and takes time to get up: that\'s when to shoot the other way. A good keeper falls for it less, and hardly ever twice.','<b>Shooting</b>: swipe up. Tilt the swipe towards the side you want; the longer, the higher; the faster, the harder. As you swipe you see where the ball will go. Too long or too tilted and it misses.','You can also shoot from distance during the counter-attack, but the keeper will have time to read it.','<b>Career by category</b>: the 12 levels are played in every category, from Under-7 to Senior. Win level 12 to move up: players grow, skate and shoot harder, but defenders and keeper improve even more.','<b>Endless streak</b>: one counter-attack after another, with more defenders and a better keeper each time, until you miss. Every two goals you move up a category.','The rival keeper is right-handed: stick flat on the floor and free glove on his left. Given time, he saves with a <b>half-split</b> or drops into a <b>stacked-pad save</b>. The free glove reaches high; the stick hand only up to the shoulder. In younger categories he is shorter and struggles with high balls.','<b>Rebound</b>: the keeper never holds the ball. Off the pads or stick it stays live; off the glove or chest it drops dead in front of him. Your player goes for it on his own. Trace a path to the goal with your finger: he carries the ball along it and shoots when you let go. Do it before the keeper gets up or the defenders return.','Four outfield players and a keeper per team. The ball is only played with the stick.','Rink with 1 m boards and rounded corners; the ball bounces off them.','Goal of 1.70 × 1.05 m with an inner net that cushions the ball. Area of 9 × 5.4 m and a 1.5 m keeper\'s semicircle.','Penalty from 5.4 m, always a dead ball. Direct free hit from 7.4 m: before you start, choose a direct shot or a run at the keeper. On a direct free hit the keeper starts crouched and stays still until the shooter touches the ball.'],
+pt:['<b>Contra-ataque</b>: põe o dedo no ecrã para arrancar. O teu jogador patina sozinho para a baliza e segue o teu dedo de lado a lado, como a raquete de um Arkanoid. Esquiva os defesas: se um te alcança, rouba-te a bola.','<b>Remate em câmara lenta</b>: quando levantas o dedo, tudo fica em câmara lenta e continuas a avançar para o guarda-redes. Se o levantares cedo demais, os defesas que ficarem à frente ainda te podem roubar a bola.','<b>Fintar</b>: move o dedo de lado a lado. O jogador segue-te e o stick vai de um extremo ao outro: quanto mais brusca a mudança, mais se estica e mais fácil é o guarda-redes ir na finta. Se o guarda-redes for na finta, atira-se para esse lado e demora a levantar-se: é o momento de rematar para o outro. Um bom guarda-redes cai menos e quase nunca duas vezes.','<b>Rematar</b>: desliza para cima. Inclina o gesto para o lado para onde queres rematar; quanto mais longo, mais alto; quanto mais rápido, mais forte. Enquanto deslizas vês para onde vai a bola. Um gesto demasiado longo ou inclinado vai para fora.','Também podes rematar de longe durante o contra-ataque, mas o guarda-redes terá tempo de ler o remate.','<b>Carreira por escalões</b>: os 12 níveis jogam-se em cada escalão, de Bambis a Seniores. Ao ganhares o nível 12 sobes de escalão: os jogadores crescem, patinam e rematam com mais força, mas os defesas e o guarda-redes melhoram ainda mais.','<b>Série infinita</b>: um contra-ataque atrás do outro, cada vez com mais defesas e melhor guarda-redes, até falhares. A cada dois golos sobes de escalão.','O guarda-redes adversário é destro: stick deitado no chão e luva livre à esquerda. Se tiver tempo, defende com <b>passo de barreira</b> ou atira-se em <b>ecrã</b>. Com a luva livre chega acima; com a do stick, só até ao ombro. Nos escalões mais novos é mais baixo e sofre com as bolas altas.','<b>Ressalto</b>: o guarda-redes nunca agarra a bola. Nas caneleiras ou no stick sai viva; na luva ou no peitilho cai morta à frente dele. O teu jogador vai sozinho atrás dela. Traça com o dedo o caminho para a baliza: ele conduz a bola por aí e remata quando soltas. Fá-lo antes que o guarda-redes se levante ou os defesas voltem.','Quatro jogadores de pista e um guarda-redes por equipa. A bola só se joga com o stick.','Pista com tabela de 1 m e cantos arredondados; a bola ressalta nela.','Baliza de 1,70 × 1,05 m com rede interior que amortece a bola. Área de 9 × 5,4 m e semicírculo do guarda-redes de 1,5 m.','Penálti a 5,4 m, sempre com a bola parada. Livre direto a 7,4 m: antes de começar escolhes remate direto ou jogada. No livre direto o guarda-redes começa agachado e não se mexe até o marcador tocar na bola.']};
 let lang='es';
 { let l=null; try{l=localStorage.getItem('stickhero-lang')}catch(e){}
   if(!LANGS[l]){ l=(navigator.languages||[navigator.language||'es']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x])||'en'; }   // el idioma del móvil; si no lo tenemos, inglés
@@ -515,7 +522,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hyp=Math.hypot;
 
 // ---------- niveles: contraataques que acaban en un uno contra uno ----------
-const NAMES=['Primer contraataque','El cierre','Dos en el camino','Falta directa','Pista estrecha','La presión','Tres en línea','Falta directa decisiva','Contra a la desesperada','Defensa en zigzag','Prórroga','Final de Copa'];
+const NAMES=['Primer contraataque','El cierre','Dos en el camino','Falta directa','Pista estrecha','La presión','Tres en línea','Penalti','Contra a la desesperada','Defensa en zigzag','Prórroga','Final de Copa'];
 // Cada vuelta a los 12 niveles es una categoría. Edades de la temporada 2025-26; estatura media aproximada de la edad.
 const CATEG=[
   {name:'Iniciación',ages:'6 años o menos',h:1.14},
@@ -547,16 +554,16 @@ const PLAYS=[
 function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
 function makeLevel(n,endless,c){
   c=c||0; const t=c/7, sc=CATEG[c].h/1.77;
-  const r=rng(1000+n*7919+(endless?55:0)), fd=!endless&&(n===3||n===7);
+  const r=rng(1000+n*7919+(endless?55:0)), fd=!endless&&n===3, pen=!endless&&n===7;   // pen: penalti, siempre a balón parado
   const u=endless?clamp(n/16,0,1):clamp((c+1.2*n/11)/8.2,0,1), mix=(a,b,k)=>a+(b-a)*(k===undefined?u:k);
   // dk velocidad de los defensas · dl su velocidad lateral · rob alcance del robo · pk y sk velocidad y tiro de tu equipo (por edad)
-  const lv={n,endless,fd,c,sc,u,dk:mix(.5,1.15),dl:mix(.5,1.15),rob:mix(.64,1),pk:.72+.28*t,sk:.74+.26*t,name:endless?_('Contra {0}',n+1):NAMES[n],cat:CATEG[c].name,
+  const lv={n,endless,fd,pen,c,sc,u,dk:mix(.5,1.15),dl:mix(.5,1.15),rob:mix(.64,1),pk:.72+.28*t,sk:.74+.26*t,name:endless?_('Contra {0}',n+1):NAMES[n],cat:CATEG[c].name,
     // q lectura y reflejos del portero · react lo que tarda en reaccionar · spd desplazamiento · bite probabilidad de picar en el amago
-    gk:{q:clamp(mix(.05,.9)+(fd?mix(.08,.14):0),0,.97),react:mix(.4,.1),spd:mix(1.7,4.9),read:15+6*u,bite:mix(.97,.36)},defs:[]};
+    gk:{q:clamp(mix(.05,.9)+(fd||pen?mix(.08,.14):0),0,.97),react:mix(.4,.1),spd:mix(1.7,4.9),read:15+6*u,bite:mix(.97,.36)},defs:[]};
   let play=PLAYS[n];
   if(endless){ const L=PLAYS.filter(Boolean); play=L[n<3?n:Math.floor(r()*L.length)]; }   // racha: jugadas al azar, cada vez más rápidas
-  lv.diff=clamp(.72*u+.28*n/11,0,1); if(!fd) lv.defs=play.d;
-  lv.brief=fd?'Falta directa a 7,4 m: el portero no se mueve hasta que tocas la bola. Amaga para que se tire y tira al otro lado.':play.t;
+  lv.diff=clamp(.72*u+.28*n/11,0,1); if(!fd&&!pen) lv.defs=play.d;
+  lv.brief=pen?'Penalti a 5,4 m, a balón parado. Sin jugada: desliza hacia arriba y chuta.':fd?'Falta directa a 7,4 m. Tú eliges: chut directo, como un penalti, o jugada, con finta al portero y chut.':play.t;
   return lv;
 }
 const LEVELS=NAMES.map((_,i)=>makeLevel(i,false,0));   // plantilla (nombres); cada partida se genera con su categoría
@@ -743,13 +750,13 @@ const gkRecover=()=>(1.5-.85*S.lv.gk.q)*(.9+Math.random()*.2);
 
 // ---------- reglas de nivel ----------
 function stars(goal){
-  return [goal, goal&&S.bit, goal&&S.shot&&S.shot.th>=.5];
+  return [goal, goal&&(S.tiro?Math.abs(S.goalX-GX)>PW/2-.35:S.bit), goal&&S.shot&&S.shot.th>=.5];
 }
 const star=on=>`<svg class="sr${on?' on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500l3.200 6.700 7.300 1-5.300 5.100 1.300 7.300L12 18.100l-6.500 3.500 1.300-7.300L1.500 9.200l7.300-1z"/></svg>`;
 function renderGoals(live){
   const lv=S.lv; if(!lv){ $('goals').innerHTML=''; return; }
   const st=live||[false,false,false];
-  $('goals').innerHTML=endless?'':[_('Gol'),_('Portero pica'),_('Por arriba')].map((t,i)=>`<i class="${st[i]?'ok':''}">${star(st[i])}${t}</i>`).join('');
+  $('goals').innerHTML=endless?'':[_('Gol'),S.tiro?_('Junto al palo'):_('Portero pica'),_('Por arriba')].map((t,i)=>`<i class="${st[i]?'ok':''}">${star(st[i])}${t}</i>`).join('');
 }
 function updKicks(){ $('kicks').textContent=endless?_('Racha {0}',streak):''; }
 // =====================================================================
@@ -1247,12 +1254,12 @@ function poseHero(f,p,dt0){
   if(goal){ const w=f.t*4.6, j=Math.pow(Math.abs(Math.sin(w)),1.6), g=Math.sin(w); P=HP.stand(); P.hy=.84+.09*j; P.lean=-.1-.05*j; P.side=.07*g; P.twist=.22*Math.sin(w*.5); P.look=[-.18,0]; P.F=[[.2,.1*j,.03,.4,.28*j],[-.2,.1*j,-.05,-.4,.28*j]]; P.T=[-.36,1.6+.05*j,.14]; P.G=[-.4+.08*g,2.12+.05*j,.16]; P.B=[.9,.2,.3]; P.H=[.44+.05*g,1.78+.12*j,.12]; }
   else if(end&&f.shotT>.8){ const b=.5+.5*Math.sin(f.t*2); P=HP.stand(); P.hy=.86; P.lean=.42+.03*b; P.look=[.3,0]; P.F=[[.17,0,.06,.3,0],[-.17,0,-.04,-.3,0]]; P.T=[.06,.84,.34]; P.G=[-.2,.035,.66]; P.B=[-.5,0,.8]; P.two=1; sm=5; }   // apoyado en el stick
   else if(f.shotT<.8){ const t=f.shotT, e=clamp(t/.26,0,1), q=e*(2-e), back=clamp((t-.45)/.35,0,1); P=HP.crouch(); P.hy=.75+.07*q; P.lean=.56-.2*q+.1*back; P.twist=-.6+1.2*q-.5*back; P.side=.05-.14*q; P.look=[-.36,0]; P.hz=-.16+.12*q; P.F=[[.15,0,.3-.08*back,.12,0],[-.2-.1*q,.2*q*(1-back),-.3-.18*q+.2*back,-.55,.75*q*(1-back)]]; P.G=golpe(t); P.T=[-.14+.26*q-.12*back,.84+.1*q,.26+.14*q]; P.B=[-.7,.5*q,.7]; sm=34; }
-  else if(mode==='run'||(mode==='play'&&!S.loose)){ P=HP.crouch(); P.hy=.835; P.lean=.4; P.look=[-.26,0]; P.F=[[.16,0,.04,.2,0],[-.16,0,-.04,-.2,0]]; patina(P,f.ph,Math.max(.3,k)); const w=Math.PI*2*f.ph, a=Math.sin(w-.6); P.hy-=.03; P.lean=.5; P.look=[-.36,0]; P.twist-=.2; P.two=1; P.T=[-.03+.045*a,.86+.015*Math.cos(2*w),.27+.02*a]; estira(P,u,lx,lz); if(ua>.05) sm=20; }
+  else if(mode==='run'||(mode==='play'&&!S.loose&&!S.tiro)){ P=HP.crouch(); P.hy=.835; P.lean=.4; P.look=[-.26,0]; P.F=[[.16,0,.04,.2,0],[-.16,0,-.04,-.2,0]]; patina(P,f.ph,Math.max(.3,k)); const w=Math.PI*2*f.ph, a=Math.sin(w-.6); P.hy-=.03; P.lean=.5; P.look=[-.36,0]; P.twist-=.2; P.two=1; P.T=[-.03+.045*a,.86+.015*Math.cos(2*w),.27+.02*a]; estira(P,u,lx,lz); if(ua>.05) sm=20; }
   else { P=HP.crouch(); const b=Math.sin(f.t*2.4), d=Math.sin(f.t*5.4); P.hy=.785; P.lean=.52+.012*b; P.G=[-.5+.02*d,.035,zb-.05]; P.T=[-.05,.86+.006*b,.26]; P.twist=-.26; P.hx=.03*Math.sin(f.t*1.3); P.F[1][0]=-.21; if(sp>.5) patina(P,f.ph,(.5*k+.12)*(1-.7*ua)); P.hy+=.01*b;
     if(mode==='duel'||S.ctrl) estira(P,u,lx,lz); if(ua>.05) sm=22; }
   if(carga>.02&&f.shotT>.8&&!end){ const q=carga*carga*(3-2*carga), C=HP.crouch(); C.hy=.75; C.hz=-.17; C.lean=.6; C.twist=-.62; C.side=.06; C.look=[-.42,0]; C.F=[[.18,0,.26,.15,0],[-.24,0,-.24,-.55,0]]; C.T=[-.2,.86,.2]; C.G=[-.66,.09,.0]; C.B=[-.75,0,.65]; C.two=1; mix(P,C,q); sm=16; }   // al apuntar, arma el tiro
   const tilt=suave(f,'tilt',clamp(lat*.062,-.46,.46),10,dt); if(!end&&f.shotT>.8){ P.side+=tilt*.75; P.hx-=tilt*.16; P.F[0][0]-=tilt*.24; P.F[1][0]-=tilt*.24; P.hy-=Math.abs(tilt)*.07; P.H[1]+=tilt*.22; P.look[1]=-tilt*.35; }
-  if(!f.p) f.p=cpy(P); else { mix(f.p,P,1-Math.exp(-dt*sm)); if((mode==='duel'||mode==='run'||S.ctrl)&&f.shotT>.8&&carga<.05){ f.p.G[0]=P.G[0]; f.p.G[2]=P.G[2]; } } f.off+=((goal||(S.loose&&!S.ctrl)?0:.47-.42*Math.max(0,-u))-f.off)*(1-Math.exp(-dt*(ua>.05?20:7))); f.rig.position.x=f.off; f.rig.position.z=.5/sc-.5; f.rig.rotation.z=clamp(tilt*.35,-.2,.2); applyHero(f);   // el cuerpo va al lado de la bola, no encima: siempre se ve
+  if(!f.p) f.p=cpy(P); else { mix(f.p,P,1-Math.exp(-dt*sm)); if((mode==='duel'||mode==='run'||S.ctrl)&&f.shotT>.8&&carga<.05){ f.p.G[0]=P.G[0]; f.p.G[2]=P.G[2]; } } f.off+=((goal||(S.loose&&!S.ctrl)?0:S.tiro&&!S.loose?.47+.1/sc:.47-.42*Math.max(0,-u))-f.off)*(1-Math.exp(-dt*(ua>.05?20:7))); f.rig.position.x=f.off; f.rig.position.z=.5/sc-.5; f.rig.rotation.z=clamp(tilt*.35,-.2,.2); applyHero(f);   // el cuerpo va al lado de la bola, no encima: siempre se ve
 }
 
 // Defensa: agachado, con el stick siguiendo la bola. Patina hacia ti, se desplaza de lado y, al entrar, se tira con una mano; superado, se gira
@@ -1448,7 +1455,7 @@ function camTarget(){
 }
 let menuCam=false; const kvis=()=>$('ovKit').classList.contains('show');
 function updCam(dt){
-  const t=camTarget();
+  const t=camTarget(), snap=snapCam;
   if(snapCam){ cam={...t}; snapCam=false; }
   else{
     // en carrera la cámara va pegada al jugador; el giro hacia la portería se suaviza aparte
@@ -1456,7 +1463,7 @@ function updCam(dt){
     cam.fx+=(t.fx-cam.fx)*k; cam.fy+=(t.fy-cam.fy)*k; cam.d+=(t.d-cam.d)*(follow?kr:k);
     cam.ux+=(t.ux-cam.ux)*kr; cam.uy+=(t.uy-cam.uy)*kr; const n=hyp(cam.ux,cam.uy)||1; cam.ux/=n; cam.uy/=n;
   }
-  if(!S.lv){ const a=Math.sin(performance.now()/5000)*.22, z=.3+.7*CATEG[demoCat()].h/1.77, ls=view.w>view.h; let d=ls?2.75:2.45; medir();
+  if(!S.lv){ setFov(baseFov); const a=Math.sin(performance.now()/5000)*.22, z=.3+.7*CATEG[demoCat()].h/1.77, ls=view.w>view.h; let d=ls?2.75:2.45; medir();
     const av=hueco.bot-hueco.top, ok=!ls&&av>120; if(ok) d=clamp((kvis()?2.14:2.02)*view.h/(2*Math.tan(camera.fov*Math.PI/360)*av*.97),1.85,kvis()?4.2:3.4);   // el adulto llena el hueco; los pequeños, en proporción
     d*=z; camera.clearViewOffset(); camera.position.set(10+Math.sin(a)*d,1.12*z,9+Math.cos(a)*d); camera.lookAt(ls?10-1.3*z:10,(ls?.98:.86)*z,9); camera.updateMatrixWorld();
     if(ok){ const p=V3(10,0,9+(kvis()?.34:.52)*z).project(camera), y=(1-p.y)/2*view.h; camera.setViewOffset(view.w,view.h,0,y-hueco.bot+12,view.w,view.h); } menuCam=true; return; }
@@ -1465,11 +1472,24 @@ function updCam(dt){
     const c=S.team[0], g=S.gk, s=.2+.8*(S.lv.sc||1), bx=c.x-GX, by=c.y-GY+.001, l=hyp(bx,by), ux=bx/l, uy=by/l, sd=gcam?gcam.sd:((g.x-c.x)*-uy+(g.y-c.y)*ux>=0?1:-1), k=gcam?1-Math.exp(-dt*3.4):0;
     const px=c.x+ux*2.75*s-uy*sd*1.75*s, py=c.y+uy*2.75*s+ux*sd*1.75*s, un=(x,y)=>{ const q=hyp(x-px,y-py)||1; return [(x-px)/q,(y-py)/q]; }, a=un(c.x,c.y), b=un(g.x,g.y);   // el lado se elige para que el portero asome junto al héroe, no detrás
     const P=[px,1.2*s+.3,py], L=[px+(a[0]*.52+b[0]*.48)*3*s,.9*s+.04,py+(a[1]*.52+b[1]*.48)*3*s];
-    if(!gcam){ setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d); gcam={sd,P:camera.position.toArray(),L:[cam.fx+cam.ux*cam.d*.22,.15,cam.fy+cam.uy*cam.d*.22]}; }
+    if(!gcam){ const fija=S.tiro&&tcam.K>.5; if(!fija) setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d); gcam={sd,P:camera.position.toArray(),L:fija?[GX,.4,GY]:[cam.fx+cam.ux*cam.d*.22,.15,cam.fy+cam.uy*cam.d*.22]}; }
+    setFov(camera.fov+(baseFov-camera.fov)*k);
     for(let i=0;i<3;i++){ gcam.P[i]+=(P[i]-gcam.P[i])*k; gcam.L[i]+=(L[i]-gcam.L[i])*k; } camera.position.set(...gcam.P); camera.lookAt(...gcam.L); camera.updateMatrixWorld(); return; }
-  gcam=null; setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d);
+  gcam=null; setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d); camTiro(dt,snap);
 }
 let gcam=null;
+// Cámara de tiro: K pasa de 1 (fija tras la bola) a 0 (la normal) si hay rechace; Z es el acercamiento al chutar
+let baseFov=60, tcam={K:0,Z:0};
+const setFov=f=>{ if(Math.abs(camera.fov-f)>.01){ camera.fov=f; camera.updateProjectionMatrix(); } };
+function camTiro(dt,snap){
+  const on=S.tiro&&!S.loose?1:0, zo=mode==='play'||mode==='ended'?1:0, e=k=>1-Math.exp(-dt*k);
+  if(snap){ tcam.K=on; tcam.Z=0; } else { tcam.K+=(on-tcam.K)*e(5); tcam.Z+=(zo-tcam.Z)*e(6); }
+  if(!S.tiro||tcam.K<.002){ setFov(baseFov); return; }
+  const pen=S.lv.pen, K=tcam.K, y=GY+(pen?5.4+2.1:7.4+2.9), a=(pen?5.5:4)*Math.PI/180, l=.7-Math.tan(a)*(y-GY), m=(p,q)=>p+(q-p)*K, c=cam;
+  setFov(m(baseFov,(pen?53:40)*(1-.07*tcam.Z)));
+  camera.position.set(m(c.fx-c.ux*c.d,GX+.14+.3*(1-S.lv.sc)),m(.45*c.d+1.1,.7),m(c.fy-c.uy*c.d,y));
+  camera.lookAt(m(c.fx+c.ux*c.d*.22,GX),m(.15,l),m(c.fy+c.uy*c.d*.22,GY)); camera.updateMatrixWorld();
+}
 // durante la celebración un toque pasa al resultado
 c2d.addEventListener('pointerdown',()=>{ if(mode==='ended'&&S.result&&S.result.goal&&endT<2.3) endT=0; });
 // iPhone, con el juego en la pantalla de inicio: el navegador da una altura sin contar la franja de la hora, aunque se pinta hasta abajo. Se usa la de la pantalla.
@@ -1483,7 +1503,7 @@ function resize(){
   const r=stage.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
   renderer.setSize(r.width,r.height,false);
   const asp=r.width/r.height, fov=clamp(2*Math.atan(Math.tan(31*Math.PI/180)/asp)*180/Math.PI,48,88);
-  for(const c of [camera,probe]){ c.aspect=asp; c.fov=fov; c.updateProjectionMatrix(); }
+  for(const c of [camera,probe]){ c.aspect=asp; c.fov=fov; c.updateProjectionMatrix(); } baseFov=fov;
   c2d.width=r.width*dpr; c2d.height=r.height*dpr; g2.setTransform(dpr,0,0,dpr,0,0);
   view.w=r.width; view.h=r.height; snapCam=true;
 }
@@ -1496,13 +1516,15 @@ const RUN_V=6.4, LAT_V=13, DUEL_Y=7.6, SLOW=.4, LUNGE_D=3.6, ADV_V=2.6, DRAG_M=9
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
 const sideX=()=>(-cam.uy>=0?1:-1);   // a qué signo de x apunta "derecha en pantalla"
 
+// Tiro a balón parado (penalti y chut directo de falta): la bola no se mueve hasta el chut y la cámara es fija, baja y centrada tras la bola
+let directo=false;
 function load(i){
   lvIdx=i; const c=endless?Math.min(7,Math.floor(streak/2)):curCat, lv=makeLevel(endless?streak:i,endless,c);
-  const sx=lv.fd?GX:LANES[1], sy=lv.fd?GY+7.4+.5:21;
-  S={lv,team:[{x:sx,y:sy,n:7}],riv:lv.defs.map(d=>({k:d.k,x:d.x+(d.o||0),y:d.y,o:d.o||0,mid:d.x,v:d.v||1,lunge:0,lx:0,gone:false})),ph:Math.random()*6.3,
+  const tiro=lv.pen||(lv.fd&&directo), sx=lv.fd||lv.pen?GX:LANES[1], sy=lv.pen?GY+5.4+.55:lv.fd?GY+7.4+.5:21;
+  S={lv,tiro,team:[{x:sx,y:sy,n:7}],riv:lv.defs.map(d=>({k:d.k,x:d.x+(d.o||0),y:d.y,o:d.o||0,mid:d.x,v:d.v||1,lunge:0,lx:0,gone:false})),ph:Math.random()*6.3,
     gk:{x:GX,y:GY+.6,stance:'cuclillas',side:1,face:0,cur:null,hand:null,react:0,read:false,down:0},
     ball:{x:0,y:0,z:0,vx:0,vy:0,vz:0,inNet:false},
-    lane:1,tx:sx,ts:1,feints:0,bit:false,bites:0,fdWait:lv.fd,kicks:[],shot:null,saved:false,goalX:null,result:null,playT:0,loose:false,looseT:0,ctrl:false,buf:null,rebs:0};
+    lane:1,tx:sx,ts:1,feints:0,bit:false,bites:0,fdWait:lv.fd||lv.pen,kicks:[],shot:null,saved:false,goalX:null,result:null,playT:0,loose:false,looseT:0,ctrl:false,buf:null,rebs:0};
   placeBall(); gkIdeal(true); S.gk.stance='cuclillas'; gkFace(0,true); gkPose(0,true);
   buildFigures();
   figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
@@ -1571,8 +1593,8 @@ function kick(a){
   S.kicks.push({x:b.x,y:b.y,lift:a.vz>0,board:0,sp});
   b.vx=a.vx; b.vy=a.vy; b.vz=a.vz; b.z=a.vz>0?Math.max(.02,b.z):b.z;
   S.playT=0; S.fdWait=false; S.loose=false; S.ctrl=false; S.buf=null; S.tr=null; S.h=0; S.imp=null;
-  S.gk.react=S.lv.gk.react; S.gk.read=true; S.gk.hand=null;
-  mode='play'; S.ts=Math.min(S.ts,.55); $('hint').style.display='none';
+  S.gk.react=S.lv.gk.react+(S.tiro?Math.random()*(S.lv.pen?.25:.33):0); S.gk.read=true; S.gk.hand=null;
+  mode='play'; S.ts=Math.min(S.ts,S.tiro?.3:.55); $('hint').style.display='none';
   aim=null; showAim(); $('read').textContent='';
 }
 function showAim(){
@@ -1610,7 +1632,7 @@ function showResult(){
     $('rTitle').textContent=goal?_('¡Gol!'):_('Jugada perdida');
     $('rMsg').textContent=up?_('¡{0} superada! Subes a {1} ({2}): más altos, más rápidos y con un portero mejor.',_(CATEG[curCat].name),_(CATEG[curCat+1].name),_(CATEG[curCat+1].ages))
       :goal&&lastLv?_('¡Has ganado la carrera completa, de Iniciación a Sénior!')
-      :goal?(n===3?_('Tres estrellas. Jugada de manual.'):_('Gol. Para las tres estrellas: haz picar al portero y marca por arriba.')):_(msg)+(/!$/.test(msg)?'':'.');
+      :goal?(n===3?_('Tres estrellas. Jugada de manual.'):S.tiro?_('Gol. Para las tres estrellas: ajusta al palo y marca por arriba.'):_('Gol. Para las tres estrellas: haz picar al portero y marca por arriba.')):_(msg)+(/!$/.test(msg)?'':'.');
     $('rStars').innerHTML=[0,1,2].map(i=>star(st[i])).join('');
     $('bNext').textContent=up?_('Subir a {0}',_(CATEG[curCat+1].name)):_('Siguiente nivel'); $('bNext').style.display=goal&&(!lastLv||up)?'block':'none'; $('bAgain').textContent=_('Reintentar');
   }
@@ -1697,7 +1719,7 @@ function update(rdt){
   else if(ev.post && !S.loose) enterLoose(_('¡Al palo!'));
   if(S.loose){ tickLoose(dt); if(mode==='play') gkIdeal(false,dt); return; }
   // tras tirar, el jugador sigue la jugada hacia el rechace
-  c.y=Math.max(GY+2.6,c.y-2.6*S.lv.pk*dt);
+  if(!S.tiro) c.y=Math.max(GY+2.6,c.y-2.6*S.lv.pk*dt);   // a balón parado se queda donde chuta: no tapa la portería
   gkIdeal(false,dt);
   if(b.y<GY-.05 && !b.inNet) return finish(false,b.z>=CB-.05?'Por encima del larguero':'¡Fuera!');
   if(hyp(b.vx,b.vy)<1||S.playT>3) return finish(false,'La bola no llega');
@@ -1742,7 +1764,7 @@ c2d.addEventListener('pointermove',e=>{
   if(mode==='play'){ if(S.loose){ trazar(X-l[0],Y-l[1]); aim=S.ctrl?tiroTrazo(sw,now):null; showAim(); } return; }
   if(mode!=='duel') return;
   const p0=sw.pts[0], dx=X-p0[0], dy=Y-p0[1];
-  if(!sw.lat&&!aim&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){ sw.lat=true; sw.fx=X; sw.px=S.team[0].x; S.mv={x:p0[0],t:p0[2],v:0}; S.fs=0; S.fdWait=false; }
+  if(!S.tiro&&!sw.lat&&!aim&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){ sw.lat=true; sw.fx=X; sw.px=S.team[0].x; S.mv={x:p0[0],t:p0[2],v:0}; S.fs=0; S.fdWait=false; }
   if(sw.lat){
     S.tx=clamp(sw.px+(X-sw.fx)*sideX()*(DRAG_M*.8/view.w),6.6,13.4); tiron(X,now);
     // sin levantar el dedo: si el trazo gira hacia arriba, pasa a ser el tiro
@@ -1886,29 +1908,31 @@ function career(){
   $('cats').innerHTML=CATEG.map((k,c)=>`<button class="cat${c===curCat?' on':''}" data-c="${c}" ${unlocked(c)?'':'disabled'}>${_(k.name)}</button>`).join('');
   $('catInfo').textContent=_('Jugadores de {0}. Gana el nivel 12 para subir de categoría.',_(CATEG[curCat].ages));
   $('lvls').innerHTML=LEVELS.map((l,i)=>{ const st=best[bk(curCat,i)]||0;
-    return `<button class="lv${st?' done':i===n?' next':''}" data-i="${i}"><span class="n">${i+1}</span><span><b>${_(l.name)}</b><small>${l.fd?_('Falta directa'):_('Contraataque')}</small></span><span class="st" aria-label="${_('{0} de 3 estrellas',st)}">${[0,1,2].map(k=>star(k<st)).join('')}</span></button>`; }).join('');
+    return `<button class="lv${st?' done':i===n?' next':''}" data-i="${i}"><span class="n">${i+1}</span><span><b>${_(l.name)}</b><small>${l.pen?_('Penalti'):l.fd?_('Falta directa'):_('Contraataque')}</small></span><span class="st" aria-label="${_('{0} de 3 estrellas',st)}">${[0,1,2].map(k=>star(k<st)).join('')}</span></button>`; }).join('');
   show('ovCareer'); const on=document.querySelector('#cats .on'); if(on) $('cats').scrollLeft=on.offsetLeft-60;
 }
 function intro(i){
-  endless=false; load(i); mode='intro'; const l=S.lv;
+  endless=false; directo=false; load(i); mode='intro'; const l=S.lv; $('bPlay').textContent=l.fd?_('Chut directo'):_('¡A jugar!'); $('bJugada').style.display=l.fd?'block':'none';
   $('iCat').textContent=_('{0}, nivel {1}',_(CATEG[curCat].name),i+1); $('iName').textContent=_(l.name); $('iBrief').textContent=_(l.brief);
-  $('iObj').innerHTML=[_('Marca gol'),_('Haz picar al portero con un amago'),_('Marca por arriba (más de medio metro)')].map(t=>`<li>${star(false)}${t}</li>`).join('');
+  $('iObj').innerHTML=[_('Marca gol'),l.pen?_('Ajusta el tiro al palo'):l.fd?_('Ajusta al palo (chut) o haz picar al portero (jugada)'):_('Haz picar al portero con un amago'),_('Marca por arriba (más de medio metro)')].map(t=>`<li>${star(false)}${t}</li>`).join('');
   show('ovIntro');
 }
-function start(){
-  paused=false;   stat(endless?'racha':bk(curCat,lvIdx)).intentos++; saveStats(); load(lvIdx);
-  mode=S.lv.fd?'duel':'ready'; show(null); $('big').style.display='none';
-  $('read').textContent=''; $('hint').style.display='flex';
-  if(S.lv.fd){ S.ts=SLOW; vignette(true); banner(_('Falta directa')); $('hintT').innerHTML='<b>'+_('Amaga y tira')+'</b>'+_('Mueve el dedo de lado a lado: cuanto más brusco, más se estira el stick. Hacia arriba, tiras.'); }
+function start(d){
+  paused=false; directo=d===true;   stat(endless?'racha':bk(curCat,lvIdx)).intentos++; saveStats(); load(lvIdx);
+  mode=S.lv.fd||S.lv.pen?'duel':'ready'; show(null); $('big').style.display='none';
+  $('read').textContent=''; $('hint').style.display='flex'; $('hint').classList.toggle('sube',!!S.tiro);
+  if(S.tiro){ S.ts=SLOW; vignette(true); banner(S.lv.pen?_('Penalti'):_('Falta directa')); $('hintT').innerHTML='<b>'+_('Apunta y chuta')+'</b>'+_('Desliza hacia arriba desde cualquier punto. La inclinación da el lado; la longitud, la altura; la rapidez, la fuerza.'); }
+  else if(S.lv.fd){ S.ts=SLOW; vignette(true); banner(_('Falta directa')); $('hintT').innerHTML='<b>'+_('Amaga y tira')+'</b>'+_('Mueve el dedo de lado a lado: cuanto más brusco, más se estira el stick. Hacia arriba, tiras.'); }
   else { banner(_('¡Contraataque!')); $('hintT').innerHTML='<b>'+_('Pon el dedo y muévelo')+'</b>'+_('Tu jugador lo sigue. Suéltalo cerca del portero para tirar.'); }
 }
 function startEndless(){ endless=true; streak=0; start(); }
 $('cats').addEventListener('click',e=>{ const b=e.target.closest('.cat'); if(b&&!b.disabled){ curCat=+b.dataset.c; saveBest(); career(); } });
 $('lvls').addEventListener('click',e=>{ const b=e.target.closest('.lv'); if(b&&!b.disabled) intro(+b.dataset.i); });
 $('bEndless').onclick=startEndless;
-$('bPlay').onclick=start;
-$('bAgain').onclick=()=>{ if(endless){ if(S.result&&S.result.goal){ menu(); } else startEndless(); } else start(); };
-$('bRetry').onclick=()=>{ if(S.lv){ if(endless) startEndless(); else start(); } };
+$('bPlay').onclick=()=>start(!!S.lv.fd); $('bJugada').onclick=()=>start();
+const otra=()=>S.lv.fd?intro(lvIdx):start();   // en la falta directa se vuelve a elegir
+$('bAgain').onclick=()=>{ if(endless){ if(S.result&&S.result.goal){ menu(); } else startEndless(); } else otra(); };
+$('bRetry').onclick=()=>{ if(S.lv){ if(endless) startEndless(); else otra(); } };
 $('bNext').onclick=()=>{ if(endless) start(); else if(lvIdx<LEVELS.length-1) intro(lvIdx+1); else { curCat=Math.min(7,curCat+1); saveBest(); intro(0); } };
 const home=()=>{ if(ONLINE&&!me.name&&!later){ leave(); return askName(); } menu(); };
 $('bMenu').onclick=pause; $('bResume').onclick=resume; $('bQuit').onclick=home; $('bBack1').onclick=career; $('bBack2').onclick=()=>endless?home():career();
@@ -1918,7 +1942,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='32';
+const VER='33';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
