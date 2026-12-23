@@ -131,8 +131,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 .pl b{position:absolute;left:0;right:0;bottom:0;padding:4px 0 5px;background:var(--ink2);font:800 16px/1 var(--fk);color:var(--cream)}
 .pl.on{background:var(--green);box-shadow:0 0 0 3px var(--orange)}
 .pl.on b{background:var(--orange);color:var(--ink)}
+.num{display:flex;align-items:center;gap:7px;margin-top:10px;padding:4px 4px 4px 16px;border-radius:18px;background:var(--ink2)}
+.num label{flex:1;font:500 16px/1.1 var(--fk)}
+.num button{width:46px;height:44px;border-radius:14px;background:var(--ink3);color:var(--cream);display:grid;place-items:center}
+.num svg{width:20px;height:20px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round}
+.num input{width:62px;height:44px;border:0;border-radius:14px;background:var(--cream);color:var(--ink);font:800 24px/1 var(--fk);text-align:center;padding:0;appearance:none}
+.num input:focus-visible{outline:3px solid var(--orange)}
 #ovHero .btn{width:100%;max-width:none;min-height:54px;font-size:20px;margin-top:12px}
-#ovHero .small{text-align:center;margin:12px 0 0;color:var(--mute)}
+#ovHero .small{text-align:center;margin:10px 0 0;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;width:100%;max-width:400px;margin:0 auto}
 .tile{display:flex;align-items:center;gap:12px;grid-column:span 6;min-height:64px;padding:10px 14px;border-radius:18px;text-align:left;font:800 16px/1.1 var(--fk)}
 .tile small{display:block;font:500 13px/1.2 var(--fk);margin-top:3px}
@@ -204,9 +210,9 @@ textarea{font-size:16px}
 .msg summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 .msg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px var(--fk);margin:0 0 8px;user-select:text;-webkit-user-select:text}
 @media (max-width:375px){#goals{gap:8px;padding:0 10px}#goals i{font-size:12px;gap:3px}#goals .sr{width:16px;height:16px}}
-@media (max-height:720px){.logo{width:min(70vw,40vh)}.sp{min-height:90px}#bGo{min-height:58px}.tile{min-height:56px}.tile.s{min-height:48px}}
+@media (max-height:720px){#ovHero .sp{min-height:120px}#ovHero .btn{min-height:48px;margin-top:9px}#ovHero .small{margin-top:7px}.num{margin-top:8px}.logo{width:min(70vw,40vh)}.sp{min-height:90px}#bGo{min-height:58px}.tile{min-height:56px}.tile.s{min-height:48px}}
 #stage:has(#ovMenu.show,#ovHero.show)>.copy{display:none}
-@media (max-height:520px){#ovMenu{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovMenu .in{max-width:400px}#bHero{right:-92px;bottom:auto;top:10px}#ovHero{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovHero .in{max-width:380px}#ovHero .sp{min-height:0}.pl{aspect-ratio:1/1.1}#team{margin-top:8px}#ovHero .btn{min-height:44px;margin-top:8px}#ovHero .small{margin-top:8px}.sp{min-height:0}.logo{width:200px}}
+@media (max-height:520px){#ovMenu{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovMenu .in{max-width:400px}#bHero{right:-92px;bottom:auto;top:10px}#ovHero{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovHero .in{max-width:380px}#ovHero .sp{min-height:0}.pl{aspect-ratio:1/1.1}#team{margin-top:6px}.num{margin-top:6px;padding-top:2px;padding-bottom:2px}.num button,.num input{height:38px}.seg button{min-height:38px}#ovHero .small{display:none}#ovHero .btn{min-height:44px;margin-top:8px}#ovHero .small{margin-top:8px}.sp{min-height:0}.logo{width:200px}}
 </style>
 <div id="app"><div id="stage">
     <canvas id="c2d"></canvas>
@@ -256,6 +262,7 @@ textarea{font-size:16px}
       <div class="sp"></div>
       <div class="seg" role="group"><button data-g="0">Chicos</button><button data-g="1">Chicas</button></div>
       <div id="team"></div>
+      <div class="num"><label for="numI">Tu dorsal</label><button data-n="-1" aria-label="Un número menos"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><input id="numI" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off"><button data-n="1" aria-label="Un número más"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
       <p class="small">Los que no elijas serán tus rivales.</p>
       <button class="btn go" id="bHeroOk">Listo</button>
     </div></div>
@@ -377,7 +384,7 @@ ca:'<svg viewBox="0 0 27 18" preserveAspectRatio="none"><path fill="#fcdd09" d="
 en:'<svg viewBox="0 0 60 30" preserveAspectRatio="none"><path fill="#012169" d="M0 0h60v30H0z"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2.500"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
 pt:'<svg viewBox="0 0 30 20"><path fill="#da291c" d="M0 0h30v20H0z"/><path fill="#046a38" d="M0 0h12v20H0z"/><circle cx="12" cy="10" r="4.200" fill="#ffe900"/><path d="M10 7.800h4v3a2 2 0 0 1-4 0z" fill="#fff" stroke="#da291c" stroke-width=".9"/></svg>'};
 const TXT={
-'Elige tu jugador':['Tria el teu jugador','Choose your player','Escolhe o teu jogador'],'Chicos':['Nois','Boys','Rapazes'],'Chicas':['Noies','Girls','Raparigas'],'Cambiar':['Canvia','Change','Mudar'],'Cambiar de jugador':['Canvia de jugador','Change player','Mudar de jogador'],'Listo':['Fet','Done','Pronto'],'Los que no elijas serán tus rivales.':['Els que no triïs seran els teus rivals.','The ones you don\'t pick will be your opponents.','Os que não escolheres serão os teus adversários.'],'Dorsal {0}':['Dorsal {0}','Number {0}','Número {0}'],
+'Elige tu jugador':['Tria el teu jugador','Choose your player','Escolhe o teu jogador'],'Chicos':['Nois','Boys','Rapazes'],'Chicas':['Noies','Girls','Raparigas'],'Cambiar':['Canvia','Change','Mudar'],'Cambiar de jugador':['Canvia de jugador','Change player','Mudar de jogador'],'Listo':['Fet','Done','Pronto'],'Los que no elijas serán tus rivales.':['Els que no triïs seran els teus rivals.','The ones you don\'t pick will be your opponents.','Os que não escolheres serão os teus adversários.'],'Tu dorsal':['El teu dorsal','Your number','O teu número'],'Un número menos':['Un número menys','One number down','Um número abaixo'],'Un número más':['Un número més','One number up','Um número acima'],'Dorsal {0}':['Dorsal {0}','Number {0}','Número {0}'],
 'Hay una versión nueva':['Hi ha una versió nova','There\'s a new version','Há uma versão nova'],'Actualizar':['Actualitza','Update','Atualizar'],
 'Jugar':['Jugar','Play','Jogar'],'Racha infinita':['Ratxa infinita','Endless streak','Série infinita'],'Niveles':['Nivells','Levels','Níveis'],'Ranking':['Rànquing','Ranking','Ranking'],'Ayuda':['Ajuda','Help','Ajuda'],'Perfil':['Perfil','Profile','Perfil'],'Idioma':['Idioma','Language','Idioma'],
 'Pausa':['Pausa','Pause','Pausa'],'Volver al inicio':['Torna a l\'inici','Back to home','Voltar ao início'],'Volver al perfil':['Torna al perfil','Back to profile','Voltar ao perfil'],
@@ -907,6 +914,8 @@ for(const [id,n,o] of [
 // Alineación completa: quien elige el jugador es el héroe (verde); el resto, rivales (rojo)
 const CHICOS=[7,14,4,9,11], CHICAS=[107,3,8,10,5], ROSTER=[7,3,14,8,4,10,9,5,11,107];
 let heroId=7; try{ const v=+localStorage.getItem('stickhero-hero'); if(ROSTER.includes(v)) heroId=v; }catch(e){}
+let heroNum=0; try{ const v=+localStorage.getItem('stickhero-num'); if(v>=1&&v<=99) heroNum=Math.floor(v); }catch(e){}
+const myNum=()=>heroNum||LOOKS[heroId].n;   // dorsal elegido por el jugador; si no pone ninguno, el del personaje
 const KIT=[{team:0,kit:'#324e44',short:'#324e44',sock:'#324e44',bands:1},{team:1,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',bands:2}];
 // los rivales de cada jugada: van rotando, sin repetir dorsal en la pista
 function rivalsFor(n,k){ const L=ROSTER.filter(i=>i!==heroId), out=[]; for(let i=0;out.length<n&&i<L.length*2;i++){ const id=L[(k*2+i)%L.length]; if(!out.some(o=>LOOKS[o].n===LOOKS[id].n)) out.push(id); } return out; }
@@ -1062,17 +1071,19 @@ const INKF=new THREE.MeshBasicMaterial({color:'#1a1a1a',side:THREE.BackSide});  
 INKF.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nmvPosition.xyz+=normalize(normalMatrix*normal)*clamp(-mvPosition.z*.0026,.0045,.03);\ngl_Position=projectionMatrix*mvPosition;'); };
 function bake(seg,key,thin){ const all=seg.children.slice(), plain=all.filter(o=>!o.material.map), g=once(key,()=>({c:plain.length?fuse(plain):null,i:fuse(all.filter(o=>!o.userData.flat),true)}));
   plain.forEach(o=>seg.remove(o)); if(g.c) seg.add(new THREE.Mesh(g.c,toonVC)); seg.children.forEach(o=>o.castShadow=true); const e=new THREE.Mesh(g.i,thin?INKF:INK); e.userData.ink=true; seg.add(e); }
+// al cambiar de dorsal se borran de memoria las camisetas del anterior
+function freeNum(n,tx){ for(const k in memo) if((k.startsWith('shirt'+n+'/0/')||k.startsWith('short'+n+'/0/'))&&!k.endsWith(tx)){ memo[k].map.dispose(); memo[k].dispose(); delete memo[k]; } }
 function makeHero(n,cat,team){
-  if(team===undefined) team=n===7?0:1; const C={...LOOKS[n],...KIT[team]}, B0=AGES[cat===undefined?7:clamp(cat,0,7)], a=1-B0.y, B=C.fem?{...B0,f:1,sho:B0.sho*(1-.075*a),wst:B0.wst*(1-.03*a),thk:B0.thk*(1-.07*a)}:B0, id=n+'/'+team+'/';
+  if(team===undefined) team=n===7?0:1; const C={...LOOKS[n],...KIT[team]}, num=team===0&&n===heroId?myNum():C.n, B0=AGES[cat===undefined?7:clamp(cat,0,7)], a=1-B0.y, B=C.fem?{...B0,f:1,sho:B0.sho*(1-.075*a),wst:B0.wst*(1-.03*a),thk:B0.thk*(1-.07*a)}:B0, id=n+'/'+team+'/', tx=team===0?'/'+num:''; C.n=num; if(tx) freeNum(n,tx);
   const G=heroG, root=new THREE.Group(), rig=new THREE.Group(); root.add(rig);
   const m=(p,g,mat,o)=>{ const x=new THREE.Mesh(g,typeof mat==='string'?M(mat):mat); if(o) Object.assign(x.userData,o); p.add(x); return x; }, no={flat:true};
   const seg=()=>{ const g=new THREE.Group(); rig.add(g); return g; };
   const f={root,rig,B,hero:true,ph:0,lx:0,ly:0,t:0,shotT:9,nk:0,off:.47,chin:(FACE[n].D*(1-B0.y)+113*B0.y)/1000,tx:n===8?.4:.24,tailAt:n===8?[.02,-.056,-.106]:[0,.106,-.094],hip:seg(),torso:seg(),head:seg(),stick:seg(),legs:[],arms:[],p:null};
-  m(f.hip,G.hip,C.kit); m(f.torso,G.torso(B),once('shirt'+id,()=>Toon({map:heroShirt(C)}))); { const w=C.fem?1-.12*a:1, o=m(f.torso,G.neck,C.skin), q=m(f.torso,G.neckS,C.skinS,no); o.position.set(0,.55,-.016); q.position.set(0,.572,-.016); o.scale.set(w,1,w); q.scale.set(w,1,w); }
+  m(f.hip,G.hip,C.kit); m(f.torso,G.torso(B),once('shirt'+id+tx,()=>Toon({map:heroShirt(C)}))); { const w=C.fem?1-.12*a:1, o=m(f.torso,G.neck,C.skin), q=m(f.torso,G.neckS,C.skinS,no); o.position.set(0,.55,-.016); q.position.set(0,.572,-.016); o.scale.set(w,1,w); q.scale.set(w,1,w); }
   m(f.head,G.head(B.y,C.id),once('face'+n+'/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(f.head,G.hair(C.id),C.hair); if(C.id===4) m(f.head,G.fuzz(),C.hair,no); if(G.tie[C.id]) m(f.head,G.tie[C.id],C.trim,no);
   if(C.tail){ f.tail=seg(); m(f.tail,G.tail(C.id),C.hair); if(C.id===8) m(f.tail,G.braidTie,C.trim,no); } for(const s of [-1,1]){ const e=V3(s*((FACE[C.id].w*(1-B.y)+94*B.y)/1000+.007),-.018,-.036); m(f.head,G.ear,C.skin).position.copy(e); f.head.children[f.head.children.length-1].rotation.y=-s*.55; { const o=m(f.head,G.earIn,C.skinS,no); o.position.set(e.x+s*.0075,e.y+.002,e.z+.0085); o.rotation.y=-s*.55; } }
   for(const s of [1,-1]){   // 1 = izquierda del jugador (+x), -1 = derecha
-    const th=seg(), sh=seg(), ft=seg(); m(th,G.thigh,C.skin); m(th,G.short,once('short'+id+s,()=>{ const t=heroShort(C,s>0); t.wrapS=THREE.RepeatWrapping; t.offset.x=.5; return Toon({map:t}); })); m(sh,G.knee,C.pad); m(sh,G.pad,C.pads); m(sh,G.sock,C.sock); m(sh,G.sockT,C.trim,no); if(C.bands>1) m(sh,G.sockT,C.trim,no).position.y=-.05;
+    const th=seg(), sh=seg(), ft=seg(); m(th,G.thigh,C.skin); m(th,G.short,once('short'+id+s+tx,()=>{ const t=heroShort(C,s>0); t.wrapS=THREE.RepeatWrapping; t.offset.x=.5; return Toon({map:t}); })); m(sh,G.knee,C.pad); m(sh,G.pad,C.pads); m(sh,G.sock,C.sock); m(sh,G.sockT,C.trim,no); if(C.bands>1) m(sh,G.sockT,C.trim,no).position.y=-.05;
     m(ft,G.boot,C.boot).position.y=.072; m(ft,G.plate,C.metal).position.set(0,.062,.04); for(let i=0;i<4;i++) { const l=m(ft,G.lace,C.trim,no); l.position.set(0,.205-i*.018,.036+i*.018); l.rotation.set(-.7,0,i%2?.16:-.16); }
     for(const z of [-.03,.11]){ m(ft,G.truck,C.metal,no).position.set(0,.045,z); for(const x of [-.042,.042]){ m(ft,G.wheel,C.wood).position.set(x,.031,z); m(ft,G.hub,C.metal,no).position.set(x,.031,z); } }
     f.legs.push({s,th,sh,ft});
@@ -1149,9 +1160,9 @@ const gkG=(()=>{ const G={}, box=(w,h,d,b,r)=>{ const s=new THREE.Shape(), x=w/2
   G.calf=lathe([[.056,.04],[.062,-.1],[.06,-.2],[.048,-.34],[.044,-.44]],14);
   G.strap=mergeG([-.08,-.2,-.33].map(y=>{ const g=new THREE.CylinderGeometry(.068,.068,.03,14,1,true); g.translate(0,y,0); return g; }));
   G.thigh=lathe([[.07,-.18],[.074,-.3],[.068,-.42]],14);
-  G.shoulder=new THREE.SphereGeometry(1,14,10); G.shoulder.scale(.076,.062,.076); G.shoulder.translate(0,.0,0);
-  G.upper=lathe([[.066,.03],[.07,-.05],[.074,-.16],[.078,-.2],[.055,-.2]],16);
-  G.elbow=mergeG([at(lathe([[.062,.075],[.074,.065],[.077,-.0],[.074,-.075],[.06,-.085]],14),0,0,0),at(box(.11,.13,.05,.016,.025),0,.0,-.062)]);
+  // brazo: la manga nace redondeada dentro del hombro y llega hasta el codo; la codera abraza la articulación por los dos lados
+  G.upper=lathe([[.0,.066],[.036,.058],[.062,.036],[.074,.0],[.076,-.08],[.073,-.2],[.068,-.27]],18); G.upperPad=lathe([[.07,-.185],[.081,-.19],[.083,-.255],[.06,-.28]],16);
+  G.elbow=mergeG([lathe([[.0,.084],[.04,.074],[.068,.048],[.082,.008],[.084,-.05],[.078,-.105],[.056,-.112]],16),at(box(.1,.13,.04,.014,.03),0,-.02,-.072)]);
   G.fore=lathe([[.054,.0],[.058,-.08],[.05,-.2],[.046,-.27]],14);
   // guante de parar: tabla plana con el pulgar en ángulo, pliegue en la muñeca y puño que cubre medio antebrazo. Origen = centro de la palma
   { const s=new THREE.Shape(), P=[[92,-118],[92,112],[84,126],[-38,126],[-52,118],[-62,72],[-96,44],[-112,12],[-116,-28],[-66,-112],[-66,-118]]; s.moveTo(P[0][0],P[0][1]); s.lineTo(P[1][0],P[1][1]); s.quadraticCurveTo(92,126,P[2][0],P[2][1]); s.lineTo(P[3][0],P[3][1]); s.quadraticCurveTo(-50,126,P[4][0],P[4][1]); s.quadraticCurveTo(-52,86,P[5][0],P[5][1]); s.lineTo(P[6][0],P[6][1]); s.quadraticCurveTo(-112,32,P[7][0],P[7][1]); s.quadraticCurveTo(-122,-6,P[8][0],P[8][1]); s.quadraticCurveTo(-92,-72,P[9][0],P[9][1]); s.lineTo(P[10][0],P[10][1]);
@@ -1186,7 +1197,7 @@ function makeKeeper(){
     m(sh,Q.calf,C.sock); m(sh,Q.strap,COAL,no); m(sh,Q.knee,COAL); m(sh,Q.pad,COAL); m(sh,Q.mark,C.trim,no);
     m(ft,G.boot,COAL).position.y=.072; m(ft,Q.toe,COAL); m(ft,G.plate,C.metal).position.set(0,.062,.04); for(const z of [-.03,.11]){ m(ft,G.truck,C.metal,no).position.set(0,.045,z); for(const x of [-.042,.042]){ m(ft,G.wheel,C.wood).position.set(x,.031,z); m(ft,G.hub,C.metal,no).position.set(x,.031,z); } }
     k.legs.push({s,th,sh,ft});
-    const ua=seg(), fa=seg(); m(ua,Q.upper,C.kit); m(ua,Q.shoulder,C.kit); m(fa,Q.fore,C.kit); m(fa,Q.elbow,COAL); if(s<0) m(fa,Q.cuff(B.y),COAL); k.arms.push({s,ua,fa}); }
+    const ua=seg(), fa=seg(); m(ua,Q.upper,C.kit); m(ua,Q.upperPad,COAL); m(fa,Q.fore,C.kit); m(fa,Q.elbow,COAL); if(s<0) m(fa,Q.cuff(B.y),COAL); k.arms.push({s,ua,fa}); }
   m(k.mitt,Q.mitt(B.y),COAL); m(k.mitt,Q.mittL,'#4a4642',no); m(k.block,Q.block,COAL); m(k.block,Q.markG,C.trim,no); m(k.mitt,Q.markP,C.trim,no);
   { const s=m(k.shaft,Q.shaft,C.wood); s.scale.set(.0165,1,.021); s.position.y=-.5; const t=m(k.shaft,Q.shaft,COAL,no); t.scale.set(.02,.32,.0245); t.position.y=-.16; } m(k.blade,Q.blade,C.wood);
   root.children.slice().forEach((g,i)=>bake(g,'portero/'+B.y+'/'+i,g===k.head)); scene.add(root); return k;
@@ -1195,9 +1206,9 @@ function poseKeeper(){
   const g=S.gk, k=figs.gk, c=g.cur, v=a=>V3(a[0],a[1],a[2]), H=v(c.H), N=v(c.N), up=N.clone().sub(H), L=up.length(); up.normalize();
   k.root.position.set(g.x,0,g.y); k.root.rotation.y=g.face;
   // el tronco se vuelca hacia delante y baja el hombro del stick: así la mano llega al suelo con un brazo de largo normal
-  const roll=clamp((c.Gf[1]-c.Gs[1])*.32,-.1,.27), Nv=N.clone().add(V3(-.05*roll,-.075,.13)); up.copy(Nv).sub(H); const Lv=up.length(); up.normalize();
+  const roll=clamp((c.Gf[1]-c.Gs[1])*.24,-.08,.17), Nv=N.clone().add(V3(-.02,-.105,.15)); up.copy(Nv).sub(H); const Lv=up.length(); up.normalize();
   const F0=V3(0,0,1), y=up, z=F0.clone().addScaledVector(y,-F0.dot(y)).normalize(), x=new THREE.Vector3().crossVectors(y,z), q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z)), sx=x.clone().applyAxisAngle(z,roll);
-  k.torso.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(F0,roll*.4)); k.torso.position.copy(Nv).sub(V3(0,Lv-.02,0).applyQuaternion(k.torso.quaternion)); k.torso.scale.set(1.18,Lv/.5,1.25); k.hip.position.copy(H); k.hip.quaternion.copy(q); k.hip.scale.set(1.14,1,1.14);
+  k.torso.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(F0,roll)); k.torso.position.copy(Nv).sub(V3(0,Lv-.02,0).applyQuaternion(k.torso.quaternion)); k.torso.scale.set(1.18,Lv/.5,1.25); k.hip.position.copy(H).add(V3(Math.sin(roll)*Lv*.3,0,0)); k.hip.quaternion.copy(q); k.hip.scale.set(1.14,1,1.14);
   // la cabeza se queda más derecha que el tronco y mira a la bola
   const b=S.ball, hp=Nv.clone().addScaledVector(up,.13).add(V3(0,.05,.035)), hs=1.03*Math.min(1.14,1+(k.B.hd-1)*.4); k.head.position.copy(hp); k.head.scale.setScalar(hs); const dy=clamp((b.z*1.1-hp.y*.8*(S.lv.sc||1))/Math.max(1.5,hyp(b.x-g.x,b.y-g.y)),-.35,.35);
   k.head.quaternion.setFromEuler(new THREE.Euler(-dy*.7+.06,0,clamp(-(N.x-H.x)*.9,-.45,.45),'YXZ'));
@@ -1207,11 +1218,14 @@ function poseKeeper(){
     const flat=Math.max(back,side), fu=V3(0,1,0).lerp(d.clone().negate(),flat*.86).normalize(), ff=V3(l.s*.35*(1-flat),side*.5-back*.9,1-back*.6).normalize(), fz=ff.clone().addScaledVector(fu,-ff.dot(fu)).normalize(), fx=new THREE.Vector3().crossVectors(fu,fz);
     l.ft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fx,fu,fz)); l.ft.position.copy(F).addScaledVector(fu,-.07*(1-flat)-.115*flat); if(flat<.3) l.ft.position.y=Math.max(0,F.y-.075); l.ft.scale.setScalar(1.06); });
   const Gf=v(c.Gf), Gs=v(c.Gs), Bl=v(c.B), an=Math.atan2(Bl.z-Gs.z,Bl.x-Gs.x);
-  k.arms.forEach(r=>{ const hand=r.s>0?Gf:Gs, sp=Nv.clone().addScaledVector(sx,r.s*.235).addScaledVector(up,-.075), dd=hand.clone().sub(sp); let D=dd.length(); dd.normalize();
-    const off=r.s>0?.128:.09, A1=.285, A2=.275, over=D-off-(A1+A2)*.985; if(over>0) sp.addScaledVector(dd,Math.min(over,.1));   // el hombro acompaña a la mano; el brazo no se alarga
-    const w=hand.clone().addScaledVector(dd,-off), st=Math.max(1,sp.distanceTo(w)/((A1+A2)*.985)), l1=A1*st, l2=A2*st, e=bend(sp,w,l1,l2,V3(r.s*.8,-.45,-.55)); aimSeg(r.ua,sp,e.j,V3(0,0,1)); r.ua.scale.set(1.04,l1/.235,1.04); aimSeg(r.fa,e.j,e.e,V3(-r.s*.25,0,1)); r.fa.scale.set(1,l2/.262,1);
-    const hu=e.e.clone().sub(e.j).normalize(), hz=V3(0,.05,1).addScaledVector(hu,-hu.z).normalize(), hx=new THREE.Vector3().crossVectors(hu,hz);
-    if(r.s>0){ k.mitt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(hx,hu,hz)); k.mitt.position.copy(Gf).addScaledVector(hz,.012); }
+  k.arms.forEach(r=>{ const hand=r.s>0?Gf:Gs, sp=Nv.clone().addScaledVector(sx,r.s*.212).addScaledVector(up,-.062), off=r.s>0?.125:.09, A1=.285, A2=.275, dd=hand.clone().sub(sp), D=dd.length(); dd.normalize();
+    const over=D-off-(A1+A2)*.985; if(over>0) sp.addScaledVector(dd,Math.min(over,.07));   // el hombro acompaña a la mano; el brazo no se alarga
+    // codo del guante libre, abajo: el antebrazo sube y la palma queda de cara a la bola. Codo del stick, hacia fuera
+    const pole=r.s>0?V3(.62,-1,-.42):V3(-.85,-.1,-.45); const ext=r.s>0?clamp((hand.y-sp.y+.06)/.22,0,1):1, palm=V3(.22+clamp(hand.x-sp.x-.2,-.2,.5)*1.3,1,0).normalize();   // palma a la bola y dedos arriba; al estirarse, la mano sigue al brazo
+    let e, l1=A1, l2=A2, u=r.s>0?palm.clone().lerp(dd,ext).normalize():dd.clone(); for(let n=0;n<4;n++){ const w=hand.clone().addScaledVector(u,-off).add(V3(0,0,r.s>0?-.05:0)), st=Math.max(1,sp.distanceTo(w)/((A1+A2)*.985)); l1=A1*st; l2=A2*st; e=bend(sp,w,l1,l2,pole); u.subVectors(e.e,e.j).normalize(); if(r.s>0){ u.z*=.3; u.normalize().lerp(palm,1-ext).normalize(); } }
+    aimSeg(r.ua,sp,e.j,V3(0,0,1)); r.ua.scale.set(1.02,l1/.262,1.02); aimSeg(r.fa,e.j,e.e,V3(-r.s*.25,0,1)); r.fa.scale.set(1,l2/.262,1);
+    const hu=u.clone(), hz=V3(0,.05,1).addScaledVector(hu,-hu.z).normalize(), hx=new THREE.Vector3().crossVectors(hu,hz);
+    if(r.s>0){ k.mitt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(hx,hu,hz)); k.mitt.position.copy(Gf).addScaledVector(hz,.036+.05*(1-ext)); }
     else { const by=hu.clone().negate(), bz=V3(-.12,.08,1).addScaledVector(by,-V3(-.12,.08,1).dot(by)).normalize(), bx2=new THREE.Vector3().crossVectors(by,bz); k.block.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx2,by,bz)); k.block.position.copy(Gs); } });
   // stick: del guante a la pala, con el mango asomando por detrás
   const bx=V3(Math.cos(an),0,Math.sin(an)), heel=Bl.clone().addScaledVector(bx,-.17).add(V3(0,.008,0)), sd=heel.clone().sub(Gs).normalize(), top=Gs.clone().addScaledVector(sd,-.2), len=top.distanceTo(heel);
@@ -1252,7 +1266,7 @@ function buildFigures(){
   const sc=S.lv.sc||1; figs.team.forEach(f=>f.root.scale.setScalar(sc)); figs.riv.forEach(f=>f.root.scale.setScalar(sc)); figs.gk.root.scale.setScalar(.86*sc);
 }
 let demo=null, fontOk=!document.fonts; if(document.fonts) document.fonts.load('italic 800 66px Kanit').then(()=>fontOk=true,()=>fontOk=true);
-function poseDemo(dt){ if(!demo){ if(!fontOk) return; demo=makeHero(heroId,curCat,0); demo.cat=curCat; demo.id=heroId; demo.root.scale.setScalar(CATEG[curCat].h/1.77); } if(demo.cat!==curCat||demo.id!==heroId){ scene.remove(demo.root); demo=null; return; }
+function poseDemo(dt){ if(!demo){ if(!fontOk) return; demo=makeHero(heroId,curCat,0); demo.cat=curCat; demo.id=heroId+'/'+myNum(); demo.root.scale.setScalar(CATEG[curCat].h/1.77); } if(demo.cat!==curCat||demo.id!==heroId+'/'+myNum()){ scene.remove(demo.root); demo=null; return; }
   demo.root.visible=!S.lv; if(S.lv) return; demo.t+=dt; const t=demo.t, b=Math.sin(t*1.7); demo.root.position.set(10,0,9); demo.root.rotation.y=.18+Math.sin(t*.45)*.32;
   const P=HP.stand(); P.hy+=.006*b; P.lean+=.012*b; P.hx=.03*Math.sin(t*.8); P.twist+=.05*Math.sin(t*.8); P.look=[.02+.02*b,-.2-Math.sin(t*.45)*.22]; P.H[1]+=.01*b; demo.p=P; applyHero(demo); }
 function poseSkater(f,p,face,dt){
@@ -1772,11 +1786,15 @@ async function checkVer(auto){
 // ---------- elegir jugador ----------
 let sexo=+CHICAS.includes(heroId), luego=null, elegido=false; try{ elegido=!!localStorage.getItem('stickhero-hero'); }catch(e){ elegido=true; }
 function heroUI(){ $('bHero').firstElementChild.src=portrait(heroId); document.querySelectorAll('.seg button').forEach(b=>{ const on=+b.dataset.g===sexo; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
-  if($('ovHero').classList.contains('show')) $('team').innerHTML=(sexo?CHICAS:CHICOS).map(id=>`<button class="pl${id===heroId?' on':''}" data-h="${id}" aria-pressed="${id===heroId}" aria-label="${_('Dorsal {0}',LOOKS[id].n)}"><img alt="" src="${portrait(id)}"><b>${LOOKS[id].n}</b></button>`).join(''); }
+  if($('ovHero').classList.contains('show')) $('team').innerHTML=(sexo?CHICAS:CHICOS).map(id=>`<button class="pl${id===heroId?' on':''}" data-h="${id}" aria-pressed="${id===heroId}" aria-label="${_('Dorsal {0}',id===heroId?myNum():LOOKS[id].n)}"><img alt="" src="${portrait(id)}"><b>${id===heroId?myNum():LOOKS[id].n}</b></button>`).join(''); if(document.activeElement!==$('numI')) $('numI').value=myNum(); }
 function pickHero(next){ luego=next||null; sexo=+CHICAS.includes(heroId); show('ovHero'); heroUI(); }
 function setHero(id){ heroId=id; elegido=true; try{localStorage.setItem('stickhero-hero',id)}catch(e){} heroUI(); }
 $('bHero').onclick=()=>pickHero(); $('team').onclick=e=>{ const b=e.target.closest('[data-h]'); if(b) setHero(+b.dataset.h); };
 document.querySelector('.seg').onclick=e=>{ const b=e.target.closest('[data-g]'); if(b){ sexo=+b.dataset.g; heroUI(); } };
+// dorsal propio, del 1 al 99; vacío o igual al del personaje = el suyo
+function setNum(v){ heroNum=v>=1&&v<=99&&v!==LOOKS[heroId].n?v:0; try{ heroNum?localStorage.setItem('stickhero-num',heroNum):localStorage.removeItem('stickhero-num'); }catch(e){} heroUI(); }
+{ const i=$('numI'); let t=0; i.oninput=()=>{ i.value=i.value.replace(/[^0-9]/g,'').replace(/^0+/,''); clearTimeout(t); t=setTimeout(()=>setNum(+i.value),250); }; i.onfocus=()=>i.select(); i.onblur=()=>{ clearTimeout(t); setNum(+i.value); i.value=myNum(); }; i.onkeydown=e=>{ if(e.key==='Enter') i.blur(); };
+  document.querySelector('.num').addEventListener('click',e=>{ const b=e.target.closest('[data-n]'); if(b){ setNum((myNum()-1+ +b.dataset.n+99)%99+1); i.value=myNum(); } }); }
 $('bHeroOk').onclick=()=>{ if(!elegido) setHero(heroId); const f=luego; luego=null; f?f():home(); };
 // la primera vez, antes de jugar, se elige jugador
 for(const b of ['bGo','bEndless']){ const f=$(b).onclick; $(b).onclick=e=>elegido?f(e):pickHero(()=>f(e)); }
