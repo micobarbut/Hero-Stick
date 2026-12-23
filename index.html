@@ -105,14 +105,18 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 .panel .btn.alt{background:var(--cream2);color:var(--ink)}
 .btn:disabled{opacity:.5}
 /* inicio: retícula de bloques */
-#ovMenu{background:linear-gradient(180deg,transparent 60%,var(--ink) 88%);padding-top:calc(8px + env(safe-area-inset-top))}
+#ovMenu{background:linear-gradient(180deg,transparent 62%,var(--ink) 92%);padding-top:calc(8px + env(safe-area-inset-top))}
+#ovMenu,#ovHero{padding-bottom:max(14px,calc(env(safe-area-inset-bottom) - 4px))}
+/* aviso breve: flota sobre el texto de abajo y desaparece solo */
+#offMsg{position:absolute;left:16px;right:16px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px));margin:0!important;padding:4px 0;background:var(--ink);font-size:14px;line-height:1.2;animation:aviso 4.5s both}
+@keyframes aviso{0%,100%{opacity:0}8%,88%{opacity:1}}
 #ovMenu .in{flex:1;display:flex;flex-direction:column;margin:0}
 .logo{display:block;margin:14px auto 0;width:min(80vw,350px,52vh);height:auto}
 #lgs .btn{display:flex;align-items:center;gap:14px;min-height:52px;text-align:left}
 .flag{flex:none;width:33px;height:22px;border-radius:5px;overflow:hidden}
 .flag svg{display:block;width:100%;height:100%}
 .copy{font:800 12px/1.2 var(--fk);text-align:center}
-#ovMenu .copy{margin-top:12px;color:var(--mute)}
+#ovMenu .copy{margin-top:10px;color:var(--mute)}
 #stage>.copy{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2;pointer-events:none;color:var(--ink);opacity:.75}
 #upd{display:none;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:400px;margin:0 auto 7px;min-height:46px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--cream);color:var(--ink);font:500 14px/1.2 var(--fk);text-align:left}
 #upd b{background:var(--ink);color:var(--cream);border-radius:10px;padding:8px 12px}
@@ -1330,6 +1334,7 @@ function camTarget(){
   const gx=GX-c.x, gy=GY-c.y, gl=hyp(gx,gy)||1;
   return {fx:c.x,fy:c.y,ux:gx/gl,uy:gy/gl,d:mode==='duel'?2.4:3};
 }
+let menuCam=false;
 function updCam(dt){
   const t=camTarget();
   if(snapCam){ cam={...t}; snapCam=false; }
@@ -1339,10 +1344,21 @@ function updCam(dt){
     cam.fx+=(t.fx-cam.fx)*k; cam.fy+=(t.fy-cam.fy)*k; cam.d+=(t.d-cam.d)*(follow?kr:k);
     cam.ux+=(t.ux-cam.ux)*kr; cam.uy+=(t.uy-cam.uy)*kr; const n=hyp(cam.ux,cam.uy)||1; cam.ux/=n; cam.uy/=n;
   }
-  if(!S.lv){ const a=Math.sin(performance.now()/5000)*.22, z=.3+.7*CATEG[curCat].h/1.77, d=(view.w>view.h?2.75:2.45)*z; camera.position.set(10+Math.sin(a)*d,1.12*z,9+Math.cos(a)*d); camera.lookAt(view.w>view.h?10-1.3*z:10,(view.w>view.h?.98:view.h<720?.72:.86)*z,9); camera.updateMatrixWorld(); return; }
+  if(!S.lv){ const a=Math.sin(performance.now()/5000)*.22, z=.3+.7*CATEG[curCat].h/1.77, ls=view.w>view.h; let d=ls?2.75:2.45; medir();
+    const av=hueco.bot-hueco.top, ok=!ls&&av>120; if(ok) d=clamp(1.86*view.h/(2*Math.tan(camera.fov*Math.PI/360)*av*.97),1.85,3.4);   // el adulto llena el hueco; los pequeños, en proporción
+    d*=z; camera.clearViewOffset(); camera.position.set(10+Math.sin(a)*d,1.12*z,9+Math.cos(a)*d); camera.lookAt(ls?10-1.3*z:10,(ls?.98:.86)*z,9); camera.updateMatrixWorld();
+    if(ok){ const p=V3(10,0,9.12).project(camera), y=(1-p.y)/2*view.h; camera.setViewOffset(view.w,view.h,0,y-hueco.bot+12,view.w,view.h); } menuCam=true; return; }
+  if(menuCam){ menuCam=false; camera.clearViewOffset(); }
   setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d);
 }
+// iPhone, con el juego en la pantalla de inicio: el navegador da una altura sin contar la franja de la hora, aunque se pinta hasta abajo. Se usa la de la pantalla.
+function fitH(){ let H=innerHeight; if(navigator.standalone===true){ const up=matchMedia('(orientation:portrait)').matches, s=(up?Math.max:Math.min)(screen.width,screen.height), w=(up?Math.min:Math.max)(screen.width,screen.height); if(s>H&&s-H<130&&Math.abs(w-innerWidth)<2) H=s; }
+  for(const e of [document.documentElement,document.body,$('app'),stage]) e.style.height=H+'px'; for(const e of [$('app'),stage]) e.style.bottom='auto'; }
+for(const e of ['resize','orientationchange','pageshow']) addEventListener(e,()=>{ fitH(); setTimeout(fitH,350); }); fitH();
+// hueco libre para el héroe en el inicio y al elegir jugador: del logo o el título hasta los botones
+const hueco={t:0,top:0,bot:0}; function medir(){ const n=performance.now(); if(n-hueco.t<250) return; hueco.t=n; const h=$('ovHero').classList.contains('show'), o=stage.getBoundingClientRect(), y=e=>e.getBoundingClientRect(), U=$('upd'), a=h?$('ovHero').querySelector('.top'):$('ovMenu').querySelector('.logo'), b=h?$('ovHero').querySelector('.seg'):U.offsetHeight?U:$('bGo'); if(!b.offsetHeight) return; hueco.top=y(a).bottom-o.top; hueco.bot=y(b).top-o.top; }
 function resize(){
+  camera.clearViewOffset();
   const r=stage.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
   renderer.setSize(r.width,r.height,false);
   const asp=r.width/r.height, fov=clamp(2*Math.atan(Math.tan(31*Math.PI/180)/asp)*180/Math.PI,48,88);
@@ -1738,7 +1754,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='24';
+const VER='25';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -1825,7 +1841,7 @@ if(/[?&]v=/.test(location.search)) history.replaceState(null,'',location.pathnam
 checkVer(true); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkVer(true); }); addEventListener('pageshow',e=>{ if(e.persisted) checkVer(true); }); setInterval(()=>{ if(!document.hidden) checkVer(false); },6e5);
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
-  const say=t=>{ const m=$('offMsg'); m.textContent=t; m.style.display='block'; };
+  let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
   const check=async()=>{ const ok=await ready(); if(ok) say(_('✓ Listo para jugar sin conexión.')); return ok; };
   const reg=()=>navigator.serviceWorker.register('sw.js').then(r=>{ r.update().catch(()=>{}); return r; }).catch(()=>null);
