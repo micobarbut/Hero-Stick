@@ -13,3 +13,7 @@ Solo lee el buzón el jugador con `staff = true` en `hs_players`.
 ## Equipación (migración `stick_hero_kit`)
 Columnas `kit` y `kit_at` en `hs_players` y función `hs_sync_kit`. Guarda camiseta, pantalón, medias, dorsal y jugador elegido.
 Manda el último cambio, sea del móvil que sea. `kit_at` son milisegundos; una fecha futura se recorta a la del servidor.
+
+## Filtro de nombres (migración `stick_hero_filtro_nombres`)
+La función `hs_nombre_ok` revisa cada nombre en el servidor; si no pasa, `hs_claim_name` devuelve `bad`. Bloquea insultos en castellano, catalán, inglés y portugués, teléfonos, correos y enlaces.
+Los nombres ya creados no se revisan. Para añadir palabras: `trozos` (en cualquier parte del nombre) o `palabras` (solo si van enteras).
