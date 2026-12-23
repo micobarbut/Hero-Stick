@@ -762,7 +762,7 @@ function tex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.h
   const t=new THREE.CanvasTexture(c); t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return t; }
 
 // --- pista ---
-const FL=30, PX=40;
+const FL=30, PX=80, LOSA=.4;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,FL).rotateX(-Math.PI/2),
   Toon({map:tex(W*PX,FL*PX,(g,w,h)=>{
     g.fillStyle='#e6dfc2'; g.fillRect(0,0,w,h);
@@ -770,7 +770,7 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,FL).rotateX(-Math.PI/2),
     g.fillStyle='#f6ab7c'; g.beginPath(); g.arc(GX*PX,GY*PX,1.5*PX,0,Math.PI); g.fill();   // semicírculo del portero
     g.fillStyle='#a9b8a4'; g.beginPath(); g.arc(GX*PX,20*PX,3*PX,0,7); g.fill();
     g.fillStyle='rgba(255,252,236,.4)'; for(const [y,b] of [[5,1.6],[7.4,.5],[13,2.6],[16.4,.7],[24,2]]){ g.beginPath(); g.moveTo(0,(y+5)*PX); g.lineTo(w,(y-3)*PX); g.lineTo(w,(y-3+b)*PX); g.lineTo(0,(y+5+b)*PX); g.fill(); }   // brillo de pabellón
-    g.strokeStyle='rgba(50,78,68,.2)'; g.lineWidth=3; for(let x=0;x<=W;x+=2){ g.beginPath(); g.moveTo(x*PX,0); g.lineTo(x*PX,h); g.stroke(); } for(let y=0;y<=FL;y+=2){ g.beginPath(); g.moveTo(0,y*PX); g.lineTo(w,y*PX); g.stroke(); }
+    g.fillStyle='rgba(50,78,68,.26)'; for(let i=0;i<=W/LOSA;i++) g.fillRect(i*LOSA*PX-1,0,2,h); for(let i=0;i<=FL/LOSA;i++) g.fillRect(0,i*LOSA*PX-1,w,2);
     g.strokeStyle='#324e44'; g.lineWidth=.12*PX;
     const ln=(a,b,c,d)=>{g.beginPath();g.moveTo(a*PX,b*PX);g.lineTo(c*PX,d*PX);g.stroke()};
     ln(0,GY,W,GY); g.strokeRect((GX-4.5)*PX,GY*PX,9*PX,5.4*PX);
@@ -1138,7 +1138,7 @@ function paso(t){ t-=Math.floor(t); let i=1; while(PASO[i][0]<t) i++; const a=PA
 function patina(P,ph,k){ const w=Math.PI*2, c=Math.sin(w*ph); [0,1].forEach(i=>{ const s=i?-1:1, q=paso(ph+i*.5), b=P.F[i]; const m=(v,x)=>v+(x-v)*k; P.F[i]=[m(b[0],s*q[0]),q[1]*k,m(b[2],q[2]),m(b[3],s*(.06+q[3])),q[4]*k]; });
   P.hx+=.075*c*k; P.side-=.075*c*k; P.twist+=.17*Math.sin(w*(ph-.1))*k; P.hy+=(-.012+.022*Math.cos(2*w*(ph-.06)))*k; P.lean+=.03*Math.cos(2*w*ph)*k; }
 // paso lateral: el pie del lado al que va se abre, el otro lo alcanza
-function lateral(P,ph,k,dir){ const w=Math.PI*2, a=Math.sin(w*ph), b=Math.sin(w*(ph-.32)); [0,1].forEach(i=>{ const s=i?-1:1, lead=s===Math.sign(dir), v=lead?a:b, up=Math.max(0,Math.cos(w*(ph-(lead?0:.32)))); P.F[i][0]+=Math.sign(dir)*.13*v*k; P.F[i][1]+=.05*up*up*k; P.F[i][3]+=dir*.18*k; }); P.hx+=Math.sign(dir)*.05*Math.sin(w*(ph-.14))*k; P.hy+=.016*Math.cos(2*w*ph)*k; }
+function pasoLateral(P,ph,k,dir){ const w=Math.PI*2, a=Math.sin(w*ph), b=Math.sin(w*(ph-.32)); [0,1].forEach(i=>{ const s=i?-1:1, lead=s===Math.sign(dir), v=lead?a:b, up=Math.max(0,Math.cos(w*(ph-(lead?0:.32)))); P.F[i][0]+=Math.sign(dir)*.13*v*k; P.F[i][1]+=.05*up*up*k; P.F[i][3]+=dir*.18*k; }); P.hx+=Math.sign(dir)*.05*Math.sin(w*(ph-.14))*k; P.hy+=.016*Math.cos(2*w*ph)*k; }
 const suave=(f,n,v,r,dt)=>f[n]=(f[n]===undefined?v:f[n]+(v-f[n])*(1-Math.exp(-dt*r)));
 // golpe de stick: recorrido de la pala en el tiempo (s): atrás, contacto, y acompaña hacia arriba
 const GOLPE=[[0,-.6,.05,.06],[.05,-.48,.035,.5],[.13,-.12,.16,.86],[.26,.3,.62,.84],[.42,.42,.86,.62],[.62,.2,.5,.6],[.8,-.3,.1,.5]];
@@ -1146,7 +1146,7 @@ function golpe(t){ let i=1; while(i<GOLPE.length-1&&GOLPE[i][0]<t) i++; const a=
 function poseHero(f,p,dt0){
   const slow=(mode==='run'||mode==='duel'||mode==='play'||mode==='ended')?S.ts:1, dt=dt0*slow, vx=(p.x-f.lx)/Math.max(dt0,1e-3), vy=(p.y-f.ly)/Math.max(dt0,1e-3); f.lx=p.x; f.ly=p.y;
   const sp0=Math.min(hyp(vx,vy)/Math.max(slow,.2),8), sp=suave(f,'sp',sp0,7,dt), k=clamp(sp/4.6,0,1), sc=S.lv.sc||1; f.t+=dt; f.ph+=dt*(sp>.25?.5+sp*.075:.0)*(1.25-.25*sc);
-  f.root.position.set(p.x,0,p.y); f.root.rotation.y=Math.atan2(GX-p.x,GY-p.y); const ry=f.root.rotation.y; { const G=mode==='ended'&&S.result&&S.result.goal, q=suave(f,'giro',G?1:0,G?4.5:30,dt0); if(q>.01){ const w=Math.atan2(camera.position.x-p.x,camera.position.z-p.y); f.root.rotation.y=ry+(((w-ry)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI)*q; } } const lat=suave(f,'lat',clamp(-(vx*Math.cos(ry)-vy*Math.sin(ry))/Math.max(slow,.3),-9,9),12,dt); f.spd=k;   // + hacia su derecha
+  f.root.position.set(p.x,0,p.y); f.root.rotation.y=Math.atan2(GX-p.x,GY-p.y); const ry=f.root.rotation.y; { const G=mode==='ended'&&S.result&&S.result.goal, q=suave(f,'giro',G?1:0,G?4.5:30,dt0); if(q>.01){ const w=Math.atan2(camera.position.x-p.x,camera.position.z-p.y); f.root.rotation.y=ry+(((w-ry)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI)*q; } } const lat=suave(f,'lat',clamp((mode==='run'||mode==='duel'?vx:-(vx*Math.cos(ry)-vy*Math.sin(ry)))/Math.max(slow,.3),-9,9),12,dt); f.spd=k;   // + hacia su derecha
   if(S.kicks.length>f.nk) f.shotT=0; f.nk=S.kicks.length; f.shotT+=dt;
   let P, sm=11; const end=mode==='ended'&&S.result, goal=end&&S.result.goal, zb=.48, carga=suave(f,'carga',aim&&mode==='duel'?1:0,aim?9:14,dt0);
   if(goal){ const w=f.t*4.6, j=Math.pow(Math.abs(Math.sin(w)),1.6), g=Math.sin(w); P=HP.stand(); P.hy=.84+.09*j; P.lean=-.1-.05*j; P.side=.07*g; P.twist=.22*Math.sin(w*.5); P.look=[-.18,0]; P.F=[[.2,.1*j,.03,.4,.28*j],[-.2,.1*j,-.05,-.4,.28*j]]; P.T=[-.34,1.6+.05*j,.14]; P.G=[-.62+.12*g,2.52,.12]; P.B=[0,0,1]; P.H=[.44+.05*g,1.78+.12*j,.12]; }
@@ -1171,7 +1171,7 @@ function poseRival(f,r,c,dt0){
   else if(end){ const w=f.t*4.6, j=Math.pow(Math.abs(Math.sin(w)),1.4); P=HP.stand(); P.hy=.86+.05*j; P.lean=-.05-.04*j; P.twist=.14*Math.sin(w*.5); P.look=[-.1,0]; P.H=[.4,1.62+.24*j,.16]; sm=9; }
   else if(r.lunge===1){ const dx=(r.lx-r.x)*co, u=clamp(dx*1.2+la*.1,-1,1), a=Math.abs(u); P=HP.crouch(); P.hy=.72-.07*a; P.hx=.16*u; P.hz=.04; P.lean=.7; P.twist=.42*u; P.side=-.24*u; P.look=[-.5,mira*.6]; P.two=0; P.T=[-.14+.3*u,.72,.44]; P.G=[-.26+.72*u,.035,1.0]; P.B=[u<0?-.6:.6,0,.8]; P.H=[.52,1.02-.1*u,-.28]; P.F=[[.2+.3*Math.max(0,u),0,.26,.3+.3*Math.max(0,u),0],[-.2+.3*Math.min(0,u),0,-.2,-.45,.12]]; if(u>.25){ P.F[1]=[-.42,0,-.34,-.75,.45]; } else if(u<-.25){ P.F[0]=[.42,0,-.3,.75,.45]; } sm=17; }
   else if(passed){ P=HP.crouch(); P.hy=.84; P.lean=.36; P.look=[-.2,mira*.5]; P.F=[[.17,0,.05,.25,0],[-.17,0,-.05,-.25,0]]; P.two=0; P.T=[-.3,.9,.14]; P.G=[-.46,.035,.5]; P.H=[.44,.98,.02]; patina(P,f.ph,.35+.4*Math.max(kf,kl)); }
-  else { P=HP.crouch(); const q=Math.sin(f.t*2.6); P.hy=.765+.01*q; P.lean=.55+.012*q; P.look=[-.42,mira]; P.F=[[.29,0,.06,.32,0],[-.29,0,-.06,-.36,0]]; P.hx=.025*Math.sin(f.t*1.4); if(kf>.08) patina(P,f.ph,kf*(1-.55*kl)*.85); if(kl>.08) lateral(P,f.ph*1.25,kl,Math.sign(la)); const gx=clamp(bx,-.6,.75); P.G=[-.12+gx*.42+.03*Math.sin(f.t*3.3),.035,.56+.05*Math.cos(f.t*2.1)]; P.T=[.12+gx*.1,.82,.27]; P.twist+=gx*.16; }
+  else { P=HP.crouch(); const q=Math.sin(f.t*2.6); P.hy=.765+.01*q; P.lean=.55+.012*q; P.look=[-.42,mira]; P.F=[[.29,0,.06,.32,0],[-.29,0,-.06,-.36,0]]; P.hx=.025*Math.sin(f.t*1.4); if(kf>.08) patina(P,f.ph,kf*(1-.55*kl)*.85); if(kl>.08) pasoLateral(P,f.ph*1.25,kl,Math.sign(la)); const gx=clamp(bx,-.6,.75); P.G=[-.12+gx*.42+.03*Math.sin(f.t*3.3),.035,.56+.05*Math.cos(f.t*2.1)]; P.T=[.12+gx*.1,.82,.27]; P.twist+=gx*.16; }
   if(!end&&r.lunge!==1){ const tl=suave(f,'tl',clamp(la*.055,-.34,.34),9,dt); P.side-=tl*.7; P.hx+=tl*.14; P.hy-=Math.abs(tl)*.05; }
   if(!f.p) f.p=cpy(P); else mix(f.p,P,1-Math.exp(-dt*sm)); applyHero(f);
 }
@@ -1769,7 +1769,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='26';
+const VER='27';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
