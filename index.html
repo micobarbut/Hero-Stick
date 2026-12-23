@@ -1139,10 +1139,13 @@ function poseRival(f,r,c,dt0){
 
 // ---------- portero: se dibuja sobre los mismos puntos con los que la física para la bola ----------
 const gkG=(()=>{ const G={}, box=(w,h,d,b,r)=>{ const s=new THREE.Shape(), x=w/2-b, y=h/2-b, q=r; s.moveTo(-x+q,-y); s.lineTo(x-q,-y); s.quadraticCurveTo(x,-y,x,-y+q); s.lineTo(x,y-q); s.quadraticCurveTo(x,y,x-q,y); s.lineTo(-x+q,y); s.quadraticCurveTo(-x,y,-x,y-q); s.lineTo(-x,-y+q); s.quadraticCurveTo(-x,-y,-x+q,-y); const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:4}); g.translate(0,0,-(d-2*b)/2); return g; }, at=(g,x,y,z,rx,ry,rz)=>{ if(rx) g.rotateX(rx); if(ry) g.rotateY(ry); if(rz) g.rotateZ(rz); g.translate(x,y,z); return g; };
-  // guarda: nace en la rodilla y baja .5 hasta el tobillo; placa de rodilla, canto exterior y tres nervios
-  G.pad=mergeG([at(box(.23,.42,.085,.016,.03),0,-.3,.06),at(box(.225,.165,.1,.02,.03),0,.0,.062,-.12)]);
-  G.rib=mergeG([-.2,-.28,-.36].map(y=>at(box(.125,.03,.024,.008,.008),0,y,.106)));
-  G.wing=mergeG([-1,1].map(s=>at(box(.03,.4,.12,.01,.012),s*.105,-.28,.012)));
+  // guarda de hockey patines: tabla plana y fina, por delante de la pierna, de encima de la rodilla al empeine; canto rebajado y emblema propio
+  { const s=new THREE.Shape(), a=.134, b=.098, t=.088, l=-.4, q=.036; s.moveTo(-b+q,l); s.lineTo(b-q,l); s.quadraticCurveTo(b,l,b-.001,l+q); s.lineTo(a,t-q); s.quadraticCurveTo(a,t,a-q,t); s.lineTo(-a+q,t); s.quadraticCurveTo(-a,t,-a,t-q); s.lineTo(-b+.001,l+q); s.quadraticCurveTo(-b,l,-b+q,l);
+    G.pad=new THREE.ExtrudeGeometry(s,{depth:.046,bevelEnabled:true,bevelThickness:.01,bevelSize:.008,bevelSegments:2,curveSegments:5}); G.pad.translate(0,0,.072); }
+  const chev=(k,x,y,z)=>{ const L=[]; for(const d of [0,-.62]){ const s=new THREE.Shape(); s.moveTo(-k,d*k+k*.42); s.lineTo(0,d*k-k*.2); s.lineTo(k,d*k+k*.42); s.lineTo(k,d*k+k*.08); s.lineTo(0,d*k-k*.56); s.lineTo(-k,d*k+k*.08); const g=new THREE.ShapeGeometry(s); g.translate(x,y,z); L.push(g); } return mergeG(L); };
+  G.mark=chev(.05,0,-.03,.1295); G.markG=chev(.034,0,-.012,.0885); G.markP=chev(.036,.02,.03,.0525);
+  G.knee=new THREE.SphereGeometry(1,14,10); G.knee.scale(.08,.086,.07); G.knee.translate(0,.055,.032);
+  G.toe=mergeG([at(new THREE.SphereGeometry(1,14,10).scale(.08,.064,.112),0,.118,.088),at(new THREE.SphereGeometry(1,12,8).scale(.07,.085,.07),0,.175,.0)]);
   G.calf=lathe([[.056,.04],[.062,-.1],[.06,-.2],[.048,-.34],[.044,-.44]],14);
   G.strap=mergeG([-.08,-.2,-.33].map(y=>{ const g=new THREE.CylinderGeometry(.068,.068,.03,14,1,true); g.translate(0,y,0); return g; }));
   G.thigh=lathe([[.07,-.18],[.074,-.3],[.068,-.42]],14);
@@ -1152,11 +1155,11 @@ const gkG=(()=>{ const G={}, box=(w,h,d,b,r)=>{ const s=new THREE.Shape(), x=w/2
   G.fore=lathe([[.054,.0],[.058,-.08],[.05,-.2],[.046,-.27]],14);
   // guante de parar: tabla plana con el pulgar en ángulo, pliegue en la muñeca y puño que cubre medio antebrazo. Origen = centro de la palma
   { const s=new THREE.Shape(), P=[[92,-118],[92,112],[84,126],[-38,126],[-52,118],[-62,72],[-96,44],[-112,12],[-116,-28],[-66,-112],[-66,-118]]; s.moveTo(P[0][0],P[0][1]); s.lineTo(P[1][0],P[1][1]); s.quadraticCurveTo(92,126,P[2][0],P[2][1]); s.lineTo(P[3][0],P[3][1]); s.quadraticCurveTo(-50,126,P[4][0],P[4][1]); s.quadraticCurveTo(-52,86,P[5][0],P[5][1]); s.lineTo(P[6][0],P[6][1]); s.quadraticCurveTo(-112,32,P[7][0],P[7][1]); s.quadraticCurveTo(-122,-6,P[8][0],P[8][1]); s.quadraticCurveTo(-92,-72,P[9][0],P[9][1]); s.lineTo(P[10][0],P[10][1]);
-    const a=new THREE.ExtrudeGeometry(s,{depth:20,bevelEnabled:true,bevelThickness:6,bevelSize:5,bevelSegments:2,curveSegments:5}); a.scale(.00105,.00105,.00105); a.translate(0,0,.012);
-    G.mitt=y=>once('tabla'+y,()=>{ const l=.165+.05*y; return mergeG([a,at(box(.178,l,.032,.007,.012),.013,-.133-l/2,.026)]); }); G.mittL=new THREE.BoxGeometry(.165,.007,.006); G.mittL.translate(.013,-.129,.046); }
-  // guante del stick: dedos cerrados sobre el mango, placa al dorso y puño largo de tres bloques
-  G.block=mergeG([at(box(.15,.17,.07,.02,.03),0,.0,.05),at(new THREE.SphereGeometry(.064,12,10),0,0,-.005)]);
-  G.cuff=y=>once('puno'+y,()=>{ const n=3, l=(.15+.06*y)/n; return mergeG([0,1,2].map(i=>at(box(.142+i*.006,l+.012,.125,.018,.03),0,-.262+l*(i+.35),.006))); });
+    const a=new THREE.ExtrudeGeometry(s,{depth:30,bevelEnabled:true,bevelThickness:6,bevelSize:5,bevelSegments:2,curveSegments:5}); a.scale(.00105,.00105,.00105); a.translate(0,0,.012);
+    G.mitt=y=>once('tabla'+y,()=>{ const l=.165+.05*y; return mergeG([a,at(box(.19,l,.05,.011,.026),.013,-.133-l/2,.026)]); }); G.mittL=new THREE.BoxGeometry(.165,.007,.006); G.mittL.translate(.013,-.129,.051); }
+  // guante del stick: mano cerrada sobre el mango y, por delante, dos placas rectangulares con pliegue: una tapa la mano y otra medio antebrazo
+  G.block=mergeG([at(box(.206,.182,.066,.014,.034),0,.0,.054),at(new THREE.SphereGeometry(.062,12,10),0,0,-.004),at(box(.12,.09,.06,.018,.03),0,0,.02)]);
+  G.cuff=y=>once('puno'+y,()=>{ const l=.15+.05*y; return mergeG([at(box(.21,l+.02,.064,.014,.034),0,-.264+l/2,.054),at(lathe([[.062,-.255+l],[.066,-.2],[.06,-.262]],12),0,0,0)]); });
   G.shaft=new THREE.CylinderGeometry(1,1,1,10);
   { const c=new THREE.CatmullRomCurve3([[-.17,.008,0],[-.12,.0,0],[-.07,-.003,0],[-.01,-.004,0],[.06,-.002,.004],[.125,.018,.012],[.155,.05,.018]].map(p=>V3(...p)),false,'catmullrom',.4), t=new THREE.TubeGeometry(c,24,.024,8,false); t.scale(1,1,.8); const a=new THREE.SphereGeometry(.024,8,6), b=a.clone(); a.translate(-.17,.008,0); b.translate(.155,.05,.0144); G.blade=mergeG([t,a,b]); }
   // casco: concha con abertura para la cara, mentonera, respiraderos y rejilla
@@ -1180,11 +1183,11 @@ function makeKeeper(){
   m(k.hip,G.hip,C.kit); m(k.torso,G.torso(B),once('shirt1',()=>Toon({map:heroShirt({...C,trim:'#d0391b'})}))); m(k.torso,G.neck,C.skin).position.set(0,.54,-.01);
   m(k.head,G.head(B.y,1),once('face1/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(k.head,Q.shell,C.casco); m(k.head,Q.chin,C.casco); m(k.head,Q.vents,COAL,no); m(k.head,Q.cage,'#1a1a1a',no);
   for(const s of [1,-1]){ const th=seg(), sh=seg(), ft=seg(); m(th,Q.thigh,COAL); m(th,G.short,once('short1'+s,()=>{ const t=heroShort(C,s>0); t.wrapS=THREE.RepeatWrapping; t.offset.x=.5; return Toon({map:t}); }));
-    m(sh,Q.calf,C.sock); m(sh,Q.strap,COAL,no); m(sh,Q.wing,COAL); m(sh,Q.pad,COAL); m(sh,Q.rib,COAL);
-    m(ft,G.boot,COAL).position.y=.072; m(ft,G.plate,C.metal).position.set(0,.062,.04); for(const z of [-.03,.11]){ m(ft,G.truck,C.metal,no).position.set(0,.045,z); for(const x of [-.042,.042]){ m(ft,G.wheel,C.wood).position.set(x,.031,z); m(ft,G.hub,C.metal,no).position.set(x,.031,z); } }
+    m(sh,Q.calf,C.sock); m(sh,Q.strap,COAL,no); m(sh,Q.knee,COAL); m(sh,Q.pad,COAL); m(sh,Q.mark,C.trim,no);
+    m(ft,G.boot,COAL).position.y=.072; m(ft,Q.toe,COAL); m(ft,G.plate,C.metal).position.set(0,.062,.04); for(const z of [-.03,.11]){ m(ft,G.truck,C.metal,no).position.set(0,.045,z); for(const x of [-.042,.042]){ m(ft,G.wheel,C.wood).position.set(x,.031,z); m(ft,G.hub,C.metal,no).position.set(x,.031,z); } }
     k.legs.push({s,th,sh,ft});
     const ua=seg(), fa=seg(); m(ua,Q.upper,C.kit); m(ua,Q.shoulder,C.kit); m(fa,Q.fore,C.kit); m(fa,Q.elbow,COAL); if(s<0) m(fa,Q.cuff(B.y),COAL); k.arms.push({s,ua,fa}); }
-  m(k.mitt,Q.mitt(B.y),COAL); m(k.mitt,Q.mittL,'#4a4642',no); m(k.block,Q.block,COAL);
+  m(k.mitt,Q.mitt(B.y),COAL); m(k.mitt,Q.mittL,'#4a4642',no); m(k.block,Q.block,COAL); m(k.block,Q.markG,C.trim,no); m(k.mitt,Q.markP,C.trim,no);
   { const s=m(k.shaft,Q.shaft,C.wood); s.scale.set(.0165,1,.021); s.position.y=-.5; const t=m(k.shaft,Q.shaft,COAL,no); t.scale.set(.02,.32,.0245); t.position.y=-.16; } m(k.blade,Q.blade,C.wood);
   root.children.slice().forEach((g,i)=>bake(g,'portero/'+B.y+'/'+i,g===k.head)); scene.add(root); return k;
 }
@@ -1208,11 +1211,11 @@ function poseKeeper(){
     const off=r.s>0?.128:.09, A1=.285, A2=.275, over=D-off-(A1+A2)*.985; if(over>0) sp.addScaledVector(dd,Math.min(over,.1));   // el hombro acompaña a la mano; el brazo no se alarga
     const w=hand.clone().addScaledVector(dd,-off), st=Math.max(1,sp.distanceTo(w)/((A1+A2)*.985)), l1=A1*st, l2=A2*st, e=bend(sp,w,l1,l2,V3(r.s*.8,-.45,-.55)); aimSeg(r.ua,sp,e.j,V3(0,0,1)); r.ua.scale.set(1.04,l1/.235,1.04); aimSeg(r.fa,e.j,e.e,V3(-r.s*.25,0,1)); r.fa.scale.set(1,l2/.262,1);
     const hu=e.e.clone().sub(e.j).normalize(), hz=V3(0,.05,1).addScaledVector(hu,-hu.z).normalize(), hx=new THREE.Vector3().crossVectors(hu,hz);
-    if(r.s>0){ k.mitt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(hx,hu,hz)); k.mitt.position.copy(Gf).addScaledVector(hz,.012); } });
+    if(r.s>0){ k.mitt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(hx,hu,hz)); k.mitt.position.copy(Gf).addScaledVector(hz,.012); }
+    else { const by=hu.clone().negate(), bz=V3(-.12,.08,1).addScaledVector(by,-V3(-.12,.08,1).dot(by)).normalize(), bx2=new THREE.Vector3().crossVectors(by,bz); k.block.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx2,by,bz)); k.block.position.copy(Gs); } });
   // stick: del guante a la pala, con el mango asomando por detrás
   const bx=V3(Math.cos(an),0,Math.sin(an)), heel=Bl.clone().addScaledVector(bx,-.17).add(V3(0,.008,0)), sd=heel.clone().sub(Gs).normalize(), top=Gs.clone().addScaledVector(sd,-.2), len=top.distanceTo(heel);
   aimSeg(k.shaft,top,heel,V3(0,0,1)); k.shaft.scale.set(1,len,1); k.blade.position.copy(Bl); k.blade.rotation.set(0,-an,0);
-  { const yy=sd.clone().negate(), zz=V3(-.15,.1,1).addScaledVector(yy,-V3(-.15,.1,1).dot(yy)).normalize(), xx=new THREE.Vector3().crossVectors(yy,zz); k.block.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,yy,zz)); k.block.position.copy(Gs); }
 }
 
 // ---------- retratos para elegir jugador: se dibujan una vez con el propio modelo ----------
