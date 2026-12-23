@@ -76,7 +76,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 #big.f::before{display:none}
 #big.f::after{height:auto;top:42%;margin:0;bottom:42%;transform:none;left:0;right:0;background:var(--red);animation:none}
 #big.f span{margin:0;font-size:clamp(22px,6.800vw,34px);line-height:1.1;letter-spacing:0;color:var(--cream);transform:none;animation:none;padding:0 20px;text-align:center}
-#foot{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2;pointer-events:none;display:none;text-align:center}
+#foot{position:absolute;left:12px;right:12px;bottom:calc(32px + env(safe-area-inset-bottom));z-index:2;pointer-events:none;display:none;text-align:center}
 #read{display:inline-block;background:var(--ink);border-radius:16px;padding:10px 18px;font:500 16px/1.3 var(--fk);text-wrap:balance}
 #read:empty{display:none}
 .hint{display:none;align-items:center;gap:16px;text-align:left;background:var(--ink);border-radius:24px;padding:16px 18px;font:500 15px/1.35 var(--fk);color:var(--mute)}
@@ -108,7 +108,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 #ovMenu{background:linear-gradient(180deg,transparent 60%,var(--ink) 88%);padding-top:calc(8px + env(safe-area-inset-top))}
 #ovMenu .in{flex:1;display:flex;flex-direction:column;margin:0}
 .logo{display:block;margin:14px auto 0;width:min(80vw,350px,52vh);height:auto}
-#lgs .btn{min-height:52px}
+#lgs .btn{display:flex;align-items:center;gap:14px;min-height:52px;text-align:left}
+.flag{flex:none;width:33px;height:22px;border-radius:5px;overflow:hidden}
+.flag svg{display:block;width:100%;height:100%}
+.copy{font:800 12px/1.2 var(--fk);text-align:center}
+#ovMenu .copy{margin-top:12px;color:var(--mute)}
+#stage>.copy{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2;pointer-events:none;color:var(--ink);opacity:.75}
+#upd{display:none;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:400px;margin:0 auto 7px;min-height:46px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--cream);color:var(--ink);font:500 14px/1.2 var(--fk);text-align:left}
+#upd b{background:var(--ink);color:var(--cream);border-radius:10px;padding:8px 12px}
 .sp{flex:1;min-height:150px}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;width:100%;max-width:400px;margin:0 auto}
 .tile{display:flex;align-items:center;gap:12px;grid-column:span 6;min-height:64px;padding:10px 14px;border-radius:18px;text-align:left;font:800 16px/1.1 var(--fk)}
@@ -181,7 +188,7 @@ textarea{font-size:16px}
 .msg summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 .msg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px var(--fk);margin:0 0 8px;user-select:text;-webkit-user-select:text}
 @media (max-width:375px){#goals{gap:8px;padding:0 10px}#goals i{font-size:12px;gap:3px}#goals .sr{width:16px;height:16px}}
-@media (max-height:720px){.logo{width:min(70vw,40vh)}.sp{min-height:120px}#bGo{min-height:58px}.tile{min-height:56px}.tile.s{min-height:48px}}
+@media (max-height:720px){.logo{width:min(70vw,40vh)}.sp{min-height:90px}#bGo{min-height:58px}.tile{min-height:56px}.tile.s{min-height:48px}}
 @media (max-height:520px){.sp{min-height:0}.logo{width:200px}}
 </style>
 <div id="app"><div id="stage">
@@ -200,9 +207,12 @@ textarea{font-size:16px}
       <div id="read"></div>
     </div>
 
+    <p class="copy" translate="no">© <span class="yr">2026</span> Mono Barbudo Creations</p>
+
     <div class="ov show" id="ovMenu"><div class="in">
       <img class="logo" src="logo.svg" width="908" height="336" alt="OkHero!">
       <div class="sp"></div>
+      <button id="upd"><span>Hay una versión nueva</span><b>Actualizar</b></button>
       <div class="grid">
         <button class="tile" id="bGo"><span>Jugar<small id="goInfo"></small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></button>
         <button class="tile" id="bEndless"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 8.500a3.500 3.500 0 1 0 0 7c3 0 6-7 9-7a3.500 3.500 0 1 1 0 7c-3 0-6-7-9-7z"/></svg><span>Racha infinita<small id="bestStreak"></small></span></button>
@@ -212,6 +222,7 @@ textarea{font-size:16px}
         <button class="tile s" id="bMe"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-5.500 7.500-5.500s6.700 1.500 7.500 5.500"/></svg>Perfil</button>
         <button class="tile s" id="bLang"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.500 5 12.500 0 18c-5-5.500-5-12.500 0-18z"/></svg>Idioma</button>
       </div>
+      <p class="copy" translate="no">© <span class="yr">2026</span> Mono Barbudo Creations</p>
       <p class="small" id="loadMsg">Cargando el motor 3D…</p>
       <p class="small" id="offMsg" style="display:none"></p>
     </div></div>
@@ -334,7 +345,13 @@ textarea{font-size:16px}
 const $=id=>document.getElementById(id);
 // ---------- idiomas: el texto en castellano es la clave; [catalán, inglés, portugués] ----------
 const LANGS={es:'Español',ca:'Català',en:'English',pt:'Português'};
+const FLAG={
+es:'<svg viewBox="0 0 30 20"><path fill="#c60b1e" d="M0 0h30v20H0z"/><path fill="#ffc400" d="M0 5h30v10H0z"/></svg>',
+ca:'<svg viewBox="0 0 27 18" preserveAspectRatio="none"><path fill="#fcdd09" d="M0 0h27v18H0z"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#da121a" stroke-width="2"/></svg>',
+en:'<svg viewBox="0 0 60 30" preserveAspectRatio="none"><path fill="#012169" d="M0 0h60v30H0z"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2.500"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></svg>',
+pt:'<svg viewBox="0 0 30 20"><path fill="#da291c" d="M0 0h30v20H0z"/><path fill="#046a38" d="M0 0h12v20H0z"/><circle cx="12" cy="10" r="4.200" fill="#ffe900"/><path d="M10 7.800h4v3a2 2 0 0 1-4 0z" fill="#fff" stroke="#da291c" stroke-width=".9"/></svg>'};
 const TXT={
+'Hay una versión nueva':['Hi ha una versió nova','There\'s a new version','Há uma versão nova'],'Actualizar':['Actualitza','Update','Atualizar'],
 'Jugar':['Jugar','Play','Jogar'],'Racha infinita':['Ratxa infinita','Endless streak','Série infinita'],'Niveles':['Nivells','Levels','Níveis'],'Ranking':['Rànquing','Ranking','Ranking'],'Ayuda':['Ajuda','Help','Ajuda'],'Perfil':['Perfil','Profile','Perfil'],'Idioma':['Idioma','Language','Idioma'],
 'Pausa':['Pausa','Pause','Pausa'],'Volver al inicio':['Torna a l\'inici','Back to home','Voltar ao início'],'Volver al perfil':['Torna al perfil','Back to profile','Voltar ao perfil'],
 'Juegas como':['Jugues com a','You play as','Jogas como'],'Cambiar nombre':['Canvia el nom','Change name','Mudar o nome'],'Usar mi jugador en este móvil':['Fes servir el meu jugador en aquest mòbil','Use my player on this phone','Usar o meu jogador neste telemóvel'],
@@ -399,7 +416,7 @@ const FIX=[];
   for(const e of document.querySelectorAll('[aria-label],[placeholder]')) for(const a of ['aria-label','placeholder']){ const k=e.getAttribute(a); if(TXT[k]) FIX.push(()=>e.setAttribute(a,_(k))); }
   document.querySelectorAll('.rules li').forEach((e,i)=>{ const es=e.innerHTML; FIX.push(()=>{ e.innerHTML=lang==='es'?es:RULES[lang][i]; }); }); }
 function setLang(l){ lang=l; try{localStorage.setItem('stickhero-lang',l)}catch(e){} applyLang(); }
-function applyLang(){ document.documentElement.lang=lang; FIX.forEach(f=>f()); $('lgs').innerHTML=Object.entries(LANGS).map(([k,n])=>`<button class="btn${k===lang?' go':''}" lang="${k}" data-l="${k}" aria-pressed="${k===lang}">${n}</button>`).join(''); }
+function applyLang(){ document.documentElement.lang=lang; FIX.forEach(f=>f()); $('lgs').innerHTML=Object.entries(LANGS).map(([k,n])=>`<button class="btn${k===lang?' go':''}" lang="${k}" data-l="${k}" aria-pressed="${k===lang}"><i class="flag" aria-hidden="true">${FLAG[k]}</i>${n}</button>`).join(''); }
 
 addEventListener('error',e=>{ const m=$('loadMsg'); if(m){ m.textContent='Error del juego: '+(e.message||'desconocido')+'. Hazme una captura de esto.'; } $('ovMenu').classList.add('show'); });
 if(!window.THREE){ $('loadMsg').textContent='No se ha podido cargar el motor 3D. Revisa la conexión y recarga.'; throw new Error('three'); }
@@ -1345,7 +1362,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='22';
+const VER='23';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -1399,6 +1416,21 @@ let lt=performance.now();
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; if(!paused){ update(dt); sync(dt); } updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
 applyLang(); resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); requestAnimationFrame(loop);
+document.querySelectorAll('.yr').forEach(e=>e.textContent=Math.max(2026,new Date().getFullYear()));
+// ---------- actualizaciones: version.json se pregunta siempre al servidor ----------
+// Al abrir el juego o volver a él desde otra app, si hay versión nueva y estás en el inicio, se actualiza sola.
+// Si estás jugando no se interrumpe: al volver al inicio aparece el botón. Si la recarga no la trae todavía, queda el botón y no se repite.
+let newV='';
+function update2(){ if(!newV) return; try{sessionStorage.setItem('okhero-upd',newV)}catch(e){} $('upd').lastElementChild.textContent=_('Actualizando…'); location.replace(location.pathname+'?v='+newV); }
+async function checkVer(auto){
+  if(!ONLINE) return; let v=''; try{ const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!q.ok) return; v=String((await q.json()).v); }catch(e){ return; }
+  if(!(+v>+VER)) return; newV=v; $('upd').style.display='flex';
+  let done=null; try{done=sessionStorage.getItem('okhero-upd')}catch(e){ done=v; }
+  if(auto&&done!==v&&mode==='menu'&&$('ovMenu').classList.contains('show')) update2();
+}
+$('upd').onclick=update2;
+if(/[?&]v=/.test(location.search)) history.replaceState(null,'',location.pathname);
+checkVer(true); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkVer(true); }); addEventListener('pageshow',e=>{ if(e.persisted) checkVer(true); }); setInterval(()=>{ if(!document.hidden) checkVer(false); },6e5);
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   const say=t=>{ const m=$('offMsg'); m.textContent=t; m.style.display='block'; };

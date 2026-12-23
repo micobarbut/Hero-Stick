@@ -1,8 +1,8 @@
 // OkHero!: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
-const CACHE = 'okhero-v22';
+const CACHE = 'okhero-v23';
 const LIBS = 'stickhero-libs-1';   // motor 3D: no cambia con cada versión, no se vuelve a descargar
 const CORE = ['./', './index.html', './manifest.webmanifest', './logo.svg', './fonts/kanit-500.woff', './fonts/kanit-800.woff', './fonts/kanit-800i.woff'];
-const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png'];
+const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png', './logo.svg'];
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const find = (req, o) => caches.match(req, Object.assign({ ignoreVary: true }, o));
 
@@ -33,6 +33,7 @@ self.addEventListener('fetch', e => {
   const same = url.origin === self.location.origin;
   const lib = url.hostname === 'cdnjs.cloudflare.com';
   if (!same && !lib) return;
+  if (same && url.pathname.endsWith('version.json')) return;   // la versión se pregunta siempre al servidor
   // La página: primero la red, para recibir cada versión nueva; con mala cobertura, a los 3 s se abre la copia guardada.
   if (same && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/'))) {
     const nav = req.mode === 'navigate';
