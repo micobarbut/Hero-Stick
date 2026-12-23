@@ -1067,8 +1067,8 @@ function makeHero(n,cat,team){
   const G=heroG, root=new THREE.Group(), rig=new THREE.Group(); root.add(rig);
   const m=(p,g,mat,o)=>{ const x=new THREE.Mesh(g,typeof mat==='string'?M(mat):mat); if(o) Object.assign(x.userData,o); p.add(x); return x; }, no={flat:true};
   const seg=()=>{ const g=new THREE.Group(); rig.add(g); return g; };
-  const f={root,rig,B,hero:true,ph:0,lx:0,ly:0,t:0,shotT:9,nk:0,off:.47,tx:n===8?.4:.24,tailAt:n===8?[.02,-.056,-.106]:[0,.106,-.094],hip:seg(),torso:seg(),head:seg(),stick:seg(),legs:[],arms:[],p:null};
-  m(f.hip,G.hip,C.kit); m(f.torso,G.torso(B),once('shirt'+id,()=>Toon({map:heroShirt(C)}))); { const w=C.fem?1-.12*a:1, o=m(f.torso,G.neck,C.skin), q=m(f.torso,G.neckS,C.skinS,no); o.position.set(0,.55,-.016); q.position.set(0,.58,-.016); o.scale.set(w,1,w); q.scale.set(w,1,w); }
+  const f={root,rig,B,hero:true,ph:0,lx:0,ly:0,t:0,shotT:9,nk:0,off:.47,chin:(FACE[n].D*(1-B0.y)+113*B0.y)/1000,tx:n===8?.4:.24,tailAt:n===8?[.02,-.056,-.106]:[0,.106,-.094],hip:seg(),torso:seg(),head:seg(),stick:seg(),legs:[],arms:[],p:null};
+  m(f.hip,G.hip,C.kit); m(f.torso,G.torso(B),once('shirt'+id,()=>Toon({map:heroShirt(C)}))); { const w=C.fem?1-.12*a:1, o=m(f.torso,G.neck,C.skin), q=m(f.torso,G.neckS,C.skinS,no); o.position.set(0,.55,-.016); q.position.set(0,.572,-.016); o.scale.set(w,1,w); q.scale.set(w,1,w); }
   m(f.head,G.head(B.y,C.id),once('face'+n+'/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(f.head,G.hair(C.id),C.hair); if(C.id===4) m(f.head,G.fuzz(),C.hair,no); if(G.tie[C.id]) m(f.head,G.tie[C.id],C.trim,no);
   if(C.tail){ f.tail=seg(); m(f.tail,G.tail(C.id),C.hair); if(C.id===8) m(f.tail,G.braidTie,C.trim,no); } for(const s of [-1,1]){ const e=V3(s*((FACE[C.id].w*(1-B.y)+94*B.y)/1000+.007),-.018,-.036); m(f.head,G.ear,C.skin).position.copy(e); f.head.children[f.head.children.length-1].rotation.y=-s*.55; { const o=m(f.head,G.earIn,C.skinS,no); o.position.set(e.x+s*.0075,e.y+.002,e.z+.0085); o.rotation.y=-s*.55; } }
   for(const s of [1,-1]){   // 1 = izquierda del jugador (+x), -1 = derecha
@@ -1095,7 +1095,8 @@ function mix(a,b,k){ for(const i in b){ if(Array.isArray(b[i])||typeof b[i]==='o
 function applyHero(f){ const p=f.p, B=f.B, L0=LEG[0]*B.leg, L1=LEG[1]*B.leg, A0=ARM[0]*B.arm, A1=ARM[1]*B.arm, low1=.915-(.17+.745*B.leg)+.45*(1-B.tor), K=B.thk;
   const hip=V3(p.hx,.17+(p.hy-.17)*B.leg,p.hz), e=new THREE.Euler(p.lean,p.twist,p.side,'YXZ'), q=new THREE.Quaternion().setFromEuler(e), at=(x,y,z)=>V3(x,y,z).applyQuaternion(q).add(hip);
   f.torso.position.copy(at(0,.045,0)); f.torso.quaternion.copy(q); f.torso.scale.set(1,B.tor,1+.05*B.y); f.hip.scale.set(B.wst,1,B.wst); f.hip.position.copy(hip); f.hip.quaternion.setFromEuler(new THREE.Euler(p.lean*.55,p.twist*.3,p.side*.4,'YXZ'));
-  f.head.position.copy(at(0,1.785-.15*(1+(B.hd-1)*.82)-(.17+.745*B.leg),.025)); f.head.scale.setScalar(1+(B.hd-1)*.82); f.head.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p.look[0],p.look[1]-p.twist,-p.side*.7,'YXZ')));
+  { const s=1+(B.hd-1)*.82, py=.045+.505*B.tor; f.head.scale.setScalar(s); f.head.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p.look[0],p.look[1]-p.twist,-p.side*.7,'YXZ')));
+    f.head.position.copy(at(0,py,-.018)).add(V3(0,.027+s*f.chin,.04).applyQuaternion(f.head.quaternion)); }   // gira sobre el cuello y la barbilla queda justo encima de la camiseta
   if(f.tail){ const w=f.lat||0, v=f.spd||0, d=V3(f.tx+clamp(w*.05,-.35,.35)+.07*Math.sin((f.ph||0)*1.0+(f.t||0)),-1,-.12-.3*v).applyQuaternion(q), a=V3(...(f.tailAt)).multiplyScalar(f.head.scale.x).applyQuaternion(f.head.quaternion).add(f.head.position); aimSeg(f.tail,a,a.clone().add(d),V3(0,0,1).applyQuaternion(f.head.quaternion)); f.tail.scale.setScalar(f.head.scale.x*(1-.12*B.y)); }
   const hq=f.hip.quaternion;
   f.legs.forEach((l,i)=>{ const [x,y,z,yaw,tip]=p.F[i], a=V3(l.s*.088*(.5+.5*B.wst),-.03,0).applyQuaternion(hq).add(hip), fr=V3(Math.sin(yaw),0,Math.cos(yaw)), an=V3(x,y+.17,z).addScaledVector(fr,-.012); const r=bend(a,an,L0,L1,fr.clone().add(V3(l.s*.12,0,.25)));
@@ -1217,7 +1218,7 @@ function poseKeeper(){
 // ---------- retratos para elegir jugador: se dibujan una vez con el propio modelo ----------
 const faces={};
 function portrait(id){ if(faces[id]) return faces[id]; const N=176, sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(15,1,.1,20), rt=new THREE.WebGLRenderTarget(N*2,N*2), f=makeHero(id,7,0), l=new THREE.DirectionalLight('#ffffff',.42);
-  scene.remove(f.root); sc.add(f.root); sc.add(new THREE.AmbientLight('#f4f2ec',.6)); l.position.set(-5,15,12); sc.add(l); f.p=HP.stand(); applyHero(f); f.root.rotation.y=-.42; cam.position.set(0,1.66,1.95); cam.lookAt(.0,1.615,0);
+  scene.remove(f.root); sc.add(f.root); sc.add(new THREE.AmbientLight('#f4f2ec',.6)); l.position.set(-5,15,12); sc.add(l); f.p=HP.stand(); applyHero(f); f.root.rotation.y=-.42; cam.position.set(0,1.645,1.95); cam.lookAt(.0,1.6,0);
   const old=renderer.getClearAlpha(), bg=scene.background; renderer.setClearAlpha(0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc,cam); const px=new Uint8Array(N*N*16); renderer.readRenderTargetPixels(rt,0,0,N*2,N*2,px); renderer.setRenderTarget(null); renderer.setClearAlpha(old); rt.dispose();
   const a=document.createElement('canvas'), b=document.createElement('canvas'); a.width=a.height=N*2; b.width=b.height=N; const g=a.getContext('2d'), im=g.createImageData(N*2,N*2); for(let y=0;y<N*2;y++) im.data.set(px.subarray((N*2-1-y)*N*8,(N*2-y)*N*8),y*N*8); g.putImageData(im,0,0); const c=b.getContext('2d'); c.imageSmoothingQuality='high'; c.drawImage(a,0,0,N,N); return faces[id]=b.toDataURL(); }
 // Puntos clave del portero (x = su izquierda / guante libre, y = altura, z = hacia la bola)
