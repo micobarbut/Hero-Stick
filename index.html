@@ -122,7 +122,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 #upd b{background:var(--ink);color:var(--cream);border-radius:10px;padding:8px 12px}
 .sp{flex:1;min-height:150px;position:relative}
 /* elegir jugador */
-#bHero{position:absolute;right:0;bottom:16px;width:76px;padding:5px 5px 8px;border-radius:18px;background:var(--ink);font:500 13px/1.1 var(--fk);text-align:center}
+#bHero{position:absolute;right:0;bottom:16px;width:88px;padding:5px 5px 8px;border-radius:18px;background:var(--ink);font:500 13px/1.1 var(--fk);text-align:center}
+#bKitM{position:absolute;right:0;bottom:124px;width:88px;padding:7px 3px 9px;border-radius:18px;background:var(--orange);color:var(--ink);font:800 12.500px/1.1 var(--fk);text-align:center}
+#bKitM canvas{display:block;position:static;width:70px;height:65px;margin:0 auto 4px}
 #bHero img{display:block;width:66px;height:66px;margin:0 auto 5px;border-radius:14px;background:var(--green)}
 #ovHero{background:linear-gradient(180deg,transparent 48%,var(--ink) 74%)}
 #ovHero .in{flex:1;display:flex;flex-direction:column;margin:0}
@@ -235,8 +237,8 @@ textarea{font-size:16px}
 @media (max-width:375px){#goals{gap:8px;padding:0 10px}#goals i{font-size:12px;gap:3px}#goals .sr{width:16px;height:16px}}
 @media (max-height:720px){#ovHero .sp{min-height:120px}#ovHero .btn{min-height:48px;margin-top:9px}#ovHero .small{margin-top:7px}.num{margin-top:8px}.logo{width:min(70vw,40vh)}.sp{min-height:90px}#bGo{min-height:58px}.tile{min-height:56px}.tile.s{min-height:48px}}
 #stage:has(#ovMenu.show,#ovHero.show,#ovKit.show)>.copy{display:none}
-@media (max-height:720px){#ovKit .btn{min-height:46px;margin-top:8px}#kitE{margin-top:6px}#kitE button{height:54px}#kitI{margin-top:6px}#kitI button,#kitZ button{min-height:38px}#kitC{gap:6px;margin-top:7px}#kitC button{height:33px}#ovKit .sp{min-height:110px}}
-@media (max-height:520px){#ovKit{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovKit .in{max-width:380px}#ovKit .sp{min-height:0}#bGira{right:-150px;bottom:auto;top:-44px}#ovKit .top{margin-bottom:4px}#kitC button{height:24px}#kitE button{height:48px}#kitE canvas{height:42px;width:46px}#ovKit .btn{min-height:40px}#kitZ button,#kitI button{min-height:32px}#ovMenu{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovMenu .in{max-width:400px}#bHero{right:-92px;bottom:auto;top:10px}#ovHero{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovHero .in{max-width:380px}#ovHero .sp{min-height:0}.pl{aspect-ratio:1/1.1}#team{margin-top:6px}.num{margin-top:6px;padding-top:2px;padding-bottom:2px}.num button,.num input{height:38px}.seg button{min-height:38px}#ovHero .small{display:none}#ovHero .btn{min-height:44px;margin-top:8px}#ovHero .small{margin-top:8px}.sp{min-height:0}.logo{width:200px}}
+@media (max-height:720px){#bHero{bottom:8px}#bHero img{width:46px;height:46px;border-radius:11px}#bKitM{bottom:89px;padding:5px 3px 7px}#bKitM canvas{width:47px;height:44px}#ovKit .btn{min-height:46px;margin-top:8px}#kitE{margin-top:6px}#kitE button{height:54px}#kitI{margin-top:6px}#kitI button,#kitZ button{min-height:38px}#kitC{gap:6px;margin-top:7px}#kitC button{height:33px}#ovKit .sp{min-height:110px}}
+@media (max-height:520px){#ovKit{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#bKitM{right:-104px;bottom:auto;top:112px}#ovKit .in{max-width:380px}#ovKit .sp{min-height:0}#bGira{right:-150px;bottom:auto;top:-44px}#ovKit .top{margin-bottom:4px}#kitC button{height:24px}#kitE button{height:48px}#kitE canvas{height:42px;width:46px}#ovKit .btn{min-height:40px}#kitZ button,#kitI button{min-height:32px}#ovMenu{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovMenu .in{max-width:400px}#bHero{right:-92px;bottom:auto;top:10px}#ovHero{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovHero .in{max-width:380px}#ovHero .sp{min-height:0}.pl{aspect-ratio:1/1.1}#team{margin-top:6px}.num{margin-top:6px;padding-top:2px;padding-bottom:2px}.num button,.num input{height:38px}.seg button{min-height:38px}#ovHero .small{display:none}#ovHero .btn{min-height:44px;margin-top:8px}#ovHero .small{margin-top:8px}.sp{min-height:0}.logo{width:200px}}
 </style>
 <div id="app"><div id="stage">
     <canvas id="c2d"></canvas>
@@ -258,7 +260,7 @@ textarea{font-size:16px}
 
     <div class="ov show" id="ovMenu"><div class="in">
       <img class="logo" src="logo.svg" width="908" height="336" alt="OkHero!">
-      <div class="sp"><button id="bHero" aria-label="Cambiar de jugador"><img alt="" width="66" height="66"><span>Cambiar</span></button></div>
+      <div class="sp"><button id="bHero" aria-label="Cambiar de jugador"><img alt="" width="66" height="66"><span>Jugador</span></button><button id="bKitM" aria-label="Equipación"><canvas></canvas><span>Equipación</span></button></div>
       <button id="upd"><span>Hay una versión nueva</span><b>Actualizar</b></button>
       <div class="grid">
         <button class="tile" id="bGo"><span>Jugar<small id="goInfo"></small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></button>
@@ -419,6 +421,7 @@ en:'<svg viewBox="0 0 60 30" preserveAspectRatio="none"><path fill="#012169" d="
 pt:'<svg viewBox="0 0 30 20"><path fill="#da291c" d="M0 0h30v20H0z"/><path fill="#046a38" d="M0 0h12v20H0z"/><circle cx="12" cy="10" r="4.200" fill="#ffe900"/><path d="M10 7.800h4v3a2 2 0 0 1-4 0z" fill="#fff" stroke="#da291c" stroke-width=".9"/></svg>'};
 const TXT={
 'Equipación':['Equipació','Kit','Equipamento'],'Camiseta':['Samarreta','Shirt','Camisola'],'Pantalón':['Pantalons','Shorts','Calções'],'Medias':['Mitjons','Socks','Meias'],'Primario':['Primari','Primary','Primária'],'Secundario':['Secundari','Secondary','Secundária'],'Todo a conjunto':['Tot a joc','Match all','Tudo a condizer'],'Estampado':['Estampat','Pattern','Padrão'],'Color':['Color','Colour','Cor'],'Ver espalda':['Veure esquena','See back','Ver costas'],'Ver delante':['Veure davant','See front','Ver frente'],'Crema':['Crema','Cream','Creme'],'Arena':['Sorra','Sand','Areia'],'Mostaza':['Mostassa','Mustard','Mostarda'],'Naranja tostado':['Taronja torrat','Burnt orange','Laranja queimado'],'Teja':['Teula','Terracotta','Terracota'],'Granate':['Granat','Maroon','Grená'],'Rosa palo':['Rosa pal','Dusty pink','Rosa velho'],'Ciruela':['Pruna','Plum','Ameixa'],'Marino':['Marí','Navy','Marinho'],'Petróleo':['Petroli','Petrol','Petróleo'],'Niebla':['Boira','Mist','Névoa'],'Turquesa apagado':['Turquesa apagat','Muted teal','Turquesa apagado'],'Bosque':['Bosc','Forest','Floresta'],'Oliva':['Oliva','Olive','Azeitona'],'Piedra':['Pedra','Stone','Pedra'],'Carbón':['Carbó','Charcoal','Carvão'],'Clásica':['Clàssica','Classic','Clássica'],'Lisa':['Llisa','Plain','Lisa'],'Franjas en las mangas':['Franges a les mànigues','Sleeve stripes','Riscas nas mangas'],'Barras horizontales':['Barres horitzontals','Hoops','Barras horizontais'],'Cuadros pequeños':['Quadres petits','Small checks','Quadrados pequenos'],'Cuatro cuadros':['Quatre quadres','Quarters','Quatro quadrados'],'Rayas verticales':['Ratlles verticals','Vertical stripes','Riscas verticais'],'Mitades':['Meitats','Halves','Metades'],'Diagonal':['Diagonal','Sash','Diagonal'],'Franja en el pecho':['Franja al pit','Chest band','Faixa no peito'],'Pico':['Pic','Chevron','Bico'],
+'Jugador':['Jugador','Player','Jogador'],
 'Elige tu jugador':['Tria el teu jugador','Choose your player','Escolhe o teu jogador'],'Chicos':['Nois','Boys','Rapazes'],'Chicas':['Noies','Girls','Raparigas'],'Cambiar':['Canvia','Change','Mudar'],'Cambiar de jugador':['Canvia de jugador','Change player','Mudar de jogador'],'Listo':['Fet','Done','Pronto'],'Los que no elijas serán tus rivales.':['Els que no triïs seran els teus rivals.','The ones you don\'t pick will be your opponents.','Os que não escolheres serão os teus adversários.'],'Tu dorsal':['El teu dorsal','Your number','O teu número'],'Un número menos':['Un número menys','One number down','Um número abaixo'],'Un número más':['Un número més','One number up','Um número acima'],'Dorsal {0}':['Dorsal {0}','Number {0}','Número {0}'],
 'Hay una versión nueva':['Hi ha una versió nova','There\'s a new version','Há uma versão nova'],'Actualizar':['Actualitza','Update','Atualizar'],
 'Jugar':['Jugar','Play','Jogar'],'Racha infinita':['Ratxa infinita','Endless streak','Série infinita'],'Niveles':['Nivells','Levels','Níveis'],'Ranking':['Rànquing','Ranking','Ranking'],'Ayuda':['Ajuda','Help','Ajuda'],'Perfil':['Perfil','Profile','Perfil'],'Idioma':['Idioma','Language','Idioma'],
@@ -966,7 +969,8 @@ const PAL=[[_('Crema'),'#efe8cb'],[_('Arena'),'#d3bc85'],[_('Mostaza'),'#c09a48'
   [_('Marino'),'#2c3a50'],[_('Petróleo'),'#41647a'],[_('Niebla'),'#8aa7b2'],[_('Turquesa apagado'),'#4f847d'],[_('Bosque'),'#324e44'],[_('Oliva'),'#747a4a'],[_('Piedra'),'#8c8878'],[_('Carbón'),'#1f1f1e']];
 const EST=[_('Clásica'),_('Lisa'),_('Franjas en las mangas'),_('Barras horizontales'),_('Cuadros pequeños'),_('Cuatro cuadros'),_('Rayas verticales'),_('Mitades'),_('Diagonal'),_('Franja en el pecho'),_('Pico')], DOS=[3,4,5,6,7];   // DOS: estampados donde el secundario pesa tanto como el primario
 const KIT0={e:0,c:[12,0],p:[12,0],m:[12,0]}; let kit=JSON.parse(JSON.stringify(KIT0));
-try{ const k=JSON.parse(localStorage.getItem('stickhero-kit')), ok=v=>Array.isArray(v)&&v.length===2&&v.every(x=>PAL[x]); if(k&&EST[k.e]&&ok(k.c)&&ok(k.p)&&ok(k.m)) kit={e:k.e,c:k.c,p:k.p,m:k.m}; }catch(e){}
+const kitOk=k=>{ const ok=v=>Array.isArray(v)&&v.length===2&&v.every(x=>PAL[x]); return k&&EST[k.e]&&ok(k.c)&&ok(k.p)&&ok(k.m)?{e:k.e,c:k.c.slice(),p:k.p.slice(),m:k.m.slice()}:null; };
+let kitAt=0; try{ kit=kitOk(JSON.parse(localStorage.getItem('stickhero-kit')))||kit; kitAt=+localStorage.getItem('stickhero-kit-at')||0; }catch(e){}
 const kitSig=()=>[kit.e,...kit.c,...kit.p,...kit.m].join('.'), rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), lejos=(a,b)=>{ const x=rgb(a), y=rgb(b); return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]); };
 const luz=c=>{ const [r,g,b]=rgb(c).map(v=>{ v/=255; return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*r+.7152*g+.0722*b; }, contraste=(a,b)=>{ const x=luz(a)+.05, y=luz(b)+.05; return x>y?x/y:y/x; };
 // los rivales van de rojo; si tu camiseta se le parece, cambian. El portero, distinto de los dos equipos
@@ -1797,6 +1801,7 @@ async function doSync(){
   let news=false; (r.best||[]).forEach((v,k)=>{ const key=bk(Math.floor(k/12),k%12); if(v>(best[key]||0)){ best[key]=v; news=true; } });
   if(r.streak>bestStreak){ bestStreak=r.streak; news=true; }
   me.name=r.name; me.code=r.code; saveMe(); note(''); showMe();
+  try{ await syncKit(); }catch(e){}
   if(news){ try{localStorage.setItem('stickhero-cat-best',JSON.stringify(best));localStorage.setItem('stickhero-contra-racha',String(bestStreak))}catch(e){} if(mode==='menu'){ if($('ovMenu').classList.contains('show')) menu(); else if($('ovCareer').classList.contains('show')) career(); } }
 }
 function showMe(){
@@ -1824,7 +1829,8 @@ $('nOk').onclick=async()=>{
   try{
     if(recMode){
       const r=await rpc('hs_restore_player',{p_name:v,p_code:code}); if(!r||!r.id) return err(_('Nombre o código incorrectos.'));
-      me={id:r.id,secret:r.secret,name:r.name,code:r.code};   // este móvil se une al jugador y suma lo que ya tenía aquí
+      me={id:r.id,secret:r.secret,name:r.name,code:r.code}; kitAt=0; elegido=false; try{localStorage.removeItem('stickhero-kit-at')}catch(e){}   // la equipación guardada con el código manda sobre la de este móvil
+        // este móvil se une al jugador y suma lo que ya tenía aquí
     } else {
       const r=await rpc('hs_claim_name',{...auth(),p_name:v});
       if(r==='taken') return err(_('«{0}» ya lo usa otro jugador. Si eres tú, pulsa «Soy yo».',v));
@@ -1912,7 +1918,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='31';
+const VER='32';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -1980,14 +1986,14 @@ async function checkVer(auto){
 }
 // ---------- elegir jugador ----------
 let sexo=+CHICAS.includes(heroId), luego=null, elegido=false; try{ elegido=!!localStorage.getItem('stickhero-hero'); }catch(e){ elegido=true; }
-function heroUI(){ $('bHero').firstElementChild.src=portrait(heroId,curCat); document.querySelectorAll('.seg [data-g]').forEach(b=>{ const on=+b.dataset.g===sexo; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+function heroUI(){ mini($('bKitM').firstElementChild,kit.e); $('bHero').firstElementChild.src=portrait(heroId,curCat); document.querySelectorAll('.seg [data-g]').forEach(b=>{ const on=+b.dataset.g===sexo; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
   if($('ovHero').classList.contains('show')) $('team').innerHTML=(sexo?CHICAS:CHICOS).map(id=>`<button class="pl${id===heroId?' on':''}" data-h="${id}" aria-pressed="${id===heroId}" aria-label="${_('Dorsal {0}',id===heroId?myNum():LOOKS[id].n)}"><img alt="" src="${portrait(id,0)}"><b>${id===heroId?myNum():LOOKS[id].n}</b></button>`).join(''); if(document.activeElement!==$('numI')) $('numI').value=myNum(); }
 function pickHero(next){ luego=next||null; sexo=+CHICAS.includes(heroId); show('ovHero'); heroUI(); }
-function setHero(id){ heroId=id; elegido=true; try{localStorage.setItem('stickhero-hero',id)}catch(e){} heroUI(); }
+function setHero(id){ heroId=id; elegido=true; try{localStorage.setItem('stickhero-hero',id)}catch(e){} heroUI(); tocado(); }
 $('bHero').onclick=()=>pickHero(); $('team').onclick=e=>{ const b=e.target.closest('[data-h]'); if(b) setHero(+b.dataset.h); };
 document.querySelector('#ovHero .seg').onclick=e=>{ const b=e.target.closest('[data-g]'); if(b){ sexo=+b.dataset.g; heroUI(); } };
 // dorsal propio, del 1 al 99; vacío o igual al del personaje = el suyo
-function setNum(v){ heroNum=v>=1&&v<=99&&v!==LOOKS[heroId].n?v:0; try{ heroNum?localStorage.setItem('stickhero-num',heroNum):localStorage.removeItem('stickhero-num'); }catch(e){} heroUI(); }
+function setNum(v){ heroNum=v>=1&&v<=99&&v!==LOOKS[heroId].n?v:0; try{ heroNum?localStorage.setItem('stickhero-num',heroNum):localStorage.removeItem('stickhero-num'); }catch(e){} heroUI(); tocado(); }
 { const i=$('numI'); let t=0; i.oninput=()=>{ i.value=i.value.replace(/[^0-9]/g,'').replace(/^0+/,''); clearTimeout(t); t=setTimeout(()=>setNum(+i.value),250); }; i.onfocus=()=>i.select(); i.onblur=()=>{ clearTimeout(t); setNum(+i.value); i.value=myNum(); }; i.onkeydown=e=>{ if(e.key==='Enter') i.blur(); };
   document.querySelector('.num').addEventListener('click',e=>{ const b=e.target.closest('[data-n]'); if(b){ setNum((myNum()-1+ +b.dataset.n+99)%99+1); i.value=myNum(); } }); }
 // ---------- equipación ----------
@@ -2003,9 +2009,20 @@ function kitUI(){
   [...E.children].forEach((b,i)=>{ b.classList.toggle('on',i===kit.e); b.setAttribute('aria-pressed',i===kit.e); b.setAttribute('aria-label',_(EST[i])); if(kz==='c') mini(b.firstElementChild,i); });
   $('kitC').innerHTML=PAL.map(([n,c],i)=>`<button data-c="${i}" class="${i===kit[kz][ki]?'on':''}" aria-pressed="${i===kit[kz][ki]}" aria-label="${_(n)}" style="background:${c}"></button>`).join('');
   $('bGira').lastElementChild.textContent=_(Math.cos(kitGiro)>0?'Ver espalda':'Ver delante'); }
-function setKit(){ try{localStorage.setItem('stickhero-kit',JSON.stringify(kit))}catch(e){} kitUI(); }
-$('bKit').onclick=()=>{ kitGiro=kitVe=0; show('ovKit'); kitUI(); hueco.t=0; };
-$('bKitOk').onclick=$('bKitBack').onclick=()=>{ show('ovHero'); heroUI(); hueco.t=0; };
+function setKit(){ try{localStorage.setItem('stickhero-kit',JSON.stringify(kit))}catch(e){} kitUI(); tocado(); }
+// jugador, dorsal y equipación viajan con el código del jugador: manda el último cambio, sea del móvil que sea
+let tKit=0; function tocado(){ kitAt=Date.now(); try{localStorage.setItem('stickhero-kit-at',kitAt)}catch(e){} clearTimeout(tKit); tKit=setTimeout(push,900); }
+async function syncKit(){
+  const who=me.id, at=kitAt||(elegido?1:0), r=await rpc('hs_sync_kit',{...auth(),p_kit:at?{...kit,n:heroNum,h:heroId}:null,p_at:at});
+  if(who!==me.id||!r||r.error||!r.kit||r.at<=kitAt) return;   // si lo has cambiado mientras viajaba, lo tuyo es más nuevo
+  if(mode!=='menu') return;                                    // en plena jugada no se cambia de ropa: se recoge al volver
+  const k=kitOk(r.kit); if(!k) return; kit=k; kitAt=r.at; if(ROSTER.includes(r.kit.h)){ heroId=r.kit.h; elegido=true; sexo=+CHICAS.includes(heroId); } heroNum=r.kit.n>=1&&r.kit.n<=99?r.kit.n:0;
+  try{ localStorage.setItem('stickhero-kit',JSON.stringify(kit)); localStorage.setItem('stickhero-kit-at',kitAt); localStorage.setItem('stickhero-hero',heroId); heroNum?localStorage.setItem('stickhero-num',heroNum):localStorage.removeItem('stickhero-num'); }catch(e){}
+  heroUI(); if(kvis()) kitUI();
+}
+let kitDe0='ovHero'; const abreKit=v=>{ kitDe0=v; kitGiro=kitVe=0; show('ovKit'); kitUI(); hueco.t=0; };
+$('bKit').onclick=()=>abreKit('ovHero'); $('bKitM').onclick=()=>abreKit('ovMenu');
+$('bKitOk').onclick=$('bKitBack').onclick=()=>{ if(kitDe0==='ovMenu') home(); else show('ovHero'); heroUI(); hueco.t=0; };
 $('kitZ').onclick=e=>{ const b=e.target.closest('[data-z]'); if(b){ kz=b.dataset.z; kitUI(); hueco.t=0; } };
 $('kitI').onclick=e=>{ const b=e.target.closest('[data-i]'); if(b){ ki=+b.dataset.i; kitUI(); } };
 $('kitE').onclick=e=>{ const b=e.target.closest('[data-e]'); if(b){ kit.e=+b.dataset.e; setKit(); } };

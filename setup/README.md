@@ -9,3 +9,7 @@ No comparte jugadores ni datos con Obrador; solo reutiliza su función `gen_code
 ## Comentarios (migración `stick_hero_feedback`)
 Tabla `hs_feedback` y funciones `hs_submit_feedback` (máximo 5 al día por jugador), `hs_list_feedback` y `hs_done_feedback`.
 Solo lee el buzón el jugador con `staff = true` en `hs_players`.
+
+## Equipación (migración `stick_hero_kit`)
+Columnas `kit` y `kit_at` en `hs_players` y función `hs_sync_kit`. Guarda camiseta, pantalón, medias, dorsal y jugador elegido.
+Manda el último cambio, sea del móvil que sea. `kit_at` son milisegundos; una fecha futura se recorta a la del servidor.
