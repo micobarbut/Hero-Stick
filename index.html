@@ -865,11 +865,11 @@ const AGES=[
 // Reparto: el héroe y los cuatro defensas. Mismo cuerpo; cambian equipación, pelo, cara y dorsal.
 const DARK='#7d2413', COAL='#2e2b29';
 const LOOKS={
-  7:{id:7,n:7,...HC,short:HC.kit,sock:HC.kit,glove:HC.kit,boot:HC.kit,pads:HC.kit,bands:1,hs:'heroe',eye:'#1a1a1a'},
-  14:{id:14,n:14,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:DARK,boot:DARK,pads:DARK,bands:2,skin:'#edc49a',hair:'#b58d4c',hs:'rizado',eye:'#6e4a22',stubble:1},
-  4:{id:4,n:4,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:DARK,boot:DARK,pads:DARK,bands:1,skin:'#efc8a2',hair:'#a5532c',hs:'rapado',eye:'#3a3230',freckles:1,smirk:1},
-  9:{id:9,n:9,...HC,kit:'#d0391b',short:DARK,sock:DARK,glove:DARK,boot:COAL,pads:COAL,bands:1,skin:'#e2ad7e',hair:'#54382a',hs:'revuelto',eye:'#4a2f22'},
-  11:{id:11,n:11,...HC,kit:'#d0391b',short:'#d0391b',sock:COAL,glove:COAL,boot:COAL,pads:COAL,bands:2,skin:'#d9a271',hair:'#292524',hs:'liso',eye:'#3a2418'}};
+  7:{id:7,n:7,...HC,short:HC.kit,sock:HC.kit,glove:HC.kit,boot:HC.kit,pads:HC.kit,bands:1,eye:'#1a1a1a'},
+  14:{id:14,n:14,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:DARK,boot:DARK,pads:DARK,bands:2,skin:'#edc49a',hair:'#b58d4c',eye:'#6e4a22',stubble:1},
+  4:{id:4,n:4,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:DARK,boot:DARK,pads:DARK,bands:1,skin:'#efc8a2',hair:'#a5532c',eye:'#3a3230',freckles:1,smirk:1},
+  9:{id:9,n:9,...HC,kit:'#d0391b',short:DARK,sock:DARK,glove:DARK,boot:COAL,pads:COAL,bands:1,skin:'#e2ad7e',hair:'#54382a',eye:'#4a2f22'},
+  11:{id:11,n:11,...HC,kit:'#d0391b',short:'#d0391b',sock:COAL,glove:COAL,boot:COAL,pads:COAL,bands:2,skin:'#d9a271',hair:'#292524',eye:'#3a2418'}};
 const DEFS=[14,4,9,11];
 // Rasgos medidos en las guías, en milímetros desde la línea de los ojos. w ancho de cara · jaw mandíbula (1 = tan ancha como los pómulos) · ch ancho de barbilla · D ojos-barbilla
 // ew,eh ojo · tilt caída del ojo · bi,bo cejas (extremo interior y exterior) · bt grosor · nz nariz · mo boca · mw media boca · br color de ceja
@@ -896,29 +896,40 @@ const heroG=(()=>{   // geometría común: se crea una vez
       if(c>0) z-=.006*Math.exp(-Math.pow((Y-.002)/.016,2));   // cuencas
       p.setXYZ(i,x,Y,z); uv.setXY(i,z>-.03?.5+x/.2:x>0?.985:.015,.5+Y/.3); }
     g.computeVertexNormals(); inkGeo(g); const n=g.attributes.normal; for(let i=0;i<n.count;i++){ const a=n.getX(i), b=n.getY(i)*.3+.12, c=n.getZ(i), l=Math.hypot(a,b,c)||1; n.setXYZ(i,a/l,b/l,c/l); } return g; });   // la sombra cae por un lado de la cara, no como una barba
-  // pelo: casquete y mechones sueltos, en una sola pieza
-  G.hair=hs=>once('pelo'+hs,()=>{ let a={heroe:7,rizado:31,rapado:5,rapado2:5,revuelto:19,liso:43}[hs]; const rnd=()=>{ a=(a*16807)%2147483647; return a/2147483647; }, L=[];
-    const cap=new THREE.SphereGeometry(1,24,14,0,Math.PI*2,0,Math.PI*.52); cap.scale(.099,.112,.108); cap.rotateX(-.7); cap.translate(0,.008,-.012); L.push(cap);
-    const tuft=(pos,dir,len,r,flat)=>{ const g=new THREE.ConeGeometry(r,len,5,3), p=g.attributes.position; for(let i=0;i<p.count;i++){ const y=p.getY(i)/len+.5; p.setX(i,p.getX(i)*(1+.35*Math.sin(y*3))); p.setZ(i,p.getZ(i)*(flat||.62)+y*y*len*.22); }
-      g.translate(0,len*.36,0); g.computeVertexNormals(); const y=dir.clone().normalize(), out=pos.clone().normalize(), z=out.sub(y.clone().multiplyScalar(out.dot(y))).normalize().negate(), x=new THREE.Vector3().crossVectors(y,z); g.applyMatrix4(new THREE.Matrix4().makeBasis(x,y,z).setPosition(pos)); L.push(g); };
-    const at=(th,ph,k)=>new THREE.Vector3(Math.sin(th)*Math.sin(ph)*.095*(k||1),Math.cos(th)*.112*(k||1)+.012,Math.sin(th)*Math.cos(ph)*.103*(k||1)-.008);
-    const ring=(th,n,len,down,off,fw)=>{ for(let i=0;i<n;i++){ const ph=(i+(off||0))/n*Math.PI*2+(rnd()-.5)*.3; { const w=Math.abs(Math.atan2(Math.sin(ph),Math.cos(ph))); if((th>1.1&&w<1.95)||(th>.95&&w<1.1)) continue; }
-      const p=at(th+(rnd()-.5)*.12,ph), d=p.clone().normalize().multiplyScalar(1).multiplyScalar(fw?.55:1).add(V3((rnd()-.5)*.7,-down+(rnd()-.5)*.25,fw||.12)); tuft(p,d,len*(.85+rnd()*.4),.03); } };
-    if(hs==='rapado'){ cap.scale(1.03,1.0,1.02); return cap; }
-    if(hs==='rapado2'){ L.length=0; for(let t=.12;t<1.62;t+=.13){ const n=Math.max(4,Math.round(Math.sin(t)*34)); for(let i=0;i<n;i++){ const ph=(i+rnd()*.7)/n*Math.PI*2; if(t>.95&&Math.cos(ph)>.12) continue; const v=at(t,ph,1.0); tuft(v,v.clone().normalize().add(V3((rnd()-.5)*.5,.1,.35)),.02,.013,.8); } }
-      for(let i=0;i<13;i++){ const x=-.075+i*.0125; tuft(V3(x,.088-x*x*4.5,.083-Math.abs(x)*.5),V3(x*2,-.5,.8),.02,.012,.8); } return mergeG(L); }
-    if(hs==='rizado'){ const curl=(v,s)=>{ const g=new THREE.SphereGeometry(1,8,7); g.scale(s*1.15,s*.86,s); g.rotateZ((rnd()-.5)*1.6); g.rotateY(rnd()*3); g.translate(v.x,v.y,v.z); L.push(g); };
-      for(const [t,n,s] of [[.45,8,.022],[.86,13,.022],[1.25,15,.021],[1.6,15,.019],[1.85,13,.016]]) for(let i=0;i<n;i++){ const ph=(i+(rnd()-.5)*.5)/n*Math.PI*2; if(t>1.1&&Math.abs(Math.atan2(Math.sin(ph),Math.cos(ph)))<(t>1.4?1.95:1.3)) continue; curl(at(t+(rnd()-.5)*.14,ph,1.03),s*(.8+rnd()*.5)); }
-      ring(.2,6,.044,-.2,0,.5); ring(.62,10,.042,0,.3,.25); ring(1.05,12,.042,.35,.5); ring(1.45,13,.038,.8,.2);
-      [[-.08,.054,-.9,.044],[-.056,.074,-.6,.05],[-.03,.083,.8,.05],[-.004,.087,-.8,.05],[.022,.085,.7,.05],[.046,.077,-.4,.046],[.068,.066,.8,.046]].forEach(([x,y,s,l])=>tuft(V3(x,y,.086-Math.abs(x)*.5),V3(s,-.8,.5),l,.024,.75)); return mergeG(L); }
-    if(hs==='liso'){ ring(.15,6,.066,.05,0,.75); ring(.5,10,.072,.45,.3,.35); ring(.82,13,.07,1.0,0,.15); ring(1.15,14,.076,1.6,.5); ring(1.5,15,.072,2.2); ring(1.82,14,.062,2.8,.5);
-      [[-.084,.05,-.1,.068],[-.066,.072,-.4,.066],[-.042,.086,-.55,.06],[-.012,.094,-.22,.084],[.016,.093,.65,.062],[.042,.086,.55,.064],[.066,.072,.35,.068],[.084,.05,.1,.07]].forEach(([x,y,s,l])=>tuft(V3(x,y,.086-Math.abs(x)*.5),V3(s,-1,.3),l,.022,.5)); [-1,1].forEach(s=>tuft(V3(s*.09,.012,.02),V3(s*.05,-1,.05),.07,.016,.5)); return mergeG(L); }
-    if(hs==='revuelto'){ ring(.15,6,.062,-.15,0,.6); ring(.5,10,.064,.1,.3,.35); ring(.82,12,.064,.5,0,.2); ring(1.15,13,.066,.9,.5); ring(1.5,14,.06,1.5); ring(1.82,13,.05,2.3,.5);
-      [[-.082,.052,.1,.066],[-.062,.07,.35,.074],[-.038,.08,.5,.074],[-.012,.085,.6,.072],[.014,.085,.65,.066],[.04,.08,.7,.06],[.062,.068,.6,.056],[.082,.05,.3,.056]].forEach(([x,y,s,l])=>tuft(V3(x,y,.086-Math.abs(x)*.5),V3(s,-1,.32),l,.022,.55)); [-1,1].forEach(s=>tuft(V3(s*.088,.012,.022),V3(s*.05,-1,.1),.05,.014,.5)); return mergeG(L); }
-    ring(.18,6,.05,.0,0,.7); ring(.52,10,.058,.1,.3,.45); ring(.84,13,.056,.55,0,.25); ring(1.15,13,.056,.95,.5); ring(1.5,14,.054,1.3); ring(1.82,13,.042,2.2,.5);
-    [[-.082,.058,-.25,.044],[-.062,.076,-.3,.05],[-.038,.086,.2,.048],[-.012,.09,-.28,.056],[.014,.09,.22,.046],[.038,.086,-.15,.054],[.062,.076,.3,.046],[.082,.058,.15,.044]].forEach(([x,y,s,l])=>tuft(V3(x,y,.084-Math.abs(x)*.5),V3(s,-1,.32),l,.021,.55));   // flequillo
-    [-1,1].forEach(s=>tuft(V3(s*.088,.012,.022),V3(s*.05,-1,.1),.04,.013,.5));   // patillas
-    return mergeG(L); });
+  // pelo: una base lisa y mechones grandes colocados uno a uno. Mechón = [az, el de la raíz, az, el, radio de la punta, ancho, vuelo, giro]
+  // az en grados (0 = frente, + = izquierda del jugador, 180 = nuca) · el = altura sobre los ojos (90 = coronilla) · radio 1 = pegado al cráneo
+  const HAIR={
+    7:{top:1.3,L:[[-6,76,-13,19,1.13,.062,.13,-6],[-30,72,-36,16,1.13,.058,.13,-5],[-54,66,-58,13,1.14,.054,.12],[16,76,9,21,1.13,.06,.13,8],[38,72,32,15,1.13,.058,.13,6],[60,64,57,14,1.14,.054,.12],
+      [-78,60,-80,9,1.14,.056,.09],[78,60,80,9,1.14,.056,.09],
+      [-28,80,-52,50,1.5,.078,-.3],[14,82,-6,60,1.5,.072,-.24],[44,80,44,46,1.46,.074,-.27],[-72,78,-82,42,1.52,.082,-.3],[84,78,82,44,1.54,.082,-.32],[-116,78,-118,40,1.5,.086,-.28],[124,78,122,42,1.52,.086,-.3],[-160,80,-158,44,1.5,.086,-.28],[166,80,164,42,1.5,.086,-.28],[-40,86,-150,72,1.5,.07,-.2],
+      [-98,56,-100,17,1.36,.074,-.16],[98,56,100,17,1.36,.074,-.16],[-124,50,-126,10,1.36,.076,-.14],[124,50,126,10,1.36,.076,-.14],[-148,48,-150,4,1.34,.078,-.12],[148,48,150,4,1.34,.078,-.12],[-172,46,-174,0,1.33,.078,-.12],[172,46,174,0,1.33,.078,-.12],
+      [-122,16,-122,-16,1.1,.054,.05],[122,16,122,-16,1.1,.054,.05],[-142,12,-142,-32,1.09,.058,.06],[142,12,142,-32,1.09,.058,.06],[-164,10,-164,-36,1.08,.058,.06],[164,10,164,-36,1.08,.058,.06],[180,10,180,-38,1.08,.058,.06]]},
+    9:{top:1.3,L:[[-24,82,-6,9,1.15,.06,.15,8],[0,82,20,6,1.15,.062,.15,10],[26,78,44,8,1.15,.06,.14,8],[-46,76,-30,13,1.14,.058,.14,6],[-64,68,-54,6,1.15,.056,.12],[52,70,68,2,1.15,.054,.12],[-76,60,-75,-8,1.13,.046,.1],[80,60,82,-8,1.13,.046,.1],
+      [-24,82,-58,50,1.46,.08,-.26],[34,82,54,46,1.5,.08,-.3],[-78,78,-88,36,1.5,.084,-.28],[86,78,92,34,1.56,.086,-.32],[-122,78,-126,34,1.52,.088,-.28],[130,78,132,34,1.52,.088,-.28],[180,80,178,38,1.5,.088,-.26],[4,82,-14,66,1.44,.07,-.2],[20,88,64,66,1.66,.034,.0,30],
+      [-100,56,-103,10,1.36,.076,-.14],[100,56,103,10,1.36,.076,-.14],[-128,48,-131,2,1.36,.078,-.12],[128,48,131,2,1.36,.078,-.12],[-154,46,-157,-4,1.34,.08,-.12],[154,46,157,-4,1.34,.08,-.12],[180,44,180,-4,1.34,.08,-.12],
+      [-120,14,-119,-28,1.14,.054,.04],[120,14,119,-28,1.14,.054,.04],[-140,8,-141,-42,1.16,.062,.02],[140,8,141,-42,1.16,.062,.02],[-162,8,-163,-46,1.14,.062,.02],[162,8,163,-46,1.14,.062,.02],[180,8,180,-46,1.14,.062,.02]]},
+    11:{top:1.14,L:[[14,86,-8,2,1.13,.046,.16,10],[10,86,-30,12,1.15,.052,.17],[8,86,-52,2,1.15,.054,.17],[4,86,-72,-14,1.13,.052,.16],[18,86,34,14,1.15,.05,.17],[20,86,55,3,1.15,.054,.17],[24,86,74,-14,1.13,.052,.16],
+      [0,84,-92,14,1.2,.066,.16],[28,84,92,14,1.2,.066,.16],[-60,80,-114,8,1.22,.066,.16],[70,80,114,8,1.22,.066,.16],[-100,80,-138,2,1.2,.068,.16],[100,80,138,2,1.2,.068,.16],[-150,82,-162,0,1.18,.07,.16],[150,82,162,0,1.18,.07,.16],[180,82,180,0,1.18,.07,.16],
+      [-118,18,-118,-40,1.12,.05,.1],[118,18,118,-40,1.12,.05,.1],[-134,12,-136,-52,1.16,.056,.1],[134,12,136,-52,1.16,.056,.1],[-158,12,-160,-54,1.12,.058,.1],[158,12,160,-54,1.12,.058,.1],[180,12,180,-54,1.12,.058,.1]]},
+    14:{top:1.32,L:[[-2,82,-22,19,1.2,.064,.2,-30],[-16,80,-46,15,1.24,.064,.18,-30],[-38,74,-66,8,1.26,.06,.12,-22],[4,82,24,20,1.2,.064,.2,30],[18,80,48,15,1.24,.064,.18,30],[40,74,67,8,1.26,.06,.12,22],[2,84,-6,30,1.18,.04,.16,26],
+      [-76,62,-88,-6,1.16,.05,.1,16],[76,62,88,-6,1.16,.05,.1,-16],
+      [-26,84,-62,48,1.44,.08,-.12,-46],[28,84,60,50,1.46,.08,-.12,46],[0,86,-22,60,1.4,.07,-.08,44],[14,86,30,56,1.42,.07,-.08,-34],[-82,80,-100,42,1.46,.082,-.12,46],[82,80,100,42,1.46,.082,-.12,-46],[-128,80,-142,42,1.46,.084,-.12,-46],[128,80,142,42,1.46,.084,-.12,46],[176,80,186,44,1.46,.084,-.12,40],
+      [-52,70,-84,30,1.34,.06,-.02,46],[52,70,84,30,1.34,.06,-.02,-46],[-20,74,-44,36,1.3,.052,.04,40],[22,74,46,36,1.3,.052,.04,-40],[-150,68,-168,26,1.36,.066,-.02,46],[150,68,168,26,1.36,.066,-.02,-46],[-108,68,-124,28,1.36,.066,-.02,-46],[108,68,124,28,1.36,.066,-.02,46],
+      [-88,56,-106,18,1.42,.074,-.06,-40],[88,56,106,18,1.42,.074,-.06,40],[-112,52,-130,10,1.4,.076,-.06,40],[112,52,130,10,1.4,.076,-.06,-40],[-138,50,-156,6,1.38,.078,-.06,-40],[138,50,156,6,1.38,.078,-.06,40],[168,50,184,8,1.38,.078,-.06,40],
+      [-120,18,-124,-22,1.24,.058,.02,34],[120,18,124,-22,1.24,.058,.02,-34],[-140,14,-150,-34,1.22,.064,.02,-34],[140,14,150,-34,1.22,.064,.02,34],[-166,12,-176,-38,1.2,.064,.02,34],[166,12,176,-38,1.2,.064,.02,-34]]}};
+  const onSkull=(az,el,r)=>{ const a=az*Math.PI/180, e=el*Math.PI/180, c=Math.cos(e), k=Math.cos(a); return V3(Math.sin(a)*c*.095*r,Math.sin(e)*.112*r,k*c*(k>0?.09:.104)*r); };
+  // mechón: tubo aplanado que nace dentro del pelo, se arquea y acaba en punta
+  function lock([a0,e0,a1,e1,r1,w,vu,tw],hk){ const T=7, R=6, P=[], I=[], am=(a0+a1)/2+(tw||0)*.55, em=(e0+e1)/2+4, A=onSkull(a0,e0,.93), B=onSkull(am,em,Math.max(1,r1*.97)+vu), C=onSkull(a1,e1,r1), o1=C.clone().setY(0).normalize(), q=t=>{ const p=A.clone().multiplyScalar((1-t)*(1-t)).addScaledVector(B,2*t*(1-t)).addScaledVector(C,t*t); if(hk){ const z=Math.pow(Math.max(0,t-.45)/.55,2); p.addScaledVector(o1,hk*z*.75); p.y+=hk*z*1.15; p.x+=Math.sign(tw||1)*o1.z*hk*z*.6; p.z-=Math.sign(tw||1)*o1.x*hk*z*.6; } return p; };
+    for(let i=0;i<=T;i++){ const t=i/T, p=q(t), d=q(Math.min(1,t+.02)).sub(q(Math.max(0,t-.02))).normalize(), out=p.clone().normalize(), n=out.addScaledVector(d,-out.dot(d)).normalize(), s=new THREE.Vector3().crossVectors(d,n), W=w*.5*Math.pow(1-t,.8)*(.7+.75*Math.sin(Math.min(1,t*1.6+.2)*Math.PI*.5))+.0004;
+      for(let k=0;k<R;k++){ const u=k/R*Math.PI*2; P.push(...p.clone().addScaledVector(s,Math.cos(u)*W).addScaledVector(n,Math.sin(u)*W*(Math.sin(u)>0?.42:.3)).toArray()); } }
+    for(let i=0;i<T;i++) for(let k=0;k<R;k++){ const a=i*R+k, b=i*R+(k+1)%R, c=a+R, d=b+R; I.push(a,c,b,b,c,d); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setIndex(I); g.computeVertexNormals(); return g; }
+  // luz de melena: las normales miran hacia fuera de la cabeza, así la sombra es una sola mancha limpia; el contorno sí sigue cada mechón
+  function sheen(g,k){ inkGeo(g); const p=g.attributes.position, n=g.attributes.normal, v=V3(0,0,0); for(let i=0;i<p.count;i++){ v.set(p.getX(i)/.0095,p.getY(i)/.0112-1,p.getZ(i)/.0098).normalize().multiplyScalar(k); v.x+=n.getX(i)*(1-k); v.y+=n.getY(i)*(1-k); v.z+=n.getZ(i)*(1-k); v.normalize(); n.setXYZ(i,v.x,v.y,v.z); } return g; }
+  const base=(top)=>{ const c=new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI*.52); c.scale(.0995,.112,.1085); c.rotateX(-.7); const p=c.attributes.position; for(let i=0;i<p.count;i++) if(p.getY(i)>.03){ const u=(p.getY(i)-.03)/.082, s=1+(top-1)*.45*Math.sin(Math.min(1,u*1.3)*Math.PI*.5); p.setXYZ(i,p.getX(i)*s,.03+(p.getY(i)-.03)*(1+(top-1)*1.5),p.getZ(i)*(p.getZ(i)>0?1:s)); } c.computeVertexNormals(); return c; };
+  G.hair=id=>once('pelo'+id,()=>{ if(id===4) return sheen(base(1.02),.9); const H=HAIR[id]; return sheen(mergeG([base(H.top),...H.L.map((l,i)=>id!==14?lock(l):i<9?lock(l):lock([l[0],l[1],l[2],l[3]-4,1+(l[4]-1)*.62,l[5]*.86,l[6]+.13,l[7]],.013))]),.8); });
+  // rapado: pelusa corta en todo el contorno, sin línea negra
+  G.fuzz=()=>once('pelusa',()=>{ let a=5; const rnd=()=>{ a=(a*16807)%2147483647; return a/2147483647; }, L=[]; for(let e=88;e>8;e-=8){ const n=Math.max(5,Math.round(Math.cos(e*Math.PI/180)*30)); for(let i=0;i<n;i++){ const az=(i+rnd()*.7)/n*360, f=Math.cos(az*Math.PI/180); if(f>0&&e<34+f*12) continue; L.push(lock([az,e+3,az+(rnd()-.5)*10,e-3+rnd()*4,1.15+rnd()*.03,.017,.03])); } } return sheen(mergeG(L),1); });
   G.ear=new THREE.SphereGeometry(1,10,8); G.ear.scale(.013,.034,.021); G.ear.rotateX(-.18); G.earIn=new THREE.SphereGeometry(1,8,6); G.earIn.scale(.008,.022,.012); G.earIn.rotateX(-.18);
   G.neck=new THREE.CylinderGeometry(.045,.054,.17,16); G.neckS=new THREE.CylinderGeometry(.0475,.0525,.1,18); { const p=G.neckS.attributes.position; for(let i=0;i<p.count;i++) p.setY(i,p.getY(i)-p.getZ(i)*.75); G.neckS.computeVertexNormals(); }
   G.torso=b=>once('torso'+b.y,()=>{ const T=[[.155,-.03],[.168,.0],[.163,.08],[.158,.16],[.168,.25],[.186,.33],[.196,.385],[.186,.425],[.15,.462],[.1,.49],[.062,.505]]; return lathe(T.map(([x,y])=>{ const k=clamp((y-.08)/.3,0,1); return [y>.45?x:x*(b.wst+(b.sho-b.wst)*k),y]; }),28,1,.66); });
@@ -985,7 +996,7 @@ function makeHero(n,cat){
   const seg=()=>{ const g=new THREE.Group(); rig.add(g); return g; };
   const f={root,rig,B,hero:true,ph:0,lx:0,ly:0,t:0,shotT:9,nk:0,off:.47,hip:seg(),torso:seg(),head:seg(),stick:seg(),legs:[],arms:[],p:null};
   m(f.hip,G.hip,C.kit); m(f.torso,G.torso(B),once('shirt'+n,()=>Toon({map:heroShirt(C)}))); m(f.torso,G.neck,C.skin).position.set(0,.55,-.008); m(f.torso,G.neckS,C.skinS,no).position.set(0,.592,-.008);
-  m(f.head,G.head(B.y,C.id),once('face'+n+'/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(f.head,G.hair(C.hs),C.hair); if(C.hs==='rapado') m(f.head,G.hair('rapado2'),C.hair,no); for(const s of [-1,1]){ const e=V3(s*(FACE[C.id].w*(1-B.y)+94*B.y)/1000,-.024,-.012); m(f.head,G.ear,C.skin).position.copy(e); m(f.head,G.earIn,C.skinS,no).position.set(e.x+s*.0065,e.y+.002,e.z+.003); }
+  m(f.head,G.head(B.y,C.id),once('face'+n+'/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(f.head,G.hair(C.id),C.hair); if(C.id===4) m(f.head,G.fuzz(),C.hair,no); for(const s of [-1,1]){ const e=V3(s*(FACE[C.id].w*(1-B.y)+94*B.y)/1000,-.024,-.012); m(f.head,G.ear,C.skin).position.copy(e); m(f.head,G.earIn,C.skinS,no).position.set(e.x+s*.0065,e.y+.002,e.z+.003); }
   for(const s of [1,-1]){   // 1 = izquierda del jugador (+x), -1 = derecha
     const th=seg(), sh=seg(), ft=seg(); m(th,G.thigh,C.skin); m(th,G.short,once('short'+n+s,()=>{ const t=heroShort(C,s>0); t.wrapS=THREE.RepeatWrapping; t.offset.x=.5; return Toon({map:t}); })); m(sh,G.knee,C.pad); m(sh,G.pad,C.pads); m(sh,G.sock,C.sock); m(sh,G.sockT,C.trim,no); if(C.bands>1) m(sh,G.sockT,C.trim,no).position.y=-.05;
     m(ft,G.boot,C.boot).position.y=.072; m(ft,G.plate,C.metal).position.set(0,.062,.04); for(let i=0;i<4;i++) { const l=m(ft,G.lace,C.trim,no); l.position.set(0,.205-i*.018,.036+i*.018); l.rotation.set(-.7,0,i%2?.16:-.16); }
