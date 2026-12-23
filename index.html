@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#324e44">
+<link rel="preload" href="logo.svg" as="image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -44,6 +45,19 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 </style>
 </head>
 <body>
+<div id="carga" role="status"><img src="logo.svg" width="908" height="336" alt="OkHero!"><p></p><div class="via" aria-hidden="true"><i></i><b></b></div></div>
+<script>
+// Pantalla de carga: va antes que el motor 3D para que salga enseguida. window.cargado() la quita cuando el juego ya se ve.
+(()=>{ const F={"es": ["Los jugadores se están cambiando…", "¿Estás preparado para la Samba?", "El míster es tu maestro, la fuerza está contigo…", "Engrasando los rodamientos…", "Pasando la mopa a la pista…", "Buscando la bola debajo de las gradas…", "Alguien se ha dejado los patines en casa…", "El árbitro está buscando las gafas…", "Poniendo cinta al stick. Otra vez…", "Convenciendo al portero de que la bola no duele…", "Dos vueltas a la pista. ¡Y sin atajar!", "El míster dibuja la jugada y nadie la entiende…", "La abuela ya ha traído los bocadillos…", "Quien se ate mal los patines paga la merienda…", "El portero ensaya su siesta…", "Hoy no se falla. Bueno, un poquito…", "Ensayando el six seven delante del espejo…", "Quitando el olor a guantes del vestuario…"], "ca": ["Els jugadors s'estan canviant…", "Estàs preparat per a la Samba?", "El míster és el teu mestre, la força és amb tu…", "Greixant els rodaments…", "Passant la mopa a la pista…", "Buscant la bola sota les grades…", "Algú s'ha deixat els patins a casa…", "L'àrbitre està buscant les ulleres…", "Posant cinta a l'estic. Una altra vegada…", "Convencent el porter que la bola no fa mal…", "Dues voltes a la pista. I sense fer drecera!", "El míster dibuixa la jugada i ningú no l'entén…", "L'àvia ja ha portat els entrepans…", "Qui es cordi malament els patins paga el berenar…", "El porter assaja la migdiada…", "Avui no es falla. Bé, una miqueta…", "Assajant el six seven davant del mirall…", "Traient la pudor de guants del vestidor…"], "en": ["The players are getting changed…", "Are you ready for the Samba?", "The coach is your master, the force is with you…", "Oiling the bearings…", "Mopping the rink…", "Looking for the ball under the stands…", "Someone left their skates at home…", "The referee is looking for his glasses…", "Taping the stick. Again…", "Telling the keeper the ball doesn't hurt…", "Two laps of the rink. No shortcuts!", "The coach draws the play and nobody gets it…", "Grandma has brought the sandwiches…", "Loose laces? You're buying the snacks…", "The keeper is practising his nap…", "No missing today. Well, maybe a little…", "Practising the six seven in the mirror…", "Airing the glove smell out of the locker room…"], "pt": ["Os jogadores estão a equipar-se…", "Estás preparado para a Samba?", "O míster é o teu mestre, a força está contigo…", "A olear os rolamentos…", "A passar a esfregona no ringue…", "À procura da bola debaixo das bancadas…", "Alguém deixou os patins em casa…", "O árbitro anda à procura dos óculos…", "A pôr fita no stick. Outra vez…", "A convencer o guarda-redes de que a bola não dói…", "Duas voltas ao ringue. E sem atalhos!", "O míster desenha a jogada e ninguém a percebe…", "A avó já trouxe as sandes…", "Quem apertar mal os patins paga o lanche…", "O guarda-redes ensaia a sesta…", "Hoje não se falha. Bem, só um bocadinho…", "A ensaiar o six seven ao espelho…", "A tirar o cheiro a luvas do balneário…"]};
+  let l=null; try{ l=localStorage.getItem('stickhero-lang'); }catch(e){} if(!F[l]) l=(navigator.languages||[navigator.language||'es']).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>F[x])||'en';
+  const c=document.getElementById('carga'), p=c.querySelector('p'), i=c.querySelector('i'), b=c.querySelector('b'), t0=performance.now(), MIN=2200; let L=[], u=0, listo=false, fin=false;
+  const otra=()=>{ if(!L.length) L=F[l].map(x=>[Math.random(),x]).sort((a,z)=>a[0]-z[0]).map(x=>x[1]); p.textContent=L.pop(); p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); };
+  otra(); const h=setInterval(()=>{ if(!listo) otra(); },2300);
+  const paso=()=>{ if(fin) return; const t=performance.now()-t0, m=listo?Math.min(1,t/MIN):.88*(1-Math.exp(-t/2600)); u=Math.max(u,u+(m-u)*(listo?.2:1)); i.style.width=b.style.left=u*100+'%'; if(listo&&t>=MIN&&u>.985){ fin=true; clearInterval(h); c.classList.add('fuera'); setTimeout(()=>c.remove(),500); return; } requestAnimationFrame(paso); };
+  requestAnimationFrame(paso); window.cargado=ya=>{ listo=true; if(ya&&!fin){ fin=true; clearInterval(h); c.remove(); } };
+  addEventListener('error',e=>{ if(e.message&&window.cargado) window.cargado(true); });   // si algo falla, se quita para que se lea el aviso
+})();
+</script>
 <style>
 #app,#stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -128,9 +142,20 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 #lgs .btn{display:flex;align-items:center;gap:14px;min-height:52px;text-align:left}
 .flag{flex:none;width:33px;height:22px;border-radius:5px;overflow:hidden}
 .flag svg{display:block;width:100%;height:100%}
+#carga{position:fixed;inset:0;z-index:200;background:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .35s,visibility .35s}
+#carga.fuera{opacity:0;visibility:hidden;pointer-events:none}
+#carga img{width:min(74vw,360px,62vh);height:auto;aspect-ratio:908/336;animation:cEntra .5s cubic-bezier(.2,1.5,.4,1) both}
+#carga p{min-height:3.9em;max-width:330px;margin-top:20px;font:800 21px/1.3 var(--fk);color:var(--cream);display:flex;align-items:center;justify-content:center}
+#carga p.in{animation:cFrase .35s ease-out both}
+#carga .via{position:relative;width:min(64vw,270px);height:10px;margin-top:14px;border-radius:5px;background:var(--green2)}
+#carga .via i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:var(--orange)}
+#carga .via b{position:absolute;left:0;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;background:var(--ink);overflow:hidden}
+#carga .via b::after{content:"";position:absolute;left:6px;top:5px;width:9px;height:6px;border-radius:50%;background:#5a5a52;transform:rotate(-35deg)}
+@keyframes cEntra{from{transform:scale(.7);opacity:0}}
+@keyframes cFrase{from{transform:translateY(10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#carga img,#carga p.in{animation:none}}
 .copy{font:800 12px/1.2 var(--fk);text-align:center}
 #ovMenu .copy{margin-top:10px;color:var(--mute)}
-#stage>.copy{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2;pointer-events:none;color:var(--ink);opacity:.75}
 #upd{display:none;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:400px;margin:0 auto 7px;min-height:46px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--cream);color:var(--ink);font:500 14px/1.2 var(--fk);text-align:left}
 #upd b{background:var(--ink);color:var(--cream);border-radius:10px;padding:8px 12px}
 .sp{flex:1;min-height:150px;position:relative}
@@ -249,7 +274,6 @@ textarea{font-size:16px}
 .msg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:500 13px var(--fk);margin:0 0 8px;user-select:text;-webkit-user-select:text}
 @media (max-width:375px){#goals{gap:8px;padding:0 10px}#goals i{font-size:12px;gap:3px}#goals .sr{width:16px;height:16px}}
 @media (max-height:720px){#ovHero .sp{min-height:120px}#ovHero .btn{min-height:48px;margin-top:9px}#ovHero .small{margin-top:7px}.num{margin-top:8px}.logo{width:min(70vw,40vh)}.sp{min-height:90px}#bGo{min-height:58px}.tile{min-height:56px}.tile.s{min-height:48px}}
-#stage:has(#ovMenu.show,#ovHero.show,#ovKit.show)>.copy{display:none}
 @media (max-height:720px){#bHero{bottom:8px}#bHero img{width:46px;height:46px;border-radius:11px}#bKitM{bottom:89px;padding:5px 3px 7px}#bKitM canvas{width:47px;height:44px}#ovKit .btn{min-height:46px;margin-top:8px}#kitE{margin-top:6px}#kitE button{height:54px}#kitI{margin-top:6px}#kitI button,#kitZ button{min-height:38px}#kitC{gap:6px;margin-top:7px}#kitC button{height:33px}#ovKit .sp{min-height:110px}}
 @media (max-height:520px){#ovKit{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#bKitM{right:-104px;bottom:auto;top:112px}#ovKit .in{max-width:380px}#ovKit .sp{min-height:0}#bGira{right:-150px;bottom:auto;top:-44px}#ovKit .top{margin-bottom:4px}#kitC button{height:24px}#kitE button{height:48px}#kitE canvas{height:42px;width:46px}#ovKit .btn{min-height:40px}#kitZ button,#kitI button{min-height:32px}#ovMenu{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovMenu .in{max-width:400px}#bHero{right:-92px;bottom:auto;top:10px}#ovHero{align-items:flex-start;background:linear-gradient(90deg,var(--ink) 34%,transparent 62%)}#ovHero .in{max-width:380px}#ovHero .sp{min-height:0}.pl{aspect-ratio:1/1.1}#team{margin-top:6px}.num{margin-top:6px;padding-top:2px;padding-bottom:2px}.num button,.num input{height:38px}.seg button{min-height:38px}#ovHero .small{display:none}#ovHero .btn{min-height:44px;margin-top:8px}#ovHero .small{margin-top:8px}.sp{min-height:0}.logo{width:200px}}
 </style>
@@ -269,7 +293,6 @@ textarea{font-size:16px}
       <div id="read"></div>
     </div>
 
-    <p class="copy" translate="no">© <span class="yr">2026</span> Mono Barbudo Creations</p>
 
     <div class="ov show" id="ovMenu"><div class="in">
       <img class="logo" src="logo.svg" width="908" height="336" alt="OkHero!">
@@ -515,10 +538,10 @@ function setLang(l){ lang=l; try{localStorage.setItem('stickhero-lang',l)}catch(
 function applyLang(){ document.documentElement.lang=lang; FIX.forEach(f=>f()); $('lgs').innerHTML=Object.entries(LANGS).map(([k,n])=>`<button class="btn${k===lang?' go':''}" lang="${k}" data-l="${k}" aria-pressed="${k===lang}"><i class="flag" aria-hidden="true">${FLAG[k]}</i>${n}</button>`).join(''); }
 
 // sin 3D no hay juego: se explica qué hacer, en vez de dejar botones que no responden
-function sin3D(){ const t={es:['Este navegador no puede mostrar el juego en 3D','Abre el enlace en Chrome o Safari, o prueba con otro móvil.'],ca:['Aquest navegador no pot mostrar el joc en 3D','Obre l\'enllaç al Chrome o al Safari, o prova-ho amb un altre mòbil.'],en:['This browser can\'t show the game in 3D','Open the link in Chrome or Safari, or try another phone.'],pt:['Este navegador não consegue mostrar o jogo em 3D','Abre o link no Chrome ou no Safari, ou experimenta outro telemóvel.']}[lang];
-  const d=document.createElement('div'); d.className='panel'; d.setAttribute('role','alert'); const h=document.createElement('h2'), q=document.createElement('p'); h.textContent=t[0]; q.textContent=t[1]; d.append(h,q); const M=$('ovMenu').firstElementChild; M.querySelectorAll('.grid,.sp').forEach(x=>x.remove()); $('loadMsg').style.display='none'; M.insertBefore(d,$('loadMsg')); }
-addEventListener('error',e=>{ if(/sin3D/.test(e.message||'')) return; const m=$('loadMsg'); if(m){ m.textContent='Error del juego: '+(e.message||'desconocido')+'. Hazme una captura de esto.'; } $('ovMenu').classList.add('show'); });
-if(!window.THREE){ $('loadMsg').textContent='No se ha podido cargar el motor 3D. Revisa la conexión y recarga.'; throw new Error('three'); }
+function sin3D(red){ const t=(red?{es:['No se ha podido cargar el juego','Comprueba la conexión y vuelve a intentarlo.','Reintentar'],ca:['No s\'ha pogut carregar el joc','Comprova la connexió i torna-ho a provar.','Torna-ho a provar'],en:['The game couldn\'t load','Check your connection and try again.','Try again'],pt:['Não foi possível carregar o jogo','Verifica a ligação e tenta de novo.','Tentar de novo']}:{es:['Este navegador no puede mostrar el juego en 3D','Abre el enlace en Chrome o Safari, o prueba con otro móvil.'],ca:['Aquest navegador no pot mostrar el joc en 3D','Obre l\'enllaç al Chrome o al Safari, o prova-ho amb un altre mòbil.'],en:['This browser can\'t show the game in 3D','Open the link in Chrome or Safari, or try another phone.'],pt:['Este navegador não consegue mostrar o jogo em 3D','Abre o link no Chrome ou no Safari, ou experimenta outro telemóvel.']})[lang];
+  const d=document.createElement('div'); d.className='panel'; d.setAttribute('role','alert'); const h=document.createElement('h2'), q=document.createElement('p'); h.textContent=t[0]; q.textContent=t[1]; d.append(h,q); if(red){ const b=document.createElement('button'); b.className='btn go'; b.textContent=t[2]; b.onclick=()=>location.reload(); d.append(b); } const M=$('ovMenu').firstElementChild; M.querySelectorAll('.grid,.sp').forEach(x=>x.remove()); $('loadMsg').style.display='none'; M.insertBefore(d,$('loadMsg')); }
+addEventListener('error',e=>{ if(/sin3D|sinRed/.test(e.message||'')) return; const m=$('loadMsg'); if(m){ m.textContent='Error del juego: '+(e.message||'desconocido')+'. Hazme una captura de esto.'; } $('ovMenu').classList.add('show'); });
+if(!window.THREE){ sin3D(true); throw new Error('sinRed'); }
 $('loadMsg').textContent='';
 
 // ---------- mundo (metros, física 2D + altura). x: ancho 0..20 · y: largo, 0 = valla de fondo · z: altura ----------
@@ -2155,7 +2178,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='42';
+const VER='43';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -2205,8 +2228,8 @@ $('bBackIb').onclick=()=>show('ovMe');
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadInbox(); });
 $('bRulesOk').onclick=menu;
 
-let lt=performance.now();
-function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; if(!paused){ update(dt); sync(dt); emoTick(dt); } sonidos(dt); updCam(dt); renderer.render(scene,camera); draw2d(); requestAnimationFrame(loop); }
+let lt=performance.now(); const lt0=lt;
+function loop(t){ const dt=Math.min(.033,(t-lt)/1000); lt=t; if(!paused){ update(dt); sync(dt); emoTick(dt); } sonidos(dt); updCam(dt); renderer.render(scene,camera); draw2d(); if(window.cargado&&(demo||S.lv||t-lt0>4000)){ cargado(); window.cargado=null; } requestAnimationFrame(loop); }
 new ResizeObserver(resize).observe(stage);
 applyLang(); resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); requestAnimationFrame(loop);
 document.querySelectorAll('.yr').forEach(e=>e.textContent=Math.max(2026,new Date().getFullYear()));
