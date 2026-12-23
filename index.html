@@ -514,7 +514,10 @@ const FIX=[];
 function setLang(l){ lang=l; try{localStorage.setItem('stickhero-lang',l)}catch(e){} applyLang(); }
 function applyLang(){ document.documentElement.lang=lang; FIX.forEach(f=>f()); $('lgs').innerHTML=Object.entries(LANGS).map(([k,n])=>`<button class="btn${k===lang?' go':''}" lang="${k}" data-l="${k}" aria-pressed="${k===lang}"><i class="flag" aria-hidden="true">${FLAG[k]}</i>${n}</button>`).join(''); }
 
-addEventListener('error',e=>{ const m=$('loadMsg'); if(m){ m.textContent='Error del juego: '+(e.message||'desconocido')+'. Hazme una captura de esto.'; } $('ovMenu').classList.add('show'); });
+// sin 3D no hay juego: se explica qué hacer, en vez de dejar botones que no responden
+function sin3D(){ const t={es:['Este navegador no puede mostrar el juego en 3D','Abre el enlace en Chrome o Safari, o prueba con otro móvil.'],ca:['Aquest navegador no pot mostrar el joc en 3D','Obre l\'enllaç al Chrome o al Safari, o prova-ho amb un altre mòbil.'],en:['This browser can\'t show the game in 3D','Open the link in Chrome or Safari, or try another phone.'],pt:['Este navegador não consegue mostrar o jogo em 3D','Abre o link no Chrome ou no Safari, ou experimenta outro telemóvel.']}[lang];
+  const d=document.createElement('div'); d.className='panel'; d.setAttribute('role','alert'); const h=document.createElement('h2'), q=document.createElement('p'); h.textContent=t[0]; q.textContent=t[1]; d.append(h,q); const M=$('ovMenu').firstElementChild; M.querySelectorAll('.grid,.sp').forEach(x=>x.remove()); $('loadMsg').style.display='none'; M.insertBefore(d,$('loadMsg')); }
+addEventListener('error',e=>{ if(/sin3D/.test(e.message||'')) return; const m=$('loadMsg'); if(m){ m.textContent='Error del juego: '+(e.message||'desconocido')+'. Hazme una captura de esto.'; } $('ovMenu').classList.add('show'); });
 if(!window.THREE){ $('loadMsg').textContent='No se ha podido cargar el motor 3D. Revisa la conexión y recarga.'; throw new Error('three'); }
 $('loadMsg').textContent='';
 
@@ -801,7 +804,7 @@ function updKicks(){ $('kicks').textContent=endless?_('Racha {0}',streak):''; }
 // 3D
 // =====================================================================
 const stage=$('stage'), c2d=$('c2d'), g2=c2d.getContext('2d');
-const renderer=new THREE.WebGLRenderer({antialias:true});
+let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ sin3D(); throw new Error('sin3D'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.insertBefore(renderer.domElement,c2d);
@@ -2151,7 +2154,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='39';
+const VER='40';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
