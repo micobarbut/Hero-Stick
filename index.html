@@ -874,11 +874,11 @@ const DEFS=[14,4,9,11];
 // Rasgos medidos en las guías, en milímetros desde la línea de los ojos. w ancho de cara · jw afilado de la mandíbula (menos = más cuadrada) · D ojos-barbilla
 // ew,eh ojo · tilt caída del ojo · bi,bo cejas (extremo interior y exterior) · bt grosor · nz nariz · mo boca · mw media boca · br color de ceja
 const FACE={
-  7:{w:91,jw:.95,D:127,ew:20,eh:21,ex:44,tilt:4,bi:-13,bo:-27,bt:9,nz:51,mo:82,mw:19,br:'#1a1a1a'},
-  14:{w:88,jw:.78,D:138,ew:20,eh:17,ex:43,tilt:1,bi:-17,bo:-24,bt:7.5,nz:56,mo:88,mw:24,br:'#6b4a1f'},
-  4:{w:89,jw:.9,D:130,ew:20,eh:17,ex:44,tilt:4,bi:-13,bo:-29,bt:6.5,nz:50,mo:79,mw:27,br:'#6d2f14'},
-  9:{w:85,jw:1.03,D:133,ew:20.5,eh:21,ex:42,tilt:0,bi:-19,bo:-23,bt:7.5,nz:54,mo:85,mw:18,br:'#2e1b12'},
-  11:{w:83,jw:1.1,D:140,ew:21,eh:17,ex:41,tilt:6,bi:-11,bo:-30,bt:8.5,nz:58,mo:89,mw:19,br:'#1a1a1a'}};
+  7:{w:91,jw:1.05,D:127,ew:20,eh:21,ex:44,tilt:4,bi:-13,bo:-27,bt:9,nz:51,mo:82,mw:19,br:'#1a1a1a'},
+  14:{w:88,jw:.88,D:138,ew:20,eh:17,ex:43,tilt:1,bi:-17,bo:-24,bt:7.5,nz:56,mo:88,mw:24,br:'#6b4a1f'},
+  4:{w:89,jw:1.02,D:130,ew:20,eh:17,ex:44,tilt:4,bi:-13,bo:-29,bt:6.5,nz:50,mo:79,mw:27,br:'#6d2f14'},
+  9:{w:85,jw:1.13,D:133,ew:20.5,eh:21,ex:42,tilt:0,bi:-19,bo:-23,bt:7.5,nz:54,mo:85,mw:18,br:'#2e1b12'},
+  11:{w:83,jw:1.18,D:140,ew:21,eh:17,ex:41,tilt:6,bi:-11,bo:-30,bt:8.5,nz:58,mo:89,mw:19,br:'#1a1a1a'}};
 for(const k in LOOKS){ const c=new THREE.Color(LOOKS[k].skin); c.r*=.76; c.g*=.63; c.b*=.54; LOOKS[k].skinS='#'+c.getHexString(); }
 const memo={}, once=(k,f)=>memo[k]||(memo[k]=f());
 function lathe(pts,seg,sx,sz){ if(pts[0][1]>pts[pts.length-1][1]) pts=pts.slice().reverse(); const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(Math.max(p[0],1e-4),p[1])),seg||16); g.scale(sx||1,1,sz||1); g.computeVertexNormals(); return g; }
@@ -893,8 +893,8 @@ const heroG=(()=>{   // geometría común: se crea una vez
   // frente: ancho de la cara según la altura (fracción ojos-barbilla): pómulo, ángulo de la mandíbula y barbilla, siempre en curva
   const CHEEK=[[0,1],[.2,1],[.38,.975],[.54,.91],[.67,.815],[.78,.69],[.87,.54],[.94,.385],[1,.24]];
   G.head=(y,id)=>once('head'+id+'/'+y,()=>{ const F=FACE[id], L=(a,b)=>a+(b-a)*y, W=L(F.w,94)/1000, D=L(F.D,113)/1000, jw=L(F.jw,.8), g=new THREE.SphereGeometry(1,44,34), p=g.attributes.position, uv=g.attributes.uv, cl=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
-    for(let i=0;i<p.count;i++){ const v=p.getY(i), a0=Math.atan2(p.getX(i),p.getZ(i)), a=a0-.36*Math.sin(a0), s=Math.sin(a), c=Math.cos(a), z0=c>0?.089*Math.pow(c,.8):.124*c; let Y, x, z;   // más vértices delante: nariz y barbilla
-      if(v>=0){ const R=Math.sqrt(Math.max(0,1-v*v)); Y=v*.112; x=W*s*R; z=z0*R; }
+    for(let i=0;i<p.count;i++){ const v=p.getY(i), a0=Math.atan2(p.getX(i),p.getZ(i)), a=a0-.36*Math.sin(a0), s=Math.sin(a), c=Math.cos(a), z0=c>0?(.089*Math.pow(c,.8)):.114*c; let Y, x, z;   // más vértices delante: nariz y barbilla
+      if(v>=0){ const R=Math.pow(Math.max(0,1-Math.pow(v,2.5)),.4); Y=v*.128; x=W*s*R; z=z0*R; }
       else if(v<-.9999){ x=0; Y=-D*.5; z=-.01; }   // bajo la barbilla la superficie sube hacia el cuello
       else { const u=-v; Y=-u*D*curve(JAW,z0*1000); const q=-Y/D, e=cl(q,.62,1), R=Math.pow(1-Math.pow(u,16),.4);
         x=W*s*R*(c>0||q>.45?1-(1-curve(CHEEK,q))*jw:1)*(c<0?1-.3*u*u*c*c:1); z=(z0-(c>0?L(.017,.008)*c*Math.pow(cl(q,.36,.95),1.2):0))*R*(c<0?1-.34*Math.pow(u,1.8)*-c:1); }
@@ -906,13 +906,13 @@ const heroG=(()=>{   // geometría común: se crea una vez
   // pelo: una base lisa y mechones grandes colocados uno a uno. Mechón = [az, el de la raíz, az, el, radio de la punta, ancho, vuelo, giro]
   // az en grados (0 = frente, + = izquierda del jugador, 180 = nuca) · el = altura sobre los ojos (90 = coronilla) · radio 1 = pegado al cráneo
   const HAIR={
-    7:{top:1.3,L:[[-6,76,-13,19,1.13,.062,.13,-6],[-30,72,-36,16,1.13,.058,.13,-5],[-54,66,-58,13,1.14,.054,.12],[16,76,9,21,1.13,.06,.13,8],[38,72,32,15,1.13,.058,.13,6],[60,64,57,14,1.14,.054,.12],
+    7:{top:1.3,L:[[-20,86,-46,56,1.24,.06,-.04],[25,86,40,58,1.24,.06,-.04],[-100,84,-110,54,1.25,.064,-.05],[110,84,116,54,1.25,.064,-.05],[180,84,176,56,1.24,.064,-.05],[-6,76,-13,19,1.13,.062,.13,-6],[-30,72,-36,16,1.13,.058,.13,-5],[-54,66,-58,13,1.14,.054,.12],[16,76,9,21,1.13,.06,.13,8],[38,72,32,15,1.13,.058,.13,6],[60,64,57,14,1.14,.054,.12],
       [-78,60,-80,9,1.14,.056,.09],[78,60,80,9,1.14,.056,.09],
-      [-28,80,-52,50,1.5,.078,-.3],[14,82,-6,60,1.5,.072,-.24],[44,80,44,46,1.46,.074,-.27],[-72,78,-82,42,1.52,.082,-.3],[84,78,82,44,1.54,.082,-.32],[-116,78,-118,40,1.5,.086,-.28],[124,78,122,42,1.52,.086,-.3],[-160,80,-158,44,1.5,.086,-.28],[166,80,164,42,1.5,.086,-.28],[-40,86,-150,72,1.5,.07,-.2],
+      [-28,72,-52,36,1.36,0.074,-0.1],[44,72,44,32,1.36,0.074,-0.1],[-72,72,-82,28,1.36,0.074,-0.1],[84,72,82,30,1.36,0.074,-0.1],[-116,72,-118,26,1.36,0.074,-0.1],[124,72,122,28,1.36,0.074,-0.1],[-160,72,-158,30,1.36,0.074,-0.1],[166,72,164,28,1.36,0.074,-0.1],
       [-98,56,-100,17,1.36,.074,-.16],[98,56,100,17,1.36,.074,-.16],[-124,50,-126,10,1.36,.076,-.14],[124,50,126,10,1.36,.076,-.14],[-148,48,-150,4,1.34,.078,-.12],[148,48,150,4,1.34,.078,-.12],[-172,46,-174,0,1.33,.078,-.12],[172,46,174,0,1.33,.078,-.12],
       [-122,16,-122,-16,1.1,.054,.05],[122,16,122,-16,1.1,.054,.05],[-142,12,-142,-32,1.09,.058,.06],[142,12,142,-32,1.09,.058,.06],[-164,10,-164,-36,1.08,.058,.06],[164,10,164,-36,1.08,.058,.06],[180,10,180,-38,1.08,.058,.06]]},
-    9:{top:1.3,L:[[-24,82,-6,9,1.15,.06,.15,8],[0,82,20,6,1.15,.062,.15,10],[26,78,44,8,1.15,.06,.14,8],[-46,76,-30,13,1.14,.058,.14,6],[-64,68,-54,6,1.15,.056,.12],[52,70,68,2,1.15,.054,.12],[-76,60,-75,-8,1.13,.046,.1],[80,60,82,-8,1.13,.046,.1],
-      [-24,82,-58,50,1.46,.08,-.26],[34,82,54,46,1.5,.08,-.3],[-78,78,-88,36,1.5,.084,-.28],[86,78,92,34,1.56,.086,-.32],[-122,78,-126,34,1.52,.088,-.28],[130,78,132,34,1.52,.088,-.28],[180,80,178,38,1.5,.088,-.26],[4,82,-14,66,1.44,.07,-.2],[20,88,64,66,1.66,.034,.0,30],
+    9:{top:1.3,L:[[-20,86,-44,54,1.24,.064,-.04],[34,86,52,52,1.26,.064,-.05],[-100,84,-108,52,1.26,.066,-.05],[104,84,112,52,1.27,.066,-.05],[180,84,176,54,1.25,.066,-.05],[-24,82,-6,9,1.15,.06,.15,8],[0,82,20,6,1.15,.062,.15,10],[26,78,44,8,1.15,.06,.14,8],[-46,76,-30,13,1.14,.058,.14,6],[-64,68,-54,6,1.15,.056,.12],[52,70,68,2,1.15,.054,.12],[-76,60,-75,-8,1.13,.046,.1],[80,60,82,-8,1.13,.046,.1],
+      [-24,72,-58,36,1.36,0.074,-0.1],[34,72,54,32,1.36,0.074,-0.1],[-78,72,-88,22,1.36,0.074,-0.1],[86,72,92,20,1.36,0.074,-0.1],[-122,72,-126,20,1.36,0.074,-0.1],[130,72,132,20,1.36,0.074,-0.1],[180,72,178,24,1.36,0.074,-0.1],[20,88,64,66,1.66,.034,.0,30],
       [-100,56,-103,10,1.36,.076,-.14],[100,56,103,10,1.36,.076,-.14],[-128,48,-131,2,1.36,.078,-.12],[128,48,131,2,1.36,.078,-.12],[-154,46,-157,-4,1.34,.08,-.12],[154,46,157,-4,1.34,.08,-.12],[180,44,180,-4,1.34,.08,-.12],
       [-120,14,-119,-28,1.14,.054,.04],[120,14,119,-28,1.14,.054,.04],[-140,8,-141,-42,1.16,.062,.02],[140,8,141,-42,1.16,.062,.02],[-162,8,-163,-46,1.14,.062,.02],[162,8,163,-46,1.14,.062,.02],[180,8,180,-46,1.14,.062,.02]]},
     11:{top:1.14,L:[[14,86,-8,2,1.13,.046,.16,10],[10,86,-30,12,1.15,.052,.17],[8,86,-52,2,1.15,.054,.17],[4,86,-72,-14,1.13,.052,.16],[18,86,34,14,1.15,.05,.17],[20,86,55,3,1.15,.054,.17],[24,86,74,-14,1.13,.052,.16],
@@ -920,24 +920,25 @@ const heroG=(()=>{   // geometría común: se crea una vez
       [-118,18,-118,-40,1.12,.05,.1],[118,18,118,-40,1.12,.05,.1],[-134,12,-136,-52,1.16,.056,.1],[134,12,136,-52,1.16,.056,.1],[-158,12,-160,-54,1.12,.058,.1],[158,12,160,-54,1.12,.058,.1],[180,12,180,-54,1.12,.058,.1]]},
     14:{top:1.32,L:[[-2,82,-22,19,1.2,.064,.2,-30],[-16,80,-46,15,1.24,.064,.18,-30],[-38,74,-66,8,1.26,.06,.12,-22],[4,82,24,20,1.2,.064,.2,30],[18,80,48,15,1.24,.064,.18,30],[40,74,67,8,1.26,.06,.12,22],[2,84,-6,30,1.18,.04,.16,26],
       [-76,62,-88,-6,1.16,.05,.1,16],[76,62,88,-6,1.16,.05,.1,-16],
-      [-26,84,-62,48,1.44,.08,-.12,-46],[28,84,60,50,1.46,.08,-.12,46],[0,86,-22,60,1.4,.07,-.08,44],[14,86,30,56,1.42,.07,-.08,-34],[-82,80,-100,42,1.46,.082,-.12,46],[82,80,100,42,1.46,.082,-.12,-46],[-128,80,-142,42,1.46,.084,-.12,-46],[128,80,142,42,1.46,.084,-.12,46],[176,80,186,44,1.46,.084,-.12,40],
+      [-26,72,-62,34,1.36,0.074,-0.1,-46],[28,72,60,36,1.36,0.074,-0.1,46],[-82,72,-100,28,1.36,0.074,-0.1,46],[82,72,100,28,1.36,0.074,-0.1,-46],[-128,72,-142,28,1.36,0.074,-0.1,-46],[128,72,142,28,1.36,0.074,-0.1,46],[176,72,186,30,1.36,0.074,-0.1,40],
       [-52,70,-84,30,1.34,.06,-.02,46],[52,70,84,30,1.34,.06,-.02,-46],[-20,74,-44,36,1.3,.052,.04,40],[22,74,46,36,1.3,.052,.04,-40],[-150,68,-168,26,1.36,.066,-.02,46],[150,68,168,26,1.36,.066,-.02,-46],[-108,68,-124,28,1.36,.066,-.02,-46],[108,68,124,28,1.36,.066,-.02,46],
-      [-88,56,-106,18,1.42,.074,-.06,-40],[88,56,106,18,1.42,.074,-.06,40],[-112,52,-130,10,1.4,.076,-.06,40],[112,52,130,10,1.4,.076,-.06,-40],[-138,50,-156,6,1.38,.078,-.06,-40],[138,50,156,6,1.38,.078,-.06,40],[168,50,184,8,1.38,.078,-.06,40],
+      [-88,56,-106,18,1.42,0.074,-0.06,-40],[88,56,106,18,1.42,0.074,-0.06,40],[-112,52,-130,10,1.4,0.076,-0.06,40],[112,52,130,10,1.4,0.076,-0.06,-40],[-138,50,-156,6,1.38,.078,-.06,-40],[138,50,156,6,1.38,.078,-.06,40],[168,50,184,8,1.38,.078,-.06,40],
       [-120,18,-124,-22,1.24,.058,.02,34],[120,18,124,-22,1.24,.058,.02,-34],[-140,14,-150,-34,1.22,.064,.02,-34],[140,14,150,-34,1.22,.064,.02,34],[-166,12,-176,-38,1.2,.064,.02,34],[166,12,176,-38,1.2,.064,.02,-34]]}};
-  const onSkull=(az,el,r)=>{ const a=az*Math.PI/180, e=el*Math.PI/180, c=Math.cos(e), k=Math.cos(a); return V3(Math.sin(a)*c*.095*r,Math.sin(e)*.112*r,k*c*(k>0?.09:.126)*r); };
+  // bóveda del cráneo con pelo, medida en las guías: 160 mm de los ojos a la coronilla, más ancha que la cara y redonda también por detrás
+  const onSkull=(az,el,r)=>{ const a=az*Math.PI/180, e=el*Math.PI/180, s=Math.sin(e), u=Math.max(0,s), c=Math.pow(Math.max(0,Math.cos(e)),1-.12*u), k=Math.cos(a), w=Math.min(1,u*2.6), rr=1+(r-1)*(r>1.2?.72:.9); return V3(Math.sin(a)*c*(.097+.019*w)*rr,s*(s>0?.146:.112)*rr,k*c*(k>0?.091+.008*w:.126+.014*w)*rr); };
   // mechón: tubo aplanado que nace dentro del pelo, se arquea y acaba en punta
-  function lock([a0,e0,a1,e1,r1,w,vu,tw],hk){ if(e1<0&&Math.abs(a1)>100&&Math.abs(a1)<137){ a1=a0=Math.sign(a1)*137; }   // detrás de la oreja, no encima
+  function lock([a0,e0,a1,e1,r1,w,vu,tw],hk){ if(e1>0&&e1<35) e1*=.79; if(e1<0&&Math.abs(a1)>100&&Math.abs(a1)<137){ a1=a0=Math.sign(a1)*137; }   // detrás de la oreja, no encima
     const T=7, R=6, P=[], I=[], am=(a0+a1)/2+(tw||0)*.55, em=(e0+e1)/2+4, A=onSkull(a0,e0,.93), B=onSkull(am,em,Math.max(1,r1*.97)+vu), C=onSkull(a1,e1,r1), o1=C.clone().setY(0).normalize(), q=t=>{ const p=A.clone().multiplyScalar((1-t)*(1-t)).addScaledVector(B,2*t*(1-t)).addScaledVector(C,t*t); if(hk){ const z=Math.pow(Math.max(0,t-.45)/.55,2); p.addScaledVector(o1,hk*z*.75); p.y+=hk*z*1.15; p.x+=Math.sign(tw||1)*o1.z*hk*z*.6; p.z-=Math.sign(tw||1)*o1.x*hk*z*.6; } return p; };
     for(let i=0;i<=T;i++){ const t=i/T, p=q(t), d=q(Math.min(1,t+.02)).sub(q(Math.max(0,t-.02))).normalize(), out=p.clone().normalize(), n=out.addScaledVector(d,-out.dot(d)).normalize(), s=new THREE.Vector3().crossVectors(d,n), W=w*.5*Math.pow(1-t,.8)*(.7+.75*Math.sin(Math.min(1,t*1.6+.2)*Math.PI*.5))+.0004;
       for(let k=0;k<R;k++){ const u=k/R*Math.PI*2; P.push(...p.clone().addScaledVector(s,Math.cos(u)*W).addScaledVector(n,Math.sin(u)*W*(Math.sin(u)>0?.42:.3)).toArray()); } }
     for(let i=0;i<T;i++) for(let k=0;k<R;k++){ const a=i*R+k, b=i*R+(k+1)%R, c=a+R, d=b+R; I.push(a,c,b,b,c,d); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setIndex(I); g.computeVertexNormals(); return g; }
   // luz de melena: las normales miran hacia fuera de la cabeza, así la sombra es una sola mancha limpia; el contorno sí sigue cada mechón
-  function sheen(g,k){ inkGeo(g); const p=g.attributes.position, n=g.attributes.normal, v=V3(0,0,0); for(let i=0;i<p.count;i++){ v.set(p.getX(i)/.0095,p.getY(i)/.0112-1,p.getZ(i)/.0098).normalize().multiplyScalar(k); v.x+=n.getX(i)*(1-k); v.y+=n.getY(i)*(1-k); v.z+=n.getZ(i)*(1-k); v.normalize(); n.setXYZ(i,v.x,v.y,v.z); } return g; }
-  const base=(top)=>{ const c=new THREE.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI*.575); c.rotateX(-.86); { const q=c.attributes.position; for(let i=0;i<q.count;i++) q.setXYZ(i,q.getX(i)*.0995,q.getY(i)*.1145,q.getZ(i)*(q.getZ(i)>0?.094:.1285)); } const p=c.attributes.position; for(let i=0;i<p.count;i++) if(p.getY(i)>.03){ const u=(p.getY(i)-.03)/.082, s=1+(top-1)*.45*Math.sin(Math.min(1,u*1.3)*Math.PI*.5); p.setXYZ(i,p.getX(i)*s,.03+(p.getY(i)-.03)*(1+(top-1)*1.5),p.getZ(i)*(p.getZ(i)>0?1:s)); } c.computeVertexNormals(); return c; };
-  G.hair=id=>once('pelo'+id,()=>{ if(id===4) return sheen(base(1.02),.9); const H=HAIR[id]; return sheen(mergeG([base(H.top),...H.L.map((l,i)=>id!==14?lock(l):i<9?lock(l):lock([l[0],l[1],l[2],l[3]-4,1+(l[4]-1)*.62,l[5]*.86,l[6]+.13,l[7]],.013))]),.8); });
+  function sheen(g,k){ inkGeo(g); const p=g.attributes.position, n=g.attributes.normal, v=V3(0,0,0); for(let i=0;i<p.count;i++){ v.set(p.getX(i)/.0108,p.getY(i)/.0145-1.5,(p.getZ(i)+.018)/.0118).normalize().multiplyScalar(k); v.x+=n.getX(i)*(1-k); v.y+=n.getY(i)*(1-k); v.z+=n.getZ(i)*(1-k); v.normalize(); n.setXYZ(i,v.x,v.y,v.z); } return g; }
+  const base=k=>{ const g=new THREE.SphereGeometry(1,32,20,0,Math.PI*2,0,Math.PI*.575); g.rotateX(-.7); const p=g.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), v=onSkull(Math.atan2(x,z)*180/Math.PI,Math.asin(Math.max(-1,Math.min(1,y)))*180/Math.PI,k); p.setXYZ(i,v.x,v.y,v.z); } g.computeVertexNormals(); return g; };
+  G.hair=id=>once('pelo'+id,()=>{ if(id===4) return sheen(base(.965),.9); const H=HAIR[id]; return sheen(mergeG([base(1.04),...H.L.map((l,i)=>id!==14?lock(l):i<9?lock(l):lock([l[0],l[1],l[2],l[3]-4,1+(l[4]-1)*.62,l[5]*.86,l[6]+.13,l[7]],.013))]),.8); });
   // rapado: pelusa corta en todo el contorno, sin línea negra
-  G.fuzz=()=>once('pelusa',()=>{ let a=5; const rnd=()=>{ a=(a*16807)%2147483647; return a/2147483647; }, L=[]; for(let e=88;e>8;e-=8){ const n=Math.max(5,Math.round(Math.cos(e*Math.PI/180)*30)); for(let i=0;i<n;i++){ const az=(i+rnd()*.7)/n*360, f=Math.cos(az*Math.PI/180); if(f>0&&e<34+f*12) continue; L.push(lock([az,e+3,az+(rnd()-.5)*10,e-3+rnd()*4,1.15+rnd()*.03,.017,.03])); } } return sheen(mergeG(L),1); });
+  G.fuzz=()=>once('pelusa',()=>{ let a=5; const rnd=()=>{ a=(a*16807)%2147483647; return a/2147483647; }, L=[]; for(let e=88;e>8;e-=8){ const n=Math.max(5,Math.round(Math.cos(e*Math.PI/180)*30)); for(let i=0;i<n;i++){ const az=(i+rnd()*.7)/n*360, f=Math.cos(az*Math.PI/180); if(f>0&&e<26+f*9) continue; L.push(lock([az,e+3,az+(rnd()-.5)*10,e-3+rnd()*4,1.065+rnd()*.025,.015,.0])); } } return sheen(mergeG(L),1); });
   G.ear=new THREE.SphereGeometry(1,10,8); G.ear.scale(.013,.034,.021); G.ear.rotateX(-.18); G.earIn=new THREE.SphereGeometry(1,8,6); G.earIn.scale(.008,.022,.012); G.earIn.rotateX(-.18);
   G.neck=new THREE.CylinderGeometry(.049,.055,.17,20); G.neckS=new THREE.CylinderGeometry(.0505,.0535,.1,32); { const p=G.neckS.attributes.position; for(let i=0;i<p.count;i++) p.setY(i,p.getY(i)>0?.075:.05-.112*Math.pow(Math.max(0,(p.getZ(i)+.054)/.108),1.5)); G.neckS.computeVertexNormals(); }   // sombra de la mandíbula: curva, de la nuca a la garganta
   G.torso=b=>once('torso'+b.y,()=>{ const T=[[.155,-.03],[.168,.0],[.163,.08],[.158,.16],[.168,.25],[.186,.33],[.196,.385],[.186,.425],[.15,.462],[.1,.49],[.062,.505]]; return lathe(T.map(([x,y])=>{ const k=clamp((y-.08)/.3,0,1); return [y>.45?x:x*(b.wst+(b.sho-b.wst)*k),y]; }),28,1,.66); });
@@ -1004,7 +1005,7 @@ function makeHero(n,cat){
   const seg=()=>{ const g=new THREE.Group(); rig.add(g); return g; };
   const f={root,rig,B,hero:true,ph:0,lx:0,ly:0,t:0,shotT:9,nk:0,off:.47,hip:seg(),torso:seg(),head:seg(),stick:seg(),legs:[],arms:[],p:null};
   m(f.hip,G.hip,C.kit); m(f.torso,G.torso(B),once('shirt'+n,()=>Toon({map:heroShirt(C)}))); m(f.torso,G.neck,C.skin).position.set(0,.55,-.016); m(f.torso,G.neckS,C.skinS,no).position.set(0,.58,-.016);
-  m(f.head,G.head(B.y,C.id),once('face'+n+'/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(f.head,G.hair(C.id),C.hair); if(C.id===4) m(f.head,G.fuzz(),C.hair,no); for(const s of [-1,1]){ const e=V3(s*(FACE[C.id].w*(1-B.y)+94*B.y)/1000,-.018,-.043); m(f.head,G.ear,C.skin).position.copy(e); m(f.head,G.earIn,C.skinS,no).position.set(e.x+s*.0065,e.y+.002,e.z+.003); }
+  m(f.head,G.head(B.y,C.id),once('face'+n+'/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(f.head,G.hair(C.id),C.hair); if(C.id===4) m(f.head,G.fuzz(),C.hair,no); for(const s of [-1,1]){ const e=V3(s*((FACE[C.id].w*(1-B.y)+94*B.y)/1000+.007),-.018,-.036); m(f.head,G.ear,C.skin).position.copy(e); f.head.children[f.head.children.length-1].rotation.y=-s*.55; { const o=m(f.head,G.earIn,C.skinS,no); o.position.set(e.x+s*.0075,e.y+.002,e.z+.0085); o.rotation.y=-s*.55; } }
   for(const s of [1,-1]){   // 1 = izquierda del jugador (+x), -1 = derecha
     const th=seg(), sh=seg(), ft=seg(); m(th,G.thigh,C.skin); m(th,G.short,once('short'+n+s,()=>{ const t=heroShort(C,s>0); t.wrapS=THREE.RepeatWrapping; t.offset.x=.5; return Toon({map:t}); })); m(sh,G.knee,C.pad); m(sh,G.pad,C.pads); m(sh,G.sock,C.sock); m(sh,G.sockT,C.trim,no); if(C.bands>1) m(sh,G.sockT,C.trim,no).position.y=-.05;
     m(ft,G.boot,C.boot).position.y=.072; m(ft,G.plate,C.metal).position.set(0,.062,.04); for(let i=0;i<4;i++) { const l=m(ft,G.lace,C.trim,no); l.position.set(0,.205-i*.018,.036+i*.018); l.rotation.set(-.7,0,i%2?.16:-.16); }
@@ -1029,7 +1030,7 @@ function mix(a,b,k){ for(const i in b){ if(Array.isArray(b[i])||typeof b[i]==='o
 function applyHero(f){ const p=f.p, B=f.B, L0=LEG[0]*B.leg, L1=LEG[1]*B.leg, A0=ARM[0]*B.arm, A1=ARM[1]*B.arm, low1=.915-(.17+.745*B.leg)+.45*(1-B.tor), K=B.thk;
   const hip=V3(p.hx,.17+(p.hy-.17)*B.leg,p.hz), e=new THREE.Euler(p.lean,p.twist,p.side,'YXZ'), q=new THREE.Quaternion().setFromEuler(e), at=(x,y,z)=>V3(x,y,z).applyQuaternion(q).add(hip);
   f.torso.position.copy(at(0,.045,0)); f.torso.quaternion.copy(q); f.torso.scale.set(1,B.tor,1+.05*B.y); f.hip.scale.set(B.wst,1,B.wst); f.hip.position.copy(hip); f.hip.quaternion.setFromEuler(new THREE.Euler(p.lean*.55,p.twist*.3,p.side*.4,'YXZ'));
-  f.head.position.copy(at(0,1.79-.155*B.hd-(.17+.745*B.leg),.025)); f.head.scale.setScalar(1.02*B.hd); f.head.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p.look[0],p.look[1]-p.twist,-p.side*.7,'YXZ')));
+  f.head.position.copy(at(0,1.785-.15*(1+(B.hd-1)*.82)-(.17+.745*B.leg),.025)); f.head.scale.setScalar(1+(B.hd-1)*.82); f.head.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p.look[0],p.look[1]-p.twist,-p.side*.7,'YXZ')));
   const hq=f.hip.quaternion;
   f.legs.forEach((l,i)=>{ const [x,y,z,yaw,tip]=p.F[i], a=V3(l.s*.088*(.5+.5*B.wst),-.03,0).applyQuaternion(hq).add(hip), fr=V3(Math.sin(yaw),0,Math.cos(yaw)), an=V3(x,y+.17,z).addScaledVector(fr,-.012); const r=bend(a,an,L0,L1,fr.clone().add(V3(l.s*.12,0,.25)));
     aimSeg(l.th,a,r.j,fr); aimSeg(l.sh,r.j,r.e,fr); l.th.scale.set(.5+.5*K,B.leg,.5+.5*K); l.sh.scale.set(K,B.leg,K); l.ft.position.copy(r.e).addScaledVector(fr,.012); l.ft.position.y-=.17; l.ft.quaternion.setFromEuler(new THREE.Euler(tip,yaw,0,'YXZ')); });
