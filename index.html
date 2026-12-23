@@ -1634,6 +1634,9 @@ const SND=(()=>{
     red:t=>{ R(t,3800,.3,.24,{f2:1500,q:.6,a:.02}); R(t+.07,2200,.25,.12,{q:.7}); }, robo:t=>{ F.stickP(t,.9); T(t+.05,420,.25,.14,{w:'square',f2:150,lp:1200}); },
     gol:t=>{ for(const f of [233,294,349]) T(t+.08,f,1.35,.1,{w:'sawtooth',lp:1500,a:.03});   // el público celebra durante toda la animación: rugido, voces y palmas
       const p={p:1}; R(t,800,4.6,.42,{f2:1050,q:.6,a:.16,...p}); R(t+.1,1900,4,.13,{q:.8,a:.3,...p}); for(const [q,f,g] of [[.05,300,390],[1.7,330,400],[3.1,310,370]]) coro(t+q,f,g,1.5,.3,1500,0,1); for(let i=0;i<9;i++) for(let k=0;k<4;k++) R(t+1.1+i*.4+Math.random()*.05,1300+Math.random()*900,.05,.17,{q:1.1,...p}); },
+    uy:t=>{ const p={p:1};   // «¡uyyyy!»: la «u» se abre en «i» y baja; luego, unas palmas de ánimo
+      for(let i=0;i<10;i++){ const q=t+.05+Math.random()*.12, f=(i%3?290:200)*(.93+Math.random()*.14), d=1.35+Math.random()*.35; T(q,f,d,.075,{w:'sawtooth',f2:f*.68,lp:520,a:.08,vb:5,...p}); T(q+.28,f*.97,d-.28,.05,{w:'sawtooth',f2:f*.68,lp:480,lp2:2700,q:3,a:.3,vb:5,...p}); }
+      R(t+.05,480,1.5,.1,{f2:900,q:1,a:.15,...p}); for(let i=0;i<5;i++) for(let k=0;k<3;k++) R(t+1.75+i*.3+Math.random()*.05,1300+Math.random()*900,.05,.13,{q:1.1,...p}); },
     abucheo:t=>{ const p={p:1}; for(const [q,f,g,d] of [[.1,172,142,1.9],[.45,150,128,2],[1.7,165,132,1.7],[2.3,140,118,1.5]]) coro(t+q,f,g,d,.42,430,0,1); R(t+.1,330,3.4,.2,{f2:260,q:1.2,a:.25,...p}); for(const [q,f] of [[.6,2100],[1.5,1850],[2.5,2250]]) T(t+q,f,.5,.045,{f2:f*.72,vb:9,va:60,a:.03,...p}); },   // «buuu» y silbidos
     lento:t=>{ T(t,190,.55,.2,{f2:58}); R(t,1400,.5,.1,{f2:220,q:1.5}); }, latido:t=>{ T(t,62,.13,.55,{f2:44,a:.01}); T(t+.17,56,.15,.4,{f2:40,a:.01}); }, pica:t=>{ T(t,520,.09,.14,{w:'square',lp:2500}); T(t+.09,780,.16,.14,{w:'square',lp:2500}); },
     estrella:(t,n=0)=>{ const f=[880,1109,1480][n]; T(t,f,.5,.17); T(t,f*2.01,.35,.07); T(t+.05,f*3,.2,.03); }, sube:t=>mel(t,.11,[[67,1],[71,1],[74,1],[79,3]],{w:'triangle'},.17), pierde:t=>{ [233,220,208,185].forEach((f,i)=>T(t+i*.24,f,i<3?.22:.75,.15,{w:'sawtooth',lp:900,vb:i<3?0:6,va:7,a:.02})); },
@@ -1788,7 +1791,7 @@ function showAim(){
   chip.innerHTML=`<span class="r"><b>${kmh} km/h</b>${out?'<span class="w">Fuera</span>':`<span>${aim.th>.14?_('A {0} m',lang==='en'?aim.th.toFixed(1):aim.th.toFixed(1).replace('.',',')):_('Raso')}</span>`}</span><span class="g"><i style="width:${Math.round(12+aim.pw*88)}%"></i></span>`;
   chip.style.display='block';
 }
-function finSon(goal,msg){ sfx(goal?'red':robo()?'robo':'toque'); if(goal){ sfx('gol'); vibra([60,40,60,40,200]); } else { sfx('abucheo'); vibra(robo()?[90,40,40]:[120]); } }
+function finSon(goal,msg){ sfx(goal?'red':robo()?'robo':'toque'); if(goal){ sfx('gol'); vibra([60,40,60,40,200]); } else { sfx(S.lv.c>=4?'abucheo':'uy'); vibra(robo()?[90,40,40]:[120]); } }
 // cada animación suena cuando la cámara llega a ella
 function animSon(){ const g=S.result.goal, t=finS(), a=S.anim; if(S.son<1&&t>=(g?.35:robo()?.3:.05)){ S.son=1; sfx(g?FEST[a.h][0]:robo()?PENA[a.p][0]:GANA[a.g][0]); } if(S.son<2&&!robo()&&t>=(g?TG-.25:TF)){ S.son=2; SND.calla(); sfx(g?DERROTA[a.d][0]:PENA[a.p][0]); }
   if(t>.8&&!S.tip){ S.tip=1; $('read').textContent=_('Toca para seguir'); } }
@@ -2130,7 +2133,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=home);
 $('bRules').onclick=()=>show('ovRules');
 try{ $('fb').value=localStorage.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{localStorage.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
-const VER='36';
+const VER='37';
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
