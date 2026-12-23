@@ -863,17 +863,19 @@ const AGES=[
   {hd:1.02,leg:1,tor:.97,arm:.975,sho:.96,wst:.97,thk:.96,y:.12},
   {hd:1,leg:1,tor:1,arm:1,sho:1.02,wst:1,thk:1,y:0}];
 // Reparto: el héroe y los cuatro defensas. Mismo cuerpo; cambian equipación, pelo, cara y dorsal.
-const DARK='#7d2413', COAL='#2b2927';   // COAL: protecciones y patines, negros en todos los jugadores
+const COAL='#2b2927';   // COAL: protecciones y patines, negros en todos los jugadores
 const LOOKS={
   7:{id:7,n:7,...HC,short:HC.kit,sock:HC.kit,glove:COAL,boot:COAL,pads:COAL,bands:1,eye:'#1a1a1a'},
   14:{id:14,n:14,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:COAL,boot:COAL,pads:COAL,bands:2,skin:'#edc49a',hair:'#b58d4c',eye:'#6e4a22',stubble:1},
   4:{id:4,n:4,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:COAL,boot:COAL,pads:COAL,bands:1,skin:'#efc8a2',hair:'#a5532c',eye:'#3a3230',freckles:1,smirk:1},
-  9:{id:9,n:9,...HC,kit:'#d0391b',short:DARK,sock:DARK,glove:COAL,boot:COAL,pads:COAL,bands:1,skin:'#e2ad7e',hair:'#54382a',eye:'#4a2f22'},
-  11:{id:11,n:11,...HC,kit:'#d0391b',short:'#d0391b',sock:COAL,glove:COAL,boot:COAL,pads:COAL,bands:2,skin:'#d9a271',hair:'#292524',eye:'#3a2418'}};
+  9:{id:9,n:9,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:COAL,boot:COAL,pads:COAL,bands:1,skin:'#e2ad7e',hair:'#54382a',eye:'#4a2f22'},
+  11:{id:11,n:11,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:COAL,boot:COAL,pads:COAL,bands:2,skin:'#d9a271',hair:'#292524',eye:'#3a2418'}};
+LOOKS[1]={id:1,n:1,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:COAL,boot:COAL,pads:COAL,bands:1,skin:'#e2ad7e',hair:'#3a2d26',eye:'#3a3230',stubble:1,plain:1};
 const DEFS=[14,4,9,11];
 // Rasgos medidos en las guías, en milímetros desde la línea de los ojos. w ancho de cara · jw afilado de la mandíbula (menos = más cuadrada) · D ojos-barbilla
 // ew,eh ojo · tilt caída del ojo · bi,bo cejas (extremo interior y exterior) · bt grosor · nz nariz · mo boca · mw media boca · br color de ceja
 const FACE={
+  1:{w:89,jw:.95,D:131,ew:20,eh:18,ex:43,tilt:3,bi:-14,bo:-26,bt:8,nz:54,mo:85,mw:20,br:'#241a16'},
   7:{w:91,jw:1.05,D:127,ew:20,eh:21,ex:44,tilt:4,bi:-13,bo:-27,bt:9,nz:51,mo:82,mw:19,br:'#1a1a1a'},
   14:{w:88,jw:.88,D:138,ew:20,eh:17,ex:43,tilt:1,bi:-17,bo:-24,bt:7.5,nz:56,mo:88,mw:24,br:'#6b4a1f'},
   4:{w:89,jw:1.02,D:130,ew:20,eh:17,ex:44,tilt:4,bi:-13,bo:-29,bt:6.5,nz:50,mo:79,mw:27,br:'#6d2f14'},
@@ -986,7 +988,7 @@ function heroShirt(C){ return tex(1024,512,(g,w,h)=>{ g.fillStyle=C.kit; g.fillR
   for(const x of [0,w]){ g.fillStyle=C.trim; g.beginPath(); g.moveTo(x-104,0); g.lineTo(x,128); g.lineTo(x+104,0); g.fill(); g.fillStyle=C.skin; g.beginPath(); g.moveTo(x-74,0); g.lineTo(x,92); g.lineTo(x+74,0); g.fill(); }
   g.fillStyle=C.trim; { const x=w-118, y=172; g.beginPath(); g.moveTo(x-24,y-20); g.lineTo(x,y-8); g.lineTo(x+24,y-20); g.lineTo(x+15,y+8); g.lineTo(x,y+26); g.lineTo(x-15,y+8); g.fill(); g.fillStyle=C.kit; g.beginPath(); g.moveTo(x-13,y-6); g.lineTo(x,y+8); g.lineTo(x+13,y-6); g.lineTo(x,y+17); g.fill(); }
   g.font='800 196px Kanit,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=C.trim; g.save(); g.translate(w/2,232); g.scale(.92,1); g.fillText(C.n,0,0); g.restore(); }); }
-const heroShort=(C,left)=>tex(512,256,(g,w,h)=>{ g.fillStyle=C.short; g.fillRect(0,0,w,h); const s=left?w*.75:w*.25; g.fillStyle=C.trim; g.fillRect(s-24,0,48,h); g.fillRect(0,h-13,w,13); if(left){ g.font=(C.n>9?'800 58px':'800 70px')+' Kanit,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(C.n,w*.56,h*.54); } });
+const heroShort=(C,left)=>tex(512,256,(g,w,h)=>{ g.fillStyle=C.short; g.fillRect(0,0,w,h); const s=left?w*.75:w*.25; g.fillStyle=C.trim; g.fillRect(s-24,0,48,h); g.fillRect(0,h-13,w,13); if(left&&!C.plain){ g.font=(C.n>9?'800 58px':'800 70px')+' Kanit,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(C.n,w*.56,h*.54); } });
 const LEG=[.4,.385], ARM=[.275,.262];
 // Cada segmento se funde en una sola malla con color por vértice y un solo contorno: de casi 200 dibujos por jugador a unos 30.
 const toonVC=Toon({vertexColors:true});
@@ -1068,26 +1070,82 @@ function poseRival(f,r,c,dt0){
   if(!end){ const tilt=clamp(lat*.05,-.3,.3); P.side+=tilt*.6; P.hx-=tilt*.12; }
   if(!f.p) f.p=cpy(P); else mix(f.p,P,1-Math.exp(-dt*sm)); applyHero(f);
 }
+
+// ---------- portero: se dibuja sobre los mismos puntos con los que la física para la bola ----------
+const gkG=(()=>{ const G={}, box=(w,h,d,b,r)=>{ const s=new THREE.Shape(), x=w/2-b, y=h/2-b, q=r; s.moveTo(-x+q,-y); s.lineTo(x-q,-y); s.quadraticCurveTo(x,-y,x,-y+q); s.lineTo(x,y-q); s.quadraticCurveTo(x,y,x-q,y); s.lineTo(-x+q,y); s.quadraticCurveTo(-x,y,-x,y-q); s.lineTo(-x,-y+q); s.quadraticCurveTo(-x,-y,-x+q,-y); const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:4}); g.translate(0,0,-(d-2*b)/2); return g; }, at=(g,x,y,z,rx,ry,rz)=>{ if(rx) g.rotateX(rx); if(ry) g.rotateY(ry); if(rz) g.rotateZ(rz); g.translate(x,y,z); return g; };
+  // guarda: nace en la rodilla y baja .5 hasta el tobillo; placa de rodilla, canto exterior y tres nervios
+  G.pad=mergeG([at(box(.23,.42,.085,.016,.03),0,-.3,.06),at(box(.225,.165,.1,.02,.03),0,.0,.062,-.12)]);
+  G.rib=mergeG([-.2,-.28,-.36].map(y=>at(box(.125,.03,.024,.008,.008),0,y,.106)));
+  G.wing=mergeG([-1,1].map(s=>at(box(.03,.4,.12,.01,.012),s*.105,-.28,.012)));
+  G.calf=lathe([[.056,.04],[.062,-.1],[.06,-.2],[.048,-.34],[.044,-.44]],14);
+  G.strap=mergeG([-.08,-.2,-.33].map(y=>{ const g=new THREE.CylinderGeometry(.068,.068,.03,14,1,true); g.translate(0,y,0); return g; }));
+  G.thigh=lathe([[.07,-.18],[.074,-.3],[.068,-.42]],14);
+  G.shoulder=new THREE.SphereGeometry(1,14,10); G.shoulder.scale(.088,.07,.088); G.shoulder.translate(0,.0,0);
+  G.upper=lathe([[.066,.03],[.07,-.05],[.074,-.16],[.078,-.2],[.055,-.2]],16);
+  G.elbow=mergeG([at(lathe([[.062,.075],[.074,.065],[.077,-.0],[.074,-.075],[.06,-.085]],14),0,0,0),at(box(.11,.13,.05,.016,.025),0,.0,-.062)]);
+  G.fore=lathe([[.054,.0],[.058,-.08],[.05,-.2],[.046,-.27]],14);
+  // guante de parar: palma ancha y plana, pulgar y puño; centrado en la mano
+  G.mitt=mergeG([at(box(.215,.215,.075,.022,.05),0,.055,0),at(box(.075,.15,.06,.02,.03),-.125,.02,.008,0,0,.42),at(box(.17,.12,.105,.02,.03),0,-.105,-.004)]);
+  G.mittL=mergeG([at(box(.15,.012,.02,.004,.004),0,.012,.04),at(box(.17,.014,.02,.004,.004),0,-.043,.05)]);
+  // guante del stick: placa sobre el dorso y dedos cerrados
+  G.block=mergeG([at(box(.15,.19,.075,.02,.03),0,.0,.045),at(new THREE.SphereGeometry(.062,12,10),0,0,-.01),at(box(.12,.09,.1,.018,.025),0,.12,.01)]);
+  G.shaft=new THREE.CylinderGeometry(1,1,1,10);
+  { const c=new THREE.CatmullRomCurve3([[-.17,.008,0],[-.12,.0,0],[-.07,-.003,0],[-.01,-.004,0],[.06,-.002,.004],[.125,.018,.012],[.155,.05,.018]].map(p=>V3(...p)),false,'catmullrom',.4), t=new THREE.TubeGeometry(c,24,.024,8,false); t.scale(1,1,.8); const a=new THREE.SphereGeometry(.024,8,6), b=a.clone(); a.translate(-.17,.008,0); b.translate(.155,.05,.0144); G.blade=mergeG([t,a,b]); }
+  // casco: concha con abertura para la cara, mentonera, respiraderos y rejilla
+  const shell=(K,T,a0,a1,lo,hi,N,R)=>{ const P=[], I=[]; for(let q=0;q<=R;q++) for(let i=0;i<=N;i++){ const v=T(a0+(a1-a0)*i/N,q/R); P.push(v.x,v.y,v.z); } for(let q=0;q<R;q++) for(let i=0;i<N;i++){ const a=q*(N+1)+i, b=a+1, c=a+N+1, d=c+1; I.push(a,c,b,b,c,d); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setIndex(I); g.computeVertexNormals(); return g; };
+  const E=[[0,42],[30,44],[46,34],[56,4],[62,-50],[72,-84],[90,-88],[120,-74],[150,-66],[180,-64]], ED=az=>{ const T=E, x=Math.abs(az); for(let i=1;i<T.length;i++) if(x<=T[i][0]){ const t=(x-T[i-1][0])/(T[i][0]-T[i-1][0]), s=t*t*(3-2*t); return T[i-1][1]+(T[i][1]-T[i-1][1])*s; } return -64; };
+  const hel=(az,Y,k)=>{ const a=az*Math.PI/180, y=Y/1000, s=y>0?Math.min(1,y/.152):y/.2, c=Math.pow(Math.max(0,1-Math.pow(Math.abs(s),2.3)),1/2.3), z=Math.cos(a); return V3(Math.sin(a)*c*.112*k,y*(y>0?k:1),z*c*(z>0?.108:.134)*k); };
+  G.shell=shell(0,(az,t)=>{ const lo=ED(az), last=t>.96, u=Math.min(1,t/.94), th=Math.asin(Math.max(-.6,Math.min(1,lo/152))), e=Math.PI/2-(Math.PI/2-th)*u, Y=152*Math.sin(e); return hel(az,lo<0&&Y<0?lo*Y/Math.min(-1e-3,152*Math.sin(th)):Y,last?.93:1); },-180,180,0,0,64,18);
+  const chin=(az,t)=>{ const a=az*Math.PI/180, w=[[0,.094,.112],[.35,.086,.122],[.7,.064,.12],[1,.03,.1]], i=Math.min(2,Math.floor(t*2.999)), q=t<1?(t-w[i][0])/(w[i+1][0]-w[i][0]):1, m=[0,1,2].map(k=>w[i][k]+(w[i+1][k]-w[i][k])*Math.max(0,Math.min(1,q))); return V3(Math.sin(a)*m[1],-.062-.098*t-.012*Math.cos(a)*t,Math.cos(a)*m[2]-.012); };
+  G.chin=shell(0,chin,-74,74,0,0,24,8);
+  { const L=[], disc=(az,Y,w,h2,rot)=>{ const c=hel(az,Y,1.012), n=c.clone(); n.y*=.75; n.normalize(); const g=new THREE.SphereGeometry(1,10,6); g.scale(w,h2,.006); g.rotateZ(rot||0); const x=new THREE.Vector3().crossVectors(V3(0,1,0),n).normalize(), y=new THREE.Vector3().crossVectors(n,x); g.applyMatrix4(new THREE.Matrix4().makeBasis(x,y,n).setPosition(c)); L.push(g); };
+    [-1,1].forEach(s=>{ disc(s*16,92,.009,.02,s*.3); disc(s*40,74,.01,.017,s*.5); disc(s*52,112,.01,.019,s*.4); disc(s*78,58,.011,.022,-s*.3); disc(s*80,4,.014,.024,0); disc(s*104,92,.012,.02,s*.3); disc(s*128,44,.013,.024,0); disc(s*150,96,.011,.02,0); disc(s*158,10,.014,.018,0); });
+    [-1,1].forEach(s=>{ const c=V3(s*.034,-.118,.105), g=new THREE.SphereGeometry(1,8,6); g.scale(.008,.013,.006); g.translate(c.x,c.y,c.z); L.push(g); }); G.vents=mergeG(L); }
+  { const L=[], bar=P=>L.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),14,.0032,5,false)), fz=(x,Y)=>.128-Math.pow(Math.abs(x)/.1,2.4)*.062-(Y<-.03?(-Y-.03)*.12:0);
+    for(const [Y,w] of [[.03,.09],[-.012,.098],[-.044,.096],[-.07,.09]]) bar([-1,-.6,-.2,.2,.6,1].map(t=>V3(t*w,Y,fz(t*w,Y))));
+    for(const x of [-.066,-.024,.024,.066]) bar([.044,.01,-.03,-.075].map(Y=>V3(x*(1-(Y<-.03?.12:0)),Y,fz(x,Y)+.003))); G.cage=mergeG(L); }
+  return G; })();
+function makeKeeper(){
+  const c0=clamp(S.lv?S.lv.c:7,0,7), B=AGES[c0], C=LOOKS[1], G=heroG, Q=gkG, root=new THREE.Group(), no={flat:true};
+  const m=(p,g,mat,o)=>{ const x=new THREE.Mesh(g,typeof mat==='string'?M(mat):mat); if(o) Object.assign(x.userData,o); p.add(x); return x; }, seg=()=>{ const g=new THREE.Group(); root.add(g); return g; };
+  const k={root,B,hip:seg(),torso:seg(),head:seg(),legs:[],arms:[],mitt:seg(),block:seg(),shaft:seg(),blade:seg()};
+  m(k.hip,G.hip,C.kit); m(k.torso,G.torso(B),once('shirt1',()=>Toon({map:heroShirt(C)}))); m(k.torso,G.neck,C.skin).position.set(0,.54,-.01);
+  m(k.head,G.head(B.y,1),once('face1/'+B.y,()=>Toon({map:heroFace(B.y,C)}))); m(k.head,Q.shell,C.trim); m(k.head,Q.chin,C.trim); m(k.head,Q.vents,COAL,no); m(k.head,Q.cage,'#1a1a1a',no);
+  for(const s of [1,-1]){ const th=seg(), sh=seg(), ft=seg(); m(th,Q.thigh,COAL); m(th,G.short,once('short1'+s,()=>{ const t=heroShort(C,s>0); t.wrapS=THREE.RepeatWrapping; t.offset.x=.5; return Toon({map:t}); }));
+    m(sh,Q.calf,C.sock); m(sh,Q.strap,COAL,no); m(sh,Q.wing,COAL); m(sh,Q.pad,COAL); m(sh,Q.rib,COAL);
+    m(ft,G.boot,COAL).position.y=.072; m(ft,G.plate,C.metal).position.set(0,.062,.04); for(const z of [-.03,.11]){ m(ft,G.truck,C.metal,no).position.set(0,.045,z); for(const x of [-.042,.042]){ m(ft,G.wheel,C.wood).position.set(x,.031,z); m(ft,G.hub,C.metal,no).position.set(x,.031,z); } }
+    k.legs.push({s,th,sh,ft});
+    const ua=seg(), fa=seg(); m(ua,Q.upper,C.kit); m(ua,Q.shoulder,C.kit); m(fa,Q.fore,C.kit); m(fa,Q.elbow,COAL); k.arms.push({s,ua,fa}); }
+  m(k.mitt,Q.mitt,COAL); m(k.mitt,Q.mittL,'#4a4642',no); m(k.block,Q.block,COAL);
+  { const s=m(k.shaft,Q.shaft,C.wood); s.scale.set(.0165,1,.021); s.position.y=-.5; const t=m(k.shaft,Q.shaft,COAL,no); t.scale.set(.02,.32,.0245); t.position.y=-.16; } m(k.blade,Q.blade,C.wood);
+  root.children.slice().forEach((g,i)=>bake(g,'portero/'+B.y+'/'+i,g===k.head)); scene.add(root); return k;
+}
+function poseKeeper(){
+  const g=S.gk, k=figs.gk, c=g.cur, v=a=>V3(a[0],a[1],a[2]), H=v(c.H), N=v(c.N), up=N.clone().sub(H), L=up.length(); up.normalize();
+  k.root.position.set(g.x,0,g.y); k.root.rotation.y=g.face;
+  // tronco inclinado de cadera a cuello; el cuerpo gira un poco hacia donde se estira
+  const F0=V3(0,0,1), y=up, z=F0.clone().addScaledVector(y,-F0.dot(y)).normalize(), x=new THREE.Vector3().crossVectors(y,z), q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+  k.torso.position.copy(H).addScaledVector(up,.02); k.torso.quaternion.copy(q); k.torso.scale.set(1.16,L/.5,1.22); k.hip.position.copy(H); k.hip.quaternion.copy(q); k.hip.scale.set(1.14,1,1.14);
+  // la cabeza se queda más derecha que el tronco y mira a la bola
+  const b=S.ball, hp=N.clone().addScaledVector(up,.17), hs=1.03*Math.min(1.14,1+(k.B.hd-1)*.4); k.head.position.copy(hp); k.head.scale.setScalar(hs); const dy=clamp((b.z*1.1-hp.y*.8*(S.lv.sc||1))/Math.max(1.5,hyp(b.x-g.x,b.y-g.y)),-.35,.35);
+  k.head.quaternion.setFromEuler(new THREE.Euler(-dy*.7+.06,0,clamp(-(N.x-H.x)*.9,-.45,.45),'YXZ'));
+  k.legs.forEach(l=>{ const K=v(l.s>0?c.KL:c.KR), F=v(l.s>0?c.FL:c.FR), a=H.clone().add(V3(l.s*.1,0,0)), tl=a.distanceTo(K), d=F.clone().sub(K), sl=d.length(); d.normalize();
+    const back=clamp((-d.z-.35)/.4,0,1), side=clamp((Math.abs(d.x)-.55)/.35,0,1), fr=V3(l.s*.12*(1-side),side*.28-back*1.2,1-back*.75).normalize();   // hacia dónde mira la espinilla: a la bola; si está de rodillas, al suelo
+    aimSeg(l.th,a,K,fr); l.th.scale.set(1.12,Math.max(.5,tl/.4),1.12); aimSeg(l.sh,K,F,fr); l.sh.scale.set(1,sl/.47,1);
+    const flat=Math.max(back,side), fu=V3(0,1,0).lerp(d.clone().negate(),flat*.86).normalize(), ff=V3(l.s*.35*(1-flat),side*.5-back*.9,1-back*.6).normalize(), fz=ff.clone().addScaledVector(fu,-ff.dot(fu)).normalize(), fx=new THREE.Vector3().crossVectors(fu,fz);
+    l.ft.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fx,fu,fz)); l.ft.position.copy(F).addScaledVector(fu,-.07*(1-flat)-.115*flat); if(flat<.3) l.ft.position.y=Math.max(0,F.y-.075); l.ft.scale.setScalar(1.06); });
+  const Gf=v(c.Gf), Gs=v(c.Gs), Bl=v(c.B), an=Math.atan2(Bl.z-Gs.z,Bl.x-Gs.x);
+  k.arms.forEach(r=>{ const sp=N.clone().add(V3(r.s*.22,-.08,0)), hand=r.s>0?Gf:Gs, dd=hand.clone().sub(sp), D=dd.length(); dd.normalize(); const w=hand.clone().addScaledVector(dd,r.s>0?-.12:-.09), wl=sp.distanceTo(w), l1=Math.max(.245,wl*.53), l2=Math.max(.225,wl*.5), e=bend(sp,w,l1,l2,V3(r.s*.8,-.45,-.55)); aimSeg(r.ua,sp,e.j,V3(0,0,1)); r.ua.scale.set(1,l1/.235,1); aimSeg(r.fa,e.j,e.e,V3(-r.s*.4,0,1)); r.fa.scale.set(1,l2/.25,1);
+    const hu=e.e.clone().sub(e.j).normalize(), hz=V3(0,.05,1).addScaledVector(hu,-hu.z).normalize(), hx=new THREE.Vector3().crossVectors(hu,hz);
+    if(r.s>0){ k.mitt.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(hx,hu,hz)); k.mitt.position.copy(Gf); } });
+  // stick: del guante a la pala, con el mango asomando por detrás
+  const bx=V3(Math.cos(an),0,Math.sin(an)), heel=Bl.clone().addScaledVector(bx,-.17).add(V3(0,.008,0)), sd=heel.clone().sub(Gs).normalize(), top=Gs.clone().addScaledVector(sd,-.2), len=top.distanceTo(heel);
+  aimSeg(k.shaft,top,heel,V3(0,0,1)); k.shaft.scale.set(1,len,1); k.blade.position.copy(Bl); k.blade.rotation.set(0,-an,0);
+  { const yy=sd.clone().negate(), zz=V3(-.15,.1,1).addScaledVector(yy,-V3(-.15,.1,1).dot(yy)).normalize(), xx=new THREE.Vector3().crossVectors(yy,zz); k.block.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx,yy,zz)); k.block.position.copy(Gs); }
+}
 // Puntos clave del portero (x = su izquierda / guante libre, y = altura, z = hacia la bola)
 const unitBox=new THREE.BoxGeometry(1,1,1);
 function orientBox(m,a,b,w,d){ orient(m,a,b,1); m.scale.set(w,m.scale.y,d); }
-function makeKeeper(){
-  const root=new THREE.Group(); scene.add(root);
-  const navy=M('#d0391b'), pad=M('#2b2927'), white=M('#efe8cb'), mk=(mat,geo)=>{ const m=new THREE.Mesh(geo||unitBox,mat); root.add(m); return m; };
-  const k={root,
-    torso:mk(navy), band:mk(M('#efe8cb')),
-    head:mk(pad,new THREE.SphereGeometry(.15,14,10)),
-    mask:mk(new THREE.MeshBasicMaterial({color:'#1a1a1a',wireframe:true}),new THREE.BoxGeometry(.2,.17,.06)),
-    thighL:mk(navy), thighR:mk(navy), padL:mk(pad), padR:mk(pad),
-    armL:mk(navy,unitCyl), armR:mk(navy,unitCyl),
-    gS:mk(pad,new THREE.BoxGeometry(.16,.2,.12)), gF:mk(pad,new THREE.BoxGeometry(.27,.32,.06)),
-    shaft:mk(M('#d3bc85'),unitCyl), blade:mk(M('#d3bc85'),new THREE.BoxGeometry(.32,.06,.05)),
-    sk:[skate(root,'#d9cfa8'),skate(root,'#d9cfa8')]};
-  root.scale.setScalar(.86);
-  root.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
-  outline(root);
-  return k;
-}
 const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.06,18,14),Toon({color:'#3a3a3a'}));
 outline(ballMesh);
 ballMesh.castShadow=true; scene.add(ballMesh);
@@ -1125,24 +1183,6 @@ function poseSkater(f,p,face,dt){
   const a=Math.sin(f.ph)*Math.min(.55,sp*.09);
   f.legs[0].rotation.x=a; f.legs[1].rotation.x=-a; f.legs[0].rotation.z=-.08; f.legs[1].rotation.z=.08;
   f.body.position.y=Math.abs(Math.sin(f.ph))*.03*Math.min(1,sp/3);
-}
-function poseKeeper(){
-  const g=S.gk, k=figs.gk;
-  k.root.position.set(g.x,0,g.y); k.root.rotation.y=g.face;
-  const c=g.cur, v=a=>V3(a[0],a[1],a[2]);
-  const H=v(c.H), N=v(c.N);
-  orientBox(k.torso,H,N,.48,.3);
-  k.band.position.copy(H).lerp(N,.75); k.band.quaternion.copy(k.torso.quaternion); k.band.scale.set(.49,.08,.31);
-  const up=new THREE.Vector3().subVectors(N,H).normalize();
-  k.head.position.copy(N).addScaledVector(up,.17); k.mask.position.copy(k.head.position).add(V3(0,-.01,.13)); k.mask.quaternion.copy(k.torso.quaternion);
-  orientBox(k.thighL,H.clone().add(V3(.1,0,0)),v(c.KL),.17,.17); orientBox(k.thighR,H.clone().add(V3(-.1,0,0)),v(c.KR),.17,.17);
-  orientBox(k.padL,v(c.KL),v(c.FL),.24,.14); orientBox(k.padR,v(c.KR),v(c.FR),.24,.14);
-  k.sk[0].position.set(c.FL[0],Math.max(.05,c.FL[1]),c.FL[2]); k.sk[1].position.set(c.FR[0],Math.max(.05,c.FR[1]),c.FR[2]);
-  const shL=N.clone().add(V3(.22,-.08,0)), shR=N.clone().add(V3(-.22,-.08,0));
-  k.gF.position.set(c.Gf[0],c.Gf[1],c.Gf[2]); k.gS.position.set(c.Gs[0],c.Gs[1],c.Gs[2]);
-  orient(k.armL,shL,k.gF.position,.06); orient(k.armR,shR,k.gS.position,.06);
-  orient(k.shaft,k.gS.position,v(c.B),.022);
-  k.blade.position.set(c.B[0],c.B[1],c.B[2]); k.blade.rotation.y=Math.atan2(c.B[2]-c.Gs[2],c.B[0]-c.Gs[0])*-1;
 }
 // --- cámara: detrás del jugador con la bola, se aleja lo justo para que quepa la jugada ---
 let cam={fx:W/2,fy:9,ux:0,uy:-1,d:14}, snapCam=true;
