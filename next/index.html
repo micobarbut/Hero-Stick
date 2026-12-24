@@ -1489,12 +1489,12 @@ function mete(a,b,ox,oz){ const px=a[0], py=a[1], pz=a[2], ux=a[3]-px, uy=a[4]-p
   const x=rx+ux*s-vx*t, y=ry+uy*s-vy*t, z=rz+uz*s-vz*t, R=a[6]+b[6]; return R-Math.sqrt(x*x+y*y+z*z); }
 function separa(dt){ const H=figs.team[0], K=figs.gk, end=mode==='ended', juega=mode==='play'&&!S.tiro, T=[[H,0],[K,1],...figs.riv.map(f=>[f,2])], k=Math.exp(-dt*(end?1.1:2.6));
   for(const [f,t] of T){ if(t===1) continue; f.ox=(f.ox||0)*k; f.oz=(f.oz||0)*k; if(Math.abs(f.ox)+Math.abs(f.oz)<1e-4) f.ox=f.oz=0; f.root.position.x+=f.ox; f.root.position.z+=f.oz; f.cn=0; } K.cn=0;
-  const cerca=2.5*Math.max(.7,S.lv.sc), mueve=(f,x,z)=>{ f.root.position.x+=x; f.root.position.z+=z; f.ox+=x; f.oz+=z; for(let i=0;i<f.cn;i++){ const c=f.cp[i]; c[0]+=x; c[3]+=x; c[2]+=z; c[5]+=z; } };
-  for(let v=0;v<9;v++){ let algo=false;
+  const cerca=3.4*Math.max(.7,S.lv.sc), mueve=(f,x,z)=>{ f.root.position.x+=x; f.root.position.z+=z; f.ox+=x; f.oz+=z; for(let i=0;i<f.cn;i++){ const c=f.cp[i]; c[0]+=x; c[3]+=x; c[2]+=z; c[5]+=z; } };
+  for(let v=0;v<24;v++){ let algo=false;
     for(let i=0;i<T.length;i++) for(let j=i+1;j<T.length;j++){ const [a,ta]=T[i], [b,tb]=T[j]; if(hyp(a.root.position.x-b.root.position.x,a.root.position.z-b.root.position.z)>cerca) continue; if(!a.cn) capsulas(a,ta===1); if(!b.cn) capsulas(b,tb===1);
       // reparto: el portero no se mueve (la física para la bola con él) y al héroe, mientras lo llevas tú, tampoco lo empuja un defensa
-      const wa=ta===1?0:ta===0?(tb===1?1:end?.0:0):.5, A=a.cp[0], B=b.cp[0], A2=a.cp[1], B2=b.cp[1]; let nx=(B[0]+B2[0]-A[0]-A2[0]), nz=(B[2]+B2[2]-A[2]-A2[2]), l=hyp(nx,nz); if(l<.02){ nx=1; nz=0; l=1; } nx/=l; nz/=l;
-      let o=0; for(let q=0;q<14;q++){ let m=0; for(let x=0;x<a.cn;x++) for(let y=0;y<b.cn;y++){ const d=mete(a.cp[x],b.cp[y],nx*o,nz*o); if(d>m) m=d; } if(m<.002) break; o+=Math.max(m,.012)*1.02; }
+      const wa=ta===1?0:ta===0?(tb===1?1:end?.0:0):.5, A=a.cp[0], B=b.cp[0], A2=a.cp[1], B2=b.cp[1]; let nx=(B[0]+B2[0]-A[0]-A2[0]), nz=(B[2]+B2[2]-A[2]-A2[2]), l=hyp(nx,nz); if(l<.02){ nx=1; nz=0; l=1; } nx/=l; nz/=l; if(v>4){ const g=(v-4)*.22, c=Math.cos(g), e=Math.sin(g), x=nx; nx=x*c-nz*e; nz=x*e+nz*c; }   // encajonado entre dos: sale de lado
+      let o=0; for(let q=0;q<40;q++){ let m=0; for(let x=0;x<a.cn;x++) for(let y=0;y<b.cn;y++){ const d=mete(a.cp[x],b.cp[y],nx*o,nz*o); if(d>m) m=d; } if(m<.002) break; o+=Math.max(m,.012)*1.02; }
       if(o>0){ algo=true; if(wa) mueve(a,-nx*o*wa,-nz*o*wa); if(wa<1) mueve(b,nx*o*(1-wa),nz*o*(1-wa)); } }
     if(!algo) break; }
   // mientras se juega, el apartarse es de verdad: cambia el sitio del jugador en la pista
@@ -1755,7 +1755,7 @@ function updCam(dt){
     if(por){ const h=Math.atan2(c.x-g.x,c.y-g.y), w=clamp(h+(h>0?-1:1)*.6,-1,1), r=1.75*s+.25; P[0]=g.x+Math.sin(w)*r; P[1]=.7*s+.2; P[2]=g.y+Math.cos(w)*r; L[0]=g.x; L[1]=.62*s; L[2]=g.y; }   // en diagonal, por el lado libre: el héroe no tapa
     if(!gcam){ const fija=S.tiro&&tcam.K>.5; if(!fija) setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d); gcam={sd,P:camera.position.toArray(),L:fija?[GX,.4,GY]:[cam.fx+cam.ux*cam.d*.22,.15,cam.fy+cam.uy*cam.d*.22]}; }
     setFov(camera.fov+(baseFov-camera.fov)*k);
-    for(let i=0;i<3;i++){ gcam.P[i]+=(P[i]-gcam.P[i])*k; gcam.L[i]+=(L[i]-gcam.L[i])*k; } camera.position.set(...gcam.P); camera.lookAt(...gcam.L); camera.updateMatrixWorld(); if(corte&&!S.result.goal) poseHero(figs.team[0],S.team[0],1e-3); return; }
+    for(let i=0;i<3;i++){ gcam.P[i]+=(P[i]-gcam.P[i])*k; gcam.L[i]+=(L[i]-gcam.L[i])*k; } camera.position.set(...gcam.P); camera.lookAt(...gcam.L); camera.updateMatrixWorld(); if(corte&&!S.result.goal) { poseHero(figs.team[0],S.team[0],1e-3); separa(0); } return; }
   gcam=null; setCam(camera,cam.fx,cam.fy,cam.ux,cam.uy,cam.d); camTiro(dt,snap);
 }
 // un golpe se nota en la cámara: un temblor corto
