@@ -862,7 +862,7 @@ const SOMBRA=sh=>{
   { vec3 N=normalize(normal), V=normalize(vViewPosition), L=directionalLights[0].direction; float nl=dot(N,L), nv=max(dot(N,V),0.), k=TKFIJO>=0.?TKFIJO:vTk; vec3 dc=diffuseColor.rgb;
     float hondo=1.-smoothstep(-.62,-.56,nl), borde=smoothstep(.66,.72,1.-nv)*smoothstep(-.18,-.1,nl);
     if(k>2.5){ outgoingLight=mix(outgoingLight*vec3(1.05,.95,.93),outgoingLight,step(-.12,nl)); outgoingLight*=1.-.1*hondo; outgoingLight+=dc*.10*borde; }
-    else if(k>1.5){ vec3 H=normalize(L+V); float e=smoothstep(.86,.875,dot(N,H)), e2=smoothstep(.70,.715,dot(N,H)); outgoingLight+=vec3(.075,.078,.074)*e2+vec3(.20,.205,.195)*e+vec3(.15,.16,.15)*borde; }
+    else if(k>1.5){ vec3 H=normalize(L+V); float e=smoothstep(.86,.875,dot(N,H)), e2=smoothstep(.70,.715,dot(N,H)); outgoingLight+=vec3(.03,.031,.03)*e2+vec3(.075,.077,.073)*e+vec3(.10,.105,.10)*borde; }
     else if(k>.5){ float r=length(vLoc.xz), a=atan(vLoc.x,vLoc.z), al=atan(vLoc.y-.01,max(r,.001)), z=.055*abs(fract(a*3.1)-.5)*2.+.03*abs(fract(a*7.7+.3)-.5)*2.; float aro=smoothstep(.74+z,.755+z,al)*(1.-smoothstep(.93-z,.945-z,al))*step(.30,fract(a*2.05+.2))*step(-.05,nl); outgoingLight+=(dc*.55+vec3(.09))*aro*step(.055,r)+(dc*.35+vec3(.05))*borde*.7; outgoingLight*=1.-.12*hondo; }
     else { outgoingLight*=1.-.13*hondo; outgoingLight+=(dc*.16+vec3(.035))*borde; } }
   #endif
@@ -1038,7 +1038,7 @@ const AGES=[
   {hd:1.02,leg:1,tor:.97,arm:.975,sho:.96,wst:.97,thk:.96,y:.12},
   {hd:1,leg:1,tor:1,arm:1,sho:1.02,wst:1,thk:1,y:0}];
 // Reparto: el héroe y los cuatro defensas. Mismo cuerpo; cambian equipación, pelo, cara y dorsal.
-const COAL='#2b2927', GRIS='#45423d', GRIS2='#6a665d';   // COAL: protecciones y patines, negros en todos los jugadores
+const COAL='#2b2927', GRIS='#3a3733', GRIS2='#5a564f';   // COAL: protecciones y patines, negros en todos los jugadores
 const LOOKS={
   7:{id:7,n:7,...HC,short:HC.kit,sock:HC.kit,glove:COAL,boot:COAL,pads:COAL,bands:1,eye:'#1a1a1a'},
   14:{id:14,n:14,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:COAL,boot:COAL,pads:COAL,bands:2,skin:'#edc49a',hair:'#b58d4c',eye:'#6e4a22',stubble:1},
