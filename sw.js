@@ -1,8 +1,9 @@
 // OkHero!: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
-const CACHE = 'okhero-v44';
+const CACHE = 'okhero-v92';
 const LIBS = 'stickhero-libs-1';   // motor 3D: no cambia con cada versión, no se vuelve a descargar
 const CORE = ['./', './index.html', './manifest.webmanifest', './logo.svg', './fonts/kanit-500.woff', './fonts/kanit-800.woff', './fonts/kanit-800i.woff'];
 const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png', './logo.svg'];
+const CAB = 'blanco bola1 bola2 bola3 gente pared q107a q107j q107m q107n q10a q10j q10m q10n q11a q11j q11m q11n q14a q14j q14m q14n q1a q1j q1m q1n q3a q3j q3m q3n q4a q4j q4m q4n q5a q5j q5m q5n q7a q7j q7m q7n q8a q8j q8m q8n q9a q9j q9m q9n'.split(' ').map(n => './cab/' + n + '.webp?v=92');   // caras, público y efectos: sin ellos no está completo
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const find = (req, o) => caches.match(req, Object.assign({ ignoreVary: true }, o));
 
@@ -14,12 +15,18 @@ async function saveLib(url) {
   await c.put(url, r.clone());
   return r;
 }
+// de seis en seis y con reintentos, para no ahogar una conexión lenta mientras se abre el juego
+async function saveCab(c) {
+  const q = CAB.slice();
+  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { for (let u; (u = q.shift());) for (let n = 0; ; n++) try { if (!await c.match(u)) await c.add(u); break; } catch (e) { if (n > 2) throw e; await new Promise(r => setTimeout(r, 700 * (n + 1))); } }));
+}
 // Sin la página o sin el motor 3D el juego no arranca: si algo de eso falla, no se da por instalado y se reintenta en la próxima visita.
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await Promise.all([c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))), saveLib(THREE_URL)]);
+    await Promise.all([c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))), saveLib(THREE_URL), saveCab(c)]);
     await Promise.all([...EXTRA.map(u => c.add(u).catch(() => null))]);
+    await c.put('./listo-92', new Response('ok'));
     await self.skipWaiting();
   })());
 });
