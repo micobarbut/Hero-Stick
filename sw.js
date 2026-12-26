@@ -1,9 +1,9 @@
 // OkHero!: guarda el juego en el móvil para que abra rápido y funcione sin conexión.
-const CACHE = 'okhero-v96';
+const CACHE = 'okhero-v97';
 const LIBS = 'stickhero-libs-1';   // motor 3D: no cambia con cada versión, no se vuelve a descargar
 const CORE = ['./', './index.html', './manifest.webmanifest', './logo.svg', './fonts/kanit-500.woff', './fonts/kanit-800.woff', './fonts/kanit-800i.woff'];
 const EXTRA = ['./icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png', './favicon-64.png', './logo.svg'];
-const CAB = 'blanco bola1 bola2 bola3 f107a f107j f107m f107n f10a f10j f10m f10n f11a f11j f11m f11n f14a f14j f14m f14n f3a f3j f3m f3n f4a f4j f4m f4n f5a f5j f5m f5n f7a f7j f7m f7n f8a f8j f8m f8n f9a f9j f9m f9n gente p107a p107j p107m p107n p10a p10j p10m p10n p11a p11j p11m p11n p14a p14j p14m p14n p3a p3j p3m p3n p4a p4j p4m p4n p5a p5j p5m p5n p7a p7j p7m p7n p8a p8j p8m p8n p9a p9j p9m p9n pared q107a q107j q107m q107n q10a q10j q10m q10n q11a q11j q11m q11n q14a q14j q14m q14n q1a q1j q1m q1n q3a q3j q3m q3n q4a q4j q4m q4n q5a q5j q5m q5n q7a q7j q7m q7n q8a q8j q8m q8n q9a q9j q9m q9n'.split(' ').map(n => './cab/' + n + '.webp?v=96');   // caras, público y efectos: sin ellos no está completo
+const CAB = 'blanco bola1 bola2 bola3 f107a f107j f107m f107n f10a f10j f10m f10n f11a f11j f11m f11n f14a f14j f14m f14n f3a f3j f3m f3n f4a f4j f4m f4n f5a f5j f5m f5n f7a f7j f7m f7n f8a f8j f8m f8n f9a f9j f9m f9n gente p107a p107j p107m p107n p10a p10j p10m p10n p11a p11j p11m p11n p14a p14j p14m p14n p3a p3j p3m p3n p4a p4j p4m p4n p5a p5j p5m p5n p7a p7j p7m p7n p8a p8j p8m p8n p9a p9j p9m p9n pared q107a q107j q107m q107n q10a q10j q10m q10n q11a q11j q11m q11n q14a q14j q14m q14n q1a q1j q1m q1n q3a q3j q3m q3n q4a q4j q4m q4n q5a q5j q5m q5n q7a q7j q7m q7n q8a q8j q8m q8n q9a q9j q9m q9n'.split(' ').map(n => './cab/' + n + '.webp?v=97');   // caras, público y efectos: sin ellos no está completo
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const find = (req, o) => caches.match(req, Object.assign({ ignoreVary: true }, o));
 
@@ -26,7 +26,7 @@ self.addEventListener('install', e => {
     const c = await caches.open(CACHE);
     await Promise.all([c.addAll(CORE.map(u => new Request(u, { cache: 'reload' }))), saveLib(THREE_URL), saveCab(c)]);
     await Promise.all([...EXTRA.map(u => c.add(u).catch(() => null))]);
-    await c.put('./listo-96', new Response('ok'));
+    await c.put('./listo-97', new Response('ok'));
     await self.skipWaiting();
   })());
 });
