@@ -9,8 +9,14 @@ exec(s+'''
     await E("()=>PE('pointerdown',200,600)"); 
     for i in range(1,5): await E("i=>{ TT+=18; PE('pointermove',200+i*6,600-i*45); }",i)
     await E("()=>{ TT+=8; PE('pointerup',224,420); }"); print('latigazo en vuelo',await E(est)); await E(A,60); print('   al llegar  ',await E(est))
-    await E(IN,[5,0,4]); p=await E(pos,1); await E("([x,y])=>PE('pointerdown',x,y)",p); await E(A,18); await pg.wait_for_timeout(100); await pg.screenshot(path=T+'r0.png'); await E("([x,y])=>PE('pointerup',x,y)",p); print('mantener      ',await E(est))
-    await E(IN,[3,0,10]); p=await E(pos,1); await E("([x,y])=>PE('pointerdown',x,y)",p); await E(A,18); await E("([x,y])=>PE('pointerup',x,y)",p); print('mantener en Alevín',await E(est))
+    TB="([x,y,d])=>{ PE('pointerdown',x,y); for(const k of [6,12,20]){ TT+=16; PE('pointermove',x+(d||0),y-k); } }"
+    await E(IN,[5,0,4]); p=await E(pos,1); await E(TB,[p[0],p[1],2]); print('deslizar arriba desde el compañero, 48 ms:',await E(est)); await pg.screenshot(path=T+'r0.png'); await E("([x,y])=>{ TT+=16; PE('pointermove',x,y-80); PE('pointerup',x,y-90); }",p); print('   al soltar no remata solo:',await E(est))
+    await E("()=>{ PE('pointerdown',200,600); for(let i=1;i<6;i++){ TT+=16; PE('pointermove',204,600-i*40); } TT+=5; PE('pointerup',204,390); }"); print('   segundo latigazo = remate:',await E(est)); await E(A,150); print('   al llegar:',await E(est))
+    await E(IN,[5,0,4]); p=await E(pos,1); await E("([x,y])=>{ PE('pointerdown',x-15,y,1); TT+=30; PE('pointerdown',x+50,y+10,2); }",p); print('dos dedos    ',await E(est)); await E("([x,y])=>{ PE('pointerup',x,y,1); PE('pointerup',x,y,2); }",p); print('   al soltar ',await E(est))
+    await E(IN,[5,0,4]); p=await E(pos,1); await E("([x,y])=>{ PE('pointerdown',x-75,y+10,1); TT+=30; PE('pointerdown',x,y,2); }",p); print('dos dedos, el primero cae al lado',await E(est))
+    await E(IN,[5,0,4]); p=await E(pos,1); await E("([x,y])=>{ PE('pointerdown',x,y); TT+=400; PE('pointermove',x+5,y-7); PE('pointerup',x+5,y-7); }",p); print('toque largo y tembloroso = raso',await E(est))
+    await E(IN,[5,0,4]); p=await E(pos,1); await E("()=>PE('pointerdown',150,650,1)"); await E(A,20); await E("([x,y])=>{ TT+=300; PE('pointerdown',x,y,2); TT+=60; PE('pointerup',x,y,2); }",p); print('arrastrando y toque = raso',await E(est))
+    await E(IN,[3,0,4]); p=await E(pos,1); await E(TB,[p[0],p[1],2]); print('Alevín: deslizar no da pase alto',await E(est))
     await E(IN,[3,0,4]); await E("()=>PE('pointerdown',150,650,1)"); await E(A,2); await E("()=>PE('pointermove',175,650,1)"); p=await E(pos,1); await E("([x,y])=>PE('pointerdown',x,y,2)",p); await E(A,2); await E("([x,y])=>PE('pointerup',x,y,2)",p); print('segundo dedo  ',await E(est),await E("()=>!!S.drag")); await E(A,45); await E("()=>PE('pointermove',200,650,1)"); await E(A,3); print('   sigue arrastrando',await E(est),await E("()=>S.drag&&S.drag.px.toFixed(1)+' tx '+S.tx.toFixed(1)"))
     await E(IN,[1,2,4]); await E("()=>{ S.riv=[]; for(const f of figs.riv) f.root.visible=false; S.team[0].y=7.2; S.team[0].x=9; S.team[1].x=11.4; S.team[1].y=6; }"); await E(A,12); p=await E(pos,1); print('   duelo',await E(est),p); await E("([x,y])=>PE('pointerdown',x,y)",p)
     for i in range(1,6): await E("([i,p])=>{ TT+=16; PE('pointermove',p[0]-i*3,p[1]-i*38); }",[i,p])
