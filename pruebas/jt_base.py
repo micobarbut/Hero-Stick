@@ -27,6 +27,6 @@ async def main():
         await r.fulfill(body=h.replace(a,"requestAnimationFrame(loop); window.__e=x=>eval(x);\ndocument.querySelectorAll('.yr')"),content_type='text/html; charset=utf-8')
       elif 'localhost' in u: await r.continue_()
       else: red.append(r.request.method+' '+u); await r.abort()
-    await pg.route('**/*',rt); await pg.add_init_script("localStorage.setItem('ensayo:stickhero-azar','12345'); localStorage.setItem('ensayo:stickhero-tut',JSON.stringify('chut mueve recula finta rechace pase primera pared borde bloqueo tri aros picada aclarado alto aire'.split(' ')))"); await pg.goto('http://localhost:8124/next/'); await pg.wait_for_timeout(9000)
+    await pg.route('**/*',rt); await pg.add_init_script("localStorage.setItem('ensayo:stickhero-azar','12345'); localStorage.setItem('ensayo:stickhero-tut',JSON.stringify('chut mueve recula finta rechace pase primera pared borde bloqueo tri aros picada detras aclarado alto aire'.split(' ')))"); await pg.goto('http://localhost:8124/next/'); await pg.wait_for_timeout(9000)
     ev0=pg.evaluate
     async def E(c,a=None): return await ev0("([c,a])=>{const f=window.__e('('+c+')'); return typeof f==='function'?f(a):f}",[c,a])

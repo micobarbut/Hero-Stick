@@ -1,0 +1,11 @@
+# cada reto se puede cumplir y se apunta bien: se fuerzan los datos de un gol y se comprueba la estrella
+s=open('/home/claude/t/jt_base.py').read()
+exec(s+'''
+    r=await E("""()=>{ window.requestAnimationFrame=()=>0; renderer.render=()=>{}; SND.play=()=>{}; const SI={pica:()=>S.bit=true,esc:()=>S.shot={th:.8,pw:1},raso:()=>S.golZ=.1,palo:()=>S.goalX=GX+.8,izq:()=>S.goalX=GX-.5,der:()=>S.goalX=GX+.5,unchut:()=>S.kicks=[{x:10,y:7}],rechace:()=>S.rebs=1,rapido:()=>S.crono=5,limpio:()=>S.nko=0,lejos:()=>S.kicks.push({x:10,y:9}),cerca:()=>S.kicks.push({x:10,y:5}),rodea:()=>S.rod=1,solo:()=>S.np=0,tres:()=>S.np=3,pase:()=>S.np=1,pared:()=>S.np=2,tri:()=>S.toca=new Set([0,1,2]),alto:()=>S.nalto=1,pic:()=>S.npic=1,detras:()=>S.nd=1,primera:()=>S.prim=1,aire:()=>S.vol=1}, NO={pica:()=>S.bit=false,esc:()=>S.shot={th:.2},raso:()=>S.golZ=.6,palo:()=>S.goalX=GX,izq:()=>S.goalX=GX+.5,der:()=>S.goalX=GX-.5,unchut:()=>S.kicks=[{x:10,y:7},{x:10,y:4}],rechace:()=>S.rebs=0,rapido:()=>S.crono=12,limpio:()=>S.nko=1,lejos:()=>S.kicks.push({x:10,y:5}),cerca:()=>S.kicks.push({x:10,y:9}),rodea:()=>S.rod=0,solo:()=>S.np=1,tres:()=>S.np=1,pase:()=>S.np=0,pared:()=>S.np=1,tri:()=>S.toca=new Set([0]),alto:()=>S.nalto=0,pic:()=>S.npic=0,detras:()=>S.nd=0,primera:()=>S.prim=0,aire:()=>S.vol=0};
+      const mal=[], us={}; let dif=0; for(let c=0;c<8;c++) for(let n=0;n<12;n++){ curCat=c; intro(n); const R=retos(); if(R.length!==2) mal.push('n'+c+n); R.forEach((k,i)=>{ us[k]=(us[k]||0)+1; S.goalX=GX; S.kicks=[{x:10,y:7}]; S.shot={th:.3}; SI[k](); if(!stars(true)[i+1]) mal.push('no sale '+k); if(stars(false)[i+1]) mal.push('sin gol '+k); S.kicks=[{x:10,y:7}]; NO[k](); if(stars(true)[i+1]) mal.push('sale mal '+k); }); if(n&&JSON.stringify(RETOS[c][n].slice().sort())===JSON.stringify(RETOS[c][n-1].slice().sort())) dif++; const w=$('goals').scrollWidth-$('goals').clientWidth; if(w>1) mal.push('no cabe '+R); if($('iObj').children.length!==3) mal.push('lista'); } return JSON.stringify({mal:[...new Set(mal)],tipos:Object.keys(us).length,us,iguales_seguidos:dif}); }""")
+    print(r)
+    for lg in ('ca','en','pt'):
+      print(lg,await E("lg=>{ try{ setLang?setLang(lg):0; }catch(e){} return 0; }",lg)) if 0 else None
+    await b.close()
+asyncio.run(main())
+''')
