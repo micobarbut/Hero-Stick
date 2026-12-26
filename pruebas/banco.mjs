@@ -1,4 +1,4 @@
-import {G} from './base.mjs'; const M=await import('../next/jolt/motor.js'); const J=await M.cargar();
+import {G} from './base.mjs'; const M=await import('/home/claude/hero-stick/next/jolt/motor.js'); const J=await M.cargar('/home/claude/hero-stick/next/jolt/');
 const {GX,GY,P1,P2,CB,W,BR}=G, hz=+process.argv[2]||120, R={};
 function orig(b0,T){ const b={...b0}, r={ev:{},pts:[]}; for(let t=0;t<T;t+=1/60){ const e={}, n=Math.min(24,Math.max(4,Math.ceil(Math.hypot(b.vx,b.vy,b.vz)/60/.045))); for(let k=0;k<n;k++) G.stepBall(b,1/60/n,e); r.pts.push([t+1/60,b.x,b.y,b.z,b.vx,b.vy,b.vz]); for(const k in e) if(!(k in r.ev)){ r.ev[k]=t+1/60; if(k==='goal') r.gx=e.goal; } } r.b=b; return r; }
 function jolt(j,b0,T,desc=0,fps=60){ const b={...b0}, r={ev:{},pts:[]}; j.golpe(b,desc); for(let t=0;t<T;t+=1/fps){ const e={}; j.avanza(b,1/fps,e); r.pts.push([t+1/fps,b.x,b.y,b.z,b.vx,b.vy,b.vz]); for(const k in e) if(!(k in r.ev)){ r.ev[k]=t+1/fps; if(k==='goal') r.gx=e.goal; } } r.b=b; return r; }
