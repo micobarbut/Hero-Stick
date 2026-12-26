@@ -1,16 +1,17 @@
 // OkHero! · laboratorio de físicas. Solo existe en la versión de prueba (/next/): elige motor, perfil y parámetros, y dibuja lo que calcula.
-import * as MOTOR from './motor.js?v=99';
+import * as MOTOR from './motor.js?v=100';
 const K='stickhero-fisicas', NOM={arcade:'Arcade',equilibrado:'Equilibrado',simulacion:'Simulación'};
 const DESC={arcade:'Lo más parecido a la beta.',equilibrado:'Más física, mismo control: la bola gira y coge efecto.',simulacion:'Rueda más, frena más en el aire y perdona menos.'};
-const REG=[['pot','Potencia del chut',.6,1.4,.01],['g','Gravedad (m/s²)',4,16,.1],['rod','Frenada al rodar (m/s²)',.3,5,.05],['aire','Resistencia del aire',0,.03,.0005],['eSuelo','Bote en la pista',0,.8,.01],['eBanda','Rebote en vallas (×)',.3,1.8,.01],['ePalo','Rebote en palos (×)',.3,1.5,.01],['eRed','Rebote en la red de fuera (×)',0,2,.05],['muSuelo','Agarre de la pista',0,1,.01],['muBanda','Agarre de la valla',0,1,.01],['efecto','Efecto lateral (rad/s)',0,160,1],['masa','Masa de la bola (kg)',.05,.5,.005]];
+const REG=[['pot','Potencia del chut',.6,1.4,.01],['g','Gravedad (m/s²)',4,16,.1],['rod','Frenada al rodar (m/s²)',.3,5,.05],['aire','Resistencia del aire',0,.03,.0005],['eSuelo','Bote en la pista',0,.8,.01],['eBanda','Rebote en vallas (×)',.3,1.8,.01],['ePalo','Rebote en palos (×)',.3,1.5,.01],['eGk','Rebote en el portero (×)',.2,2.5,.05],['empuje','Impulso que da el portero (0 a 1)',0,1,.05],['eRed','Rebote en la red de fuera (×)',0,2,.05],['muSuelo','Agarre de la pista',0,1,.01],['muBanda','Agarre de la valla',0,1,.01],['efecto','Efecto lateral (rad/s)',0,160,1],['masa','Masa de la bola (kg)',.05,.5,.005]];
 export async function montar(X){   // X: puerta al juego {THREE,scene,almacen,geo,pon,quita,ball,S,mode,partes,fallo}
-  const {THREE:T,scene}=X; let cfg={motor:'original',perfil:'arcade',hz:120,datos:false,cuerpos:false,tray:false,imp:false,aj:{}}; try{ Object.assign(cfg,JSON.parse(X.almacen.getItem(K)||'{}')); }catch(e){}
+  const {THREE:T,scene}=X; let cfg={motor:'jolt',perfil:'simulacion',gk:true,hz:120,datos:false,cuerpos:false,tray:false,imp:false,aj:{}}; try{ const g=JSON.parse(X.almacen.getItem(K)||'{}'); if(!(g.v>=100)){ delete g.motor; delete g.perfil; delete g.aj; } Object.assign(cfg,g,{v:100});   // la 0.2.8 estrena punto de partida: Jolt con Simulación
+  }catch(e){}
   const guarda=()=>{ try{ X.almacen.setItem(K,JSON.stringify(cfg)); }catch(e){} };
   let J=null, M=null, aviso='', carga=0, cargando=null;
   async function enciende(){ if(M) return; if(cargando) return cargando; aviso='Cargando Jolt…'; pinta(); const t=performance.now();
-    cargando=(async()=>{ try{ J=J||await MOTOR.cargar(); carga=performance.now()-t; if(cfg.motor!=='jolt') return; M=MOTOR.crear(J,X.geo,cfg.perfil,cfg.hz); M.ajusta(cfg.aj); X.pon(M); aviso=''; }catch(e){ M=null; cfg.motor='original'; guarda(); aviso='Jolt no ha podido arrancar en este navegador ('+(e&&e.message||e)+'). Sigues con el motor original.'; } finally{ cargando=null; } dibujos(); pinta(); })(); return cargando; }
+    cargando=(async()=>{ try{ J=J||await MOTOR.cargar(); carga=performance.now()-t; if(cfg.motor!=='jolt') return; M=MOTOR.crear(J,X.geo,cfg.perfil,cfg.hz); M.ajusta(cfg.aj); M.gkJolt=cfg.gk; X.pon(M); aviso=''; }catch(e){ M=null; cfg.motor='original'; guarda(); aviso='Jolt no ha podido arrancar en este navegador ('+(e&&e.message||e)+'). Sigues con el motor original.'; } finally{ cargando=null; } dibujos(); pinta(); })(); return cargando; }
   function apaga(){ X.quita(); if(M){ M.destruye(); M=null; } J=null; dibujos(); }   // al soltar el módulo, el navegador recupera sus 128 MB
-  function rehaz(){ if(!M) return; X.quita(); M.destruye(); M=MOTOR.crear(J,X.geo,cfg.perfil,cfg.hz); M.ajusta(cfg.aj); X.pon(M); dibujos(); }
+  function rehaz(){ if(!M) return; X.quita(); M.destruye(); M=MOTOR.crear(J,X.geo,cfg.perfil,cfg.hz); M.ajusta(cfg.aj); M.gkJolt=cfg.gk; X.pon(M); dibujos(); }
   X.fallo=e=>{ aviso='Jolt ha fallado ('+(e&&e.message||e)+'). El juego ha seguido con el motor original.'; try{ if(M) M.destruye(); }catch(q){} M=null; J=null; cfg.motor='original'; guarda(); dibujos(); };
 
   // ---------- panel ----------
@@ -24,15 +25,16 @@ export async function montar(X){   // X: puerta al juego {THREE,scene,almacen,ge
   const val=(k)=>{ const p={...MOTOR.PERFILES[cfg.perfil],...cfg.aj}; return p[k]; }, corto=v=>String(+(+v).toFixed(4)).replace('.',',');
   function pinta(){ const y=P.scrollTop, on=cfg.motor==='jolt'; P.innerHTML=`<div class="c"><h2>Laboratorio de físicas</h2><p>Solo en la versión de prueba. Nada de esto llega a la beta ni al ranking.</p>${aviso?`<p class="av">${aviso.replace(/</g,'&lt;')}</p>`:''}
 <h3>Motor</h3>${fila('motor',[['original','Original'],['jolt','Jolt']],cfg.motor)}
-${on?`<h3>Perfil</h3>${fila('perfil',Object.entries(NOM),cfg.perfil)}<p style="margin-top:8px">${DESC[cfg.perfil]}</p><h3>Pasos por segundo</h3>${fila('hz',[[60,'60 Hz'],[120,'120 Hz']],cfg.hz)}`:''}
+${on?`<h3>Perfil</h3>${fila('perfil',Object.entries(NOM),cfg.perfil)}<p style="margin-top:8px">${DESC[cfg.perfil]}</p><h3>Portero</h3>${fila('gk',[['true','Cuerpos de Jolt'],['false','Choque original']],cfg.gk)}<h3>Pasos por segundo</h3>${fila('hz',[[60,'60 Hz'],[120,'120 Hz']],cfg.hz)}`:''}
 <h3>Ver en la pista</h3><div class="f" style="flex-wrap:wrap">${[['datos','Datos'],['cuerpos','Colisionadores'],['tray','Trayectorias'],['imp','Impactos']].map(([k,t])=>`<button data-ver="${k}" class="${cfg[k]?'on':''}" aria-pressed="${!!cfg[k]}" style="flex:1 1 40%">${t}</button>`).join('')}</div>
-${on?`<h3>Ajustes</h3>${REG.map(([k,t,a,b,s])=>`<label>${t}<output>${corto(val(k))}</output><input type="range" data-aj="${k}" min="${a}" max="${b}" step="${s}" value="${val(k)}"></label>`).join('')}<p>La masa solo se notará cuando la bola choque con cuerpos que se mueven (portero y sticks, próxima fase).</p><button data-rest="1">Restablecer el perfil</button>`:''}
+${on?`<h3>Ajustes</h3>${REG.map(([k,t,a,b,s])=>`<label>${t}<output>${corto(val(k))}</output><input type="range" data-aj="${k}" min="${a}" max="${b}" step="${s}" value="${val(k)}"></label>`).join('')}<p>La masa no se nota: el portero pesa muchísimo más que la bola y no se aparta con el golpe.</p><button data-rest="1">Restablecer el perfil</button>`:''}
 <button class="ok" data-fin="1">Volver al juego</button></div>`; P.scrollTop=y; }
   P.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
     if(d.fin){ P.style.display='none'; return; }
     if(d.motor){ if(d.motor===cfg.motor) return; cfg.motor=d.motor; aviso=''; guarda(); if(d.motor==='jolt') await enciende(); else apaga(); }
     if(d.perfil){ cfg.perfil=d.perfil; cfg.aj={}; guarda(); rehaz(); }
     if(d.hz){ cfg.hz=+d.hz; guarda(); if(M) M.frecuencia(cfg.hz); }
+    if(d.gk){ cfg.gk=d.gk==='true'; guarda(); if(M){ M.gkJolt=cfg.gk; if(!cfg.gk) M.retira(); } }
     if(d.ver){ cfg[d.ver]=!cfg[d.ver]; guarda(); dibujos(); }
     if(d.rest){ cfg.aj={}; guarda(); rehaz(); } pinta(); });
   P.addEventListener('input',e=>{ const k=e.target.dataset.aj; if(!k) return; cfg.aj[k]=+e.target.value; e.target.previousElementSibling.textContent=corto(e.target.value); if(M) M.ajusta({[k]:+e.target.value}); guarda(); });

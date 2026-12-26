@@ -14,11 +14,15 @@ Punto de restauración: commit `cc06b70` (beta 0.2.6). Rama: `feature/jolt-physi
 - En posesión manda `placeBall()`; al chutar o quedar suelta, manda Jolt. Nunca a la vez.
 - Regla de gol: la misma del motor original.
 - Interior de la red: se mantienen las fuerzas originales, porque la red dibujada depende de ellas.
-- Portero: fase 6. De momento usa `gkHit()`, con un barrido cada 4 cm para que la bola no lo atraviese.
+- Portero: 15 cuerpos cinemáticos, uno por pieza de `gkParts()`, movidos con `MoveKinematic` en cada paso fijo entre las dos últimas posturas. La IA, las posturas y los tiempos de reacción no cambian. El rebote usa la velocidad relativa y el material de la pieza. Si una pieza salta más de 35 cm de golpe se recoloca sin velocidad.
+- `holg` (6, 10 y 12 mm según perfil) adelgaza las piezas. El motor original deja colarse alguna bola entre piezas que se solapan y Jolt no; sin este margen el portero paraba un 6-9 % más.
+- `empuje`: cuánto de la velocidad del portero pasa a la bola (Arcade 0, Equilibrado 0,7, Simulación 1).
+- Punto de partida en /next/ desde la 0.2.8: Jolt con Simulación.
 - La predicción guarda el estado de Jolt, simula y lo restaura.
 - Si Jolt no carga o falla, el juego sigue con el motor original.
 
 ## Pendiente
-Portero como cuerpos cinemáticos, stick, patinaje, y prueba en móviles reales.
+Stick y rechaces (fase 7), contacto entre jugadores (fase 8). Probado en un iPhone 17 Pro Max; faltan Android y móviles antiguos.
 
+Pruebas (en la rama): `pruebas/portero.py` dispara a cada pieza del portero.
 Banco: `node pruebas/banco.mjs 120` (en la rama).
