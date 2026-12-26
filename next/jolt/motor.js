@@ -7,12 +7,13 @@ export const ARCHIVO = 'jolt-physics-1.1.2.wasm-compat.js';
 // rod + rod2·v²: frenada rodando (m/s²) · aire·v²: resistencia del aire · eX: multiplicador del rebote de cada material
 // directo: la pérdida lateral es la del motor original (sin fricción de Coulomb) · giro: parte de rodadura con la que sale el tiro
 export const PERFILES = {
-  arcade:      { masa:.155, g:9.8, rod:3,   rod2:.004, aire:.006,  aire3:false, eSuelo:.25, vSuelo:1.5, eBanda:1,    ePalo:1,    eRed:1, muSuelo:.35, muBanda:.3,  muPalo:.15, muRed:.6, directo:true,  giro:1,  efecto:0,  magnus:0,     pot:1, eGk:1,    empuje:0, holg:.006 },
-  equilibrado: { masa:.155, g:9.8, rod:2.2, rod2:.004, aire:.009,  aire3:true,  eSuelo:.30, vSuelo:1.1, eBanda:1.08, ePalo:1.05, eRed:1, muSuelo:.30, muBanda:.28, muPalo:.15, muRed:.6, directo:false, giro:.7, efecto:45, magnus:.0015, pot:1, eGk:1.05, empuje:.7, holg:.010 },
-  simulacion:  { masa:.155, g:9.81,rod:1.2, rod2:.004, aire:.0137, aire3:true,  eSuelo:.38, vSuelo:.8,  eBanda:1.15, ePalo:1.1,  eRed:1, muSuelo:.28, muBanda:.30, muPalo:.18, muRed:.6, directo:false, giro:.2, efecto:80, magnus:.0015, pot:1, eGk:1.1,  empuje:1, holg:.012 }
+  arcade:      { masa:.155, g:9.8, rod:3,   rod2:.004, aire:.006,  aire3:false, eSuelo:.25, vSuelo:1.5, eBanda:1,    ePalo:1,    eRed:1, muSuelo:.35, muBanda:.3,  muPalo:.15, muRed:.6, directo:true,  giro:1,  efecto:0,  magnus:0,     pot:1, eGk:1,    empuje:0, holg:.006, eSt:1 },
+  equilibrado: { masa:.155, g:9.8, rod:2.2, rod2:.004, aire:.009,  aire3:true,  eSuelo:.30, vSuelo:1.1, eBanda:1.08, ePalo:1.05, eRed:1, muSuelo:.30, muBanda:.28, muPalo:.15, muRed:.6, directo:false, giro:.7, efecto:45, magnus:.0015, pot:1, eGk:1.05, empuje:.7, holg:.010, eSt:1 },
+  simulacion:  { masa:.155, g:9.81,rod:1.2, rod2:.004, aire:.0137, aire3:true,  eSuelo:.38, vSuelo:.8,  eBanda:1.15, ePalo:1.1,  eRed:1, muSuelo:.28, muBanda:.30, muPalo:.18, muRed:.6, directo:false, giro:.2, efecto:80, magnus:.0015, pot:1, eGk:1.1,  empuje:1, holg:.012, eSt:1.05 }
 };
 const SUELO=1, BANDA=2, PALO=3, RED=4, PROT=5, TECHO=6;
 export const NOMBRE = { 1:'pista', 2:'valla', 3:'palo', 4:'red de fuera', 5:'red del público', 6:'techo de la portería' };
+const VSTICK=6;    // tope de velocidad (m/s) que un stick de jugador pasa a la bola: las animaciones dan tirones que un brazo no da
 const L_SUELO=0, L_BOLA=1, L_SOLIDO=2, L_BOLARED=3, L_PORTERO=4, L_BOLAPRED=5, NL=6;
 const PIEZA=10;   // a partir de aquí, la clase de contacto es una pieza del portero
 
@@ -86,17 +87,19 @@ export function crear(J, G, perfil, hz = 120) {
   const giroDe = (u, q) => { const w=1+u[1]; if (w<1e-6) q.Set(1,0,0,0); else { const n=hyp(u[2],u[0],w); q.Set(u[2]/n,0,-u[0]/n,w/n); } };
   // postura en el instante t de la física, entre los fotogramas que la rodean. Al empezar o si salta, se coloca sin velocidad
   function muevePortero(t) {
-    const H = pose.h; if (!H.length) return; let i = H.length-1; while (i>0 && H[i-1].t>=t) i--; const b = H[i], a = H[Math.max(0,i-1)], k = b.t>a.t ? clamp((t-a.t)/(b.t-a.t),0,1) : 1;
-    for (let j=0;j<b.p.length;j++) { const pa=a.p[j], pb=b.p[j], A2=[], B2=[]; for (let e=0;e<3;e++) { A2[e]=pa[0][e]+(pb[0][e]-pa[0][e])*k; B2[e]=pa[1][e]+(pb[1][e]-pa[1][e])*k; }
-      const d=[B2[0]-A2[0],B2[2]-A2[2],B2[1]-A2[1]], l=hyp(d[0],d[1],d[2]), P0 = piezas[j]||crearPieza(j,pb[2]-P.holg,l), [f,key]=molde(pb[2]-P.holg,l), id0=P0.b.GetID(); P0.mat=pb[3]; P0.r=pb[2];
+    const H = pose.h; if (!H.length) return; let i = H.length-1; while (i>0 && H[i-1].t>=t) i--; const b = H[i], a = H[Math.max(0,i-1)], k = b.t>a.t&&a.p.length===b.p.length ? clamp((t-a.t)/(b.t-a.t),0,1) : 1;
+    for (let j=0;j<b.p.length;j++) { const pb=b.p[j], pa=a.p[j]||pb, A2=[], B2=[]; for (let e=0;e<3;e++) { A2[e]=pa[0][e]+(pb[0][e]-pa[0][e])*k; B2[e]=pa[1][e]+(pb[1][e]-pa[1][e])*k; }
+      const d=[B2[0]-A2[0],B2[2]-A2[2],B2[1]-A2[1]], l=hyp(d[0],d[1],d[2]), ra=pb[3].jug?pb[2]:pb[2]-P.holg, P0 = piezas[j]||crearPieza(j,ra,l), [f,key]=molde(ra,l), id0=P0.b.GetID(); P0.mat=pb[3]; P0.r=pb[2];
       if (P0.k!==key) { P0.k=key; bi.SetShape(id0, f, false, J.EActivation_DontActivate); }
       giroDe(l>1e-5?[d[0]/l,d[1]/l,d[2]/l]:[0,1,0], qp); rp.Set((A2[0]+B2[0])/2,(A2[2]+B2[2])/2,(A2[1]+B2[1])/2);
       const salto = Math.max(hyp(A2[0]-P0.A[0],A2[1]-P0.A[1],A2[2]-P0.A[2]),hyp(B2[0]-P0.B[0],B2[1]-P0.B[1],B2[2]-P0.B[2]));
       if (!pose.listo || salto>.35) { bi.SetPositionAndRotation(id0, rp, qp, J.EActivation_Activate); v1.Set(0,0,0); v2.Set(0,0,0); bi.SetLinearAndAngularVelocity(id0, v1, v2); P0.vA=[0,0,0]; P0.vB=[0,0,0]; }
       else { bi.MoveKinematic(id0, rp, qp, h); for (let e=0;e<3;e++) { P0.vA[e]=(A2[e]-P0.A[e])/h; P0.vB[e]=(B2[e]-P0.B[e])/h; } }
       P0.A=A2; P0.B=B2; }
+    for (let j=b.p.length;j<piezas.length;j++) if (piezas[j].A[2]>-10) aparta(piezas[j], j);   // esta jugada tiene menos sticks que la anterior
     pose.listo = true;
   }
+  const aparta = (q, i) => { r1.Set(0,-20-i,0); bi.SetPosition(q.b.GetID(), r1, J.EActivation_Activate); v1.Set(0,0,0); v2.Set(0,0,0); bi.SetLinearAndAngularVelocity(q.b.GetID(), v1, v2); q.A=[0,0,-20-i]; q.B=[0,0,-20-i]; };
   const guardaPose = (P, dt) => { if (!P) { pose.h.length=0; pose.listo=false; return; } pose.t+=dt; pose.h.push({ t:pose.t, p:P }); while (pose.h.length>5) pose.h.shift(); };
   ps.OptimizeBroadPhase();
 
@@ -109,7 +112,7 @@ export function crear(J, G, perfil, hz = 120) {
     let e = 0, mu = P.muSuelo;
     if (k >= PIEZA) {   // portero: cuenta la velocidad relativa, así que una guarda que sale al encuentro devuelve más
       const q = piezas[k-PIEZA], m = q.mat, ex=q.B[0]-q.A[0], ey=q.B[1]-q.A[1], ez=q.B[2]-q.A[2], l2=ex*ex+ey*ey+ez*ez, t=l2?clamp(((C.x-q.A[0])*ex+(C.y-q.A[1])*ey+(C.z+BR-q.A[2])*ez)/l2,0,1):0;
-      const gx=q.vA[0]+(q.vB[0]-q.vA[0])*t, gy=q.vA[1]+(q.vB[1]-q.vA[1])*t, gz=q.vA[2]+(q.vB[2]-q.vA[2])*t, vg=gx*nx+gz*ny+gy*nz, vr=vn-vg; e = vr<0 ? Math.min(.95,rebound(m,vr)*P.eGk) : 0;
+      const gx=q.vA[0]+(q.vB[0]-q.vA[0])*t, gy=q.vA[1]+(q.vB[1]-q.vA[1])*t, gz=q.vA[2]+(q.vB[2]-q.vA[2])*t, vg=gx*nx+gz*ny+gy*nz, vr=vn-vg; e = vr<0 ? Math.min(.95,rebound(m,vr)*(m.jug?P.eSt:P.eGk)) : 0;
       aju.mCombinedRestitution = e; aju.mCombinedFriction = P.directo ? 0 : agarre(m); if (vr<-.05) golpes.push({ k, nx, ny, nz, vn:-vr, vg, e, m, nuevo }); return; }
     if (k === SUELO) { suelo = true; e = vn < -P.vSuelo ? P.eSuelo : 0; }
     else if (k === BANDA && ny > .7) e = .25;                                       // cae sobre el remate del muro
@@ -159,9 +162,11 @@ export function crear(J, G, perfil, hz = 120) {
     for (const g of golpes) {
       if (g.k>=PIEZA) { const vn=C.vx*g.nx+C.vz*g.ny+C.vy*g.nz;
         if (P.directo) { const q=g.m.mu; C.vx=(C.vx-vn*g.nx)*q+vn*g.nx; C.vz=(C.vz-vn*g.ny)*q+vn*g.ny; C.vy=(C.vy-vn*g.nz)*q+vn*g.nz; }
-        if (P.empuje<1&&g.vg>0) { const q=g.vg*(1+g.e)*(1-P.empuje); if (vn-q>g.vg*.2) { C.vx-=q*g.nx; C.vz-=q*g.ny; C.vy-=q*g.nz; } }
-        if (P.directo) rueda(1); if (P.directo||P.empuje<1) vel();
-        if (g.vn>1.5&&(!ev.save||g.vn>ev.fz)) { ev.save=g.m; ev.fz=g.vn; }
+        const em=g.m.jug&&g.vg>VSTICK?P.empuje*VSTICK/g.vg:P.empuje;
+        if (em<1&&g.vg>0) { const q=g.vg*(1+g.e)*(1-em); if (vn-q>g.vg*.2) { C.vx-=q*g.nx; C.vz-=q*g.ny; C.vy-=q*g.nz; } }
+        if (P.directo) rueda(1); if (P.directo||em<1) vel();
+        if (g.m.jug) { if (g.nuevo) ev.palo=Math.max(ev.palo||0,g.vn); }
+        else if (g.vn>1.5&&(!ev.save||g.vn>ev.fz)) { ev.save=g.m; ev.fz=g.vn; }
         if (g.vn>.5) { m.ultimo={ que:g.m.n||'el portero', v:g.vn, e:g.e, n:[g.nx,g.nz,g.ny], p:[C.x,C.y,C.z] }; historia.push(m.ultimo); if (historia.length>40) historia.shift(); } continue; }
       if (g.k===PALO) ev.post=true; else if (g.k===BANDA) { if (g.ny<.7) ev.board=true; } else if (g.k===RED||g.k===TECHO) ev.board=true; else if (g.k===PROT) ev.prot=Math.max(ev.prot||0,g.vn);
       if (P.directo && g.k!==SUELO && g.k!==PALO) { const q=g.k===BANDA?.85:g.k===PROT?.5:g.k===TECHO?.7:.8, vn=C.vx*g.nx+C.vz*g.ny+C.vy*g.nz; C.vx=(C.vx-vn*g.nx)*q+vn*g.nx; C.vz=(C.vz-vn*g.ny)*q+vn*g.ny; C.vy=(C.vy-vn*g.nz)*q+vn*g.nz; }
@@ -192,7 +197,7 @@ export function crear(J, G, perfil, hz = 120) {
     frecuencia(v) { hz=v; h=1/v; acc=0; },
     // el chut: gira según el perfil. desc (-1..1): lo descentrado que sale del stick
     golpe(b, desc = 0) { b.vx*=P.pot; b.vy*=P.pot; if (b.vz>0) b.vz*=Math.min(1.15,P.pot); coloca(b, P.giro*(b.vz>0&&!P.directo?-.15:1), -desc*P.efecto); da_(b); if (!prediciendo) { pose.h.length=0; pose.listo=false; } },
-    gkJolt:true, retira() { guardaPose(null); piezas.forEach((q,i)=>{ r1.Set(0,-20-i,0); bi.SetPosition(q.b.GetID(), r1, J.EActivation_Activate); v1.Set(0,0,0); v2.Set(0,0,0); bi.SetLinearAndAngularVelocity(q.b.GetID(), v1, v2); q.A=[0,0,-20]; q.B=[0,0,-20]; }); },
+    gkJolt:true, sticks:true, retira() { guardaPose(null); piezas.forEach(aparta); },
     portero: guardaPose, piezas,   // la postura de este fotograma, en tiempo de juego; null si no debe chocar
     avanza(b, dt, ev, tras) {
       const t0=performance.now(); if (!mismo(b)||!!b.inNet!==C.inNet) coloca(b, 1); vivo=true;
