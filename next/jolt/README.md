@@ -19,6 +19,7 @@ Punto de restauración: commit `cc06b70` (beta 0.2.6). Rama: `feature/jolt-physi
 - `empuje`: cuánto de la velocidad del portero pasa a la bola (Arcade 0, Equilibrado 0,7, Simulación 1).
 - Sticks de los jugadores (0.2.9): caña y pala como cuerpos cinemáticos, leídas de la figura dibujada (`palosJ()`). Solo chocan con la bola suelta en un rechace o al perderla; no tapan tiros directos. Un stick no se activa hasta que la bola se ha separado de él. Tope de 6 m/s de impulso (`VSTICK`).
 - Control de la bola (`amansa()`): entra al stick con la velocidad que trae, con un muelle amortiguado, y si viene alta cae. Con el motor original sigue el ajuste de siempre.
+- Pases (0.2.10): mientras la bola va de un compañero a otro la lleva la lógica (`tickPase()`), con trayectoria calculada y corte por cercanía de un defensa. Al chutar, de primera o en el aire, pasa a Jolt.
 - Dibujos del laboratorio: con profundidad, solo en pista y apagados en cada arranque.
 - Punto de partida en /next/ desde la 0.2.8: Jolt con Simulación.
 - La predicción guarda el estado de Jolt, simula y lo restaura.
