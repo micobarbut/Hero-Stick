@@ -1,5 +1,5 @@
-// ---------- cuerpo nuevo (de momento, el jugador 7): esqueleto con pliegues, límites, patinaje y validador ----------
-const BIO={on:true,ids:new Set([7]),n:0,viol:0,nan:0}; if(ENSAYO) try{ BIO.on=almacen.getItem('stickhero-cuerpo')!=='actual'; }catch(e){} else BIO.on=false;
+// ---------- cuerpo nuevo de todos los jugadores: esqueleto con pliegues, límites, patinaje y validador ----------
+const BIO={on:true,ids:{has:()=>true},n:0,viol:0,nan:0}; if(ENSAYO) try{ BIO.on=almacen.getItem('stickhero-cuerpo')!=='actual'; }catch(e){} else BIO.on=false;
 // jerarquía anatómica: hueso -> padre
 const PADRE={lumbar:'pelvis',torax:'lumbar',cuello:'torax',cabeza:'cuello',hombroI:'torax',codoI:'hombroI',munecaI:'codoI',hombroD:'torax',codoD:'hombroD',munecaD:'codoD',caderaI:'pelvis',rodillaI:'caderaI',tobilloI:'rodillaI',caderaD:'pelvis',rodillaD:'caderaD',tobilloD:'rodillaD'};
 // en el pliegue, un hueso intermedio gira la mitad: la piel no se estrecha al doblar. Pareja de huesos -> hueso intermedio

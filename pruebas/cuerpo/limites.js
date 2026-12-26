@@ -3,7 +3,7 @@ const LIM={tobAde:.42,tobAtr:.32,tobLat:.20,abd:.84,cuello:1.13,cuelloP:.95,colu
 const RUEDAS=[[-.042,0,-.03],[.042,0,-.03],[-.042,0,.11],[.042,0,.11]], TOBI=V3(0,.17,-.012);
 const baja4=(q,n)=>{ let m=9; for(const r of RUEDAS){ _tv2.set(r[0],r[1],r[2]).applyQuaternion(q); m=Math.min(m,_tv2.dot(n)); } return m; }; const _tv2=V3(0,0,0);
 // el suelo visto desde el cuerpo: normal y altura, también cuando el cuerpo entero se inclina
-function sueloDe(f){ _qa.copy(f.rig.quaternion).invert(); const n=V3(0,1,0).applyQuaternion(_qa); return {n,d:f.root.position.y/(Math.abs(f.root.scale.y)||1)+f.rig.position.y,ok:n.y>.8}; }
+function sueloDe(f){ _qa.copy(f.rig.quaternion).invert(); const n=V3(0,1,0).applyQuaternion(_qa); return {n,d:Math.min(0,f.root.position.y)/(Math.abs(f.root.scale.y)||1)+f.rig.position.y,ok:n.y>.8}; }
 const pelvisQ=(f,p,mas,giro,lado,sen)=>new THREE.Quaternion().setFromEuler(new THREE.Euler((p.lean+mas)*.55-.80*sen,(p.twist+giro)*.3+(f.pel||0),(p.side+lado)*.4,'YXZ'));
 const columna=(hq,q)=>{ const a=hq.angleTo(q); if(a>LIM.columna) hq.slerp(q,1-LIM.columna/a); return hq; };
 const sentada=p=>s01(.42-p.hy,0,.2)*s01((p.F[0][2]+p.F[1][2])/2-p.hz,.3,.6);
@@ -14,11 +14,11 @@ function prepara(f){ const p=cpy(f.p), B=f.B, L0=LEG[0]*B.leg, L1=LEG[1]*B.leg; 
   // sentado: el tronco no se dobla sobre los muslos más de lo que da la cadera
   if(sen>.05){ for(let n=0;n<10;n++){ const hq=columna(pelvisQ(f,p,0,0,0,sen),new THREE.Quaternion().setFromEuler(new THREE.Euler(p.lean,p.twist,p.side,'YXZ'))), hip=V3(p.hx,.17+(p.hy-.17)*B.leg,p.hz), iq=hq.clone().invert(); let e=0; f.legs.forEach((l,i)=>{ const F=p.F[i], fr=V3(Math.sin(F[3]),0,Math.cos(F[3])), a=V3(l.s*.088*(.5+.5*B.wst),-.03,0).applyQuaternion(hq).add(hip), an=V3(F[0],F[1]+.17,F[2]), r=bend(a,an,L0,L1,V3(l.s*.12,1,.1)), m=r.j.clone().sub(a).normalize().applyQuaternion(iq); if(m.z>0||m.y>0) e=Math.max(e,Math.atan2(Math.max(m.z,.02),-m.y)-LIM.cadera); }); if(e<=.01) break; p.lean-=e*.8*sen; p.hz-=Math.min(.03,e*.10)*sen; } }
   if(sen>.5) return p; let z0=p.hz, y0=p.hy;
-  for(let n=0;n<16;n++){ let ez=0, k=0; const hq=columna(pelvisQ(f,p,0,0,0,sen),new THREE.Quaternion().setFromEuler(new THREE.Euler(p.lean,p.twist,p.side,'YXZ'))), hip=V3(p.hx,.17+(p.hy-.17)*B.leg,p.hz), iq=hq.clone().invert();
+  for(let n=0;n<16;n++){ let ez=0, k=0, ap=0; const hq=columna(pelvisQ(f,p,0,0,0,sen),new THREE.Quaternion().setFromEuler(new THREE.Euler(p.lean,p.twist,p.side,'YXZ'))), hip=V3(p.hx,.17+(p.hy-.17)*B.leg,p.hz), iq=hq.clone().invert();
     f.legs.forEach((l,i)=>{ const F=p.F[i], yaw=f.yw?f.yw[i]:F[3], fr=V3(Math.sin(yaw),0,Math.cos(yaw)), a=V3(l.s*.088*(.5+.5*B.wst),-.03,0).applyQuaternion(hq).add(hip), an=V3(F[0],F[1]+.17,F[2]).addScaledVector(fr,-.012), pk=fr.clone().add(V3(l.s*.12,0,.25)), r=bend(a,an,L0,L1,pk);
-      const m=r.j.clone().sub(a).normalize().applyQuaternion(iq), ab=Math.asin(clamp(m.x*l.s,-1,1)); if(ab>LIM.abd) F[0]-=l.s*Math.min(.05,(ab-LIM.abd)*.30);
+      const m=r.j.clone().sub(a).normalize().applyQuaternion(iq), ab=Math.asin(clamp(m.x*l.s,-1,1)); if(ab>LIM.abd+.004) ap=1; if(ab>LIM.abd) F[0]-=l.s*Math.min(.05,(ab-LIM.abd)*.30);
       const pl=(1-s01(F[1],.015,.07))*(1-s01(Math.abs(F[4]),.12,.35))*(1-s01(a.z-an.z,.12,.34)), u=r.j.clone().sub(r.e).normalize(), fi=Math.atan2(u.dot(fr),Math.max(.05,u.y)); if(pl>.02&&fi>LIM.tobAde){ ez+=(fi-LIM.tobAde)*pl; k++; } });
-    if(!k) continue; ez/=k; if(p.hz>z0-.26){ p.hz-=ez*.075; p.lean+=ez*.035; } if(p.hy<y0+.075) p.hy+=ez*.028; }
+    if(!k){ if(ap) continue; break; } ez/=k; if(ez<.004&&!ap) break; if(p.hz>z0-.26){ p.hz-=ez*.075; p.lean+=ez*.035; } if(p.hy<y0+.075) p.hy+=ez*.028; }
   // ninguna pierna apoyada se queda corta porque la cadera se haya movido
   for(let n=0;n<8;n++){ const hq=pelvisQ(f,p,0,0,0,sen), hip=V3(p.hx,.17+(p.hy-.17)*B.leg,p.hz); let e=0; f.legs.forEach((l,i)=>{ const F=p.F[i]; if(F[1]>.03) return; const a=V3(l.s*.088*(.5+.5*B.wst),-.03,0).applyQuaternion(hq).add(hip); e=Math.max(e,a.distanceTo(V3(F[0],F[1]+.17,F[2]))-(L0+L1)*.985); }); if(e<=0) break; if(p.hz<z0) p.hz+=Math.min(z0-p.hz,.02+e); if(p.hy>y0) p.hy-=Math.min(p.hy-y0,.01+e*.5); else p.hy-=e*.6; }
   // las piernas no se cruzan una dentro de otra, y ninguna rodilla se cierra más de la cuenta
