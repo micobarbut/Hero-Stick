@@ -1,6 +1,6 @@
 // OkHero! · laboratorio de físicas. Solo existe en la versión de prueba (/next/): elige motor, perfil y parámetros, y dibuja lo que calcula.
-import * as MOTOR from './motor.js?v=101';
-import { crearCaidas } from './caidas.js?v=113';
+import * as MOTOR from './motor.js?v=114';
+import { crearCaidas } from './caidas.js?v=114';
 const K='stickhero-fisicas', NOM={arcade:'Arcade',equilibrado:'Equilibrado',simulacion:'Simulación'};
 const DESC={arcade:'Lo más parecido a la beta.',equilibrado:'Más física, mismo control: la bola gira y coge efecto.',simulacion:'Rueda más, frena más en el aire y perdona menos.'};
 const REG=[['pot','Potencia del chut',.6,1.4,.01],['g','Gravedad (m/s²)',4,16,.1],['rod','Frenada al rodar (m/s²)',.3,5,.05],['aire','Resistencia del aire',0,.03,.0005],['eSuelo','Bote en la pista',0,.8,.01],['eBanda','Rebote en vallas (×)',.3,1.8,.01],['ePalo','Rebote en palos (×)',.3,1.5,.01],['eGk','Rebote en el portero (×)',.2,2.5,.05],['empuje','Impulso que da el portero (0 a 1)',0,1,.05],['eSt','Rebote en los sticks (×)',.2,2.5,.05],['eRed','Rebote en la red de fuera (×)',0,2,.05],['muSuelo','Agarre de la pista',0,1,.01],['muBanda','Agarre de la valla',0,1,.01],['efecto','Efecto lateral (rad/s)',0,160,1],['masa','Masa de la bola (kg)',.05,.5,.005]];
