@@ -1,0 +1,14 @@
+# caídos: ¿algo bajo la pista? ¿alguien encima?
+s=open('/home/claude/t/jt_base.py').read()
+exec(s+'''
+    await E("()=>{ window.requestAnimationFrame=()=>0; renderer.render=()=>{}; SND.play=()=>{}; }"); await pg.wait_for_function("()=>window.__e('!!CAI')",timeout=30000,polling=200)
+    r=await E("""()=>{ const O={fr:0,guante:[],codo:[],bota:[],cabeza:[],stick:[],solape:[],quien:{}}; const y=(o,a)=>Math.min(...a.map(p=>o.localToWorld(V3(...p)).y));
+      for(let n=0;n<160;n++){ curCat=n%8; intro(5+n%6); $('bPlay').click(); S.espera=0; mode='run'; for(let i=0;i<10+n%25;i++){ update(1/60); sync(1/60); } if(mode!=='run') continue; const r=S.riv[0], [hx,hy]=cuerpoH(); if(n%2){ r.x=hx+(n%4===1?.5:-.5); r.y=hy-.3; finish(false,'Te roban la bola'); } else tumba(r,['culo','lado','bruces'][n%3],(n%7-3)*.6,-1+(n%4)*.7,n%4?1:-1);
+        for(let i=0;i<170;i++){ sync(1/60); if(mode==='ended') S.fin+=1/60; const F=[figs.team[0],...figs.riv,...figs.team.slice(1)].filter(f=>f&&f.root.visible); for(const [f,o] of [[figs.team[0],S.caida],...S.riv.map((r,j)=>[figs.riv[j],r.ko])]){ if(!o||!o.hecho||o.t>1.9) continue; O.fr++; f.root.updateMatrixWorld(true); const k=Math.abs(f.root.scale.y);
+            for(const a of f.arms){ O.guante.push(y(a.mn,[[0,-.15,.0],[0,-.27,0]])/k); O.codo.push(y(a.fa,[[0,0,0]])/k); } for(const l of f.legs) O.bota.push(y(l.ft,[[0,0,.12],[0,0,-.05],[0,.1,.16]])/k); O.cabeza.push(y(f.head,[[0,0,0]])/k); O.stick.push(y(f.stick,[[0,0,0],[0,-.975,.01],[0,-1,.2]])/k);
+            { const e=f.enC; if(o.t>.6&&o.t<1.6){ f.enC=2; capsulas(f,false); let m=0; for(const q of F) if(q!==f){ capsulas(q,false); for(let x=f.cn-2;x<f.cn;x++) for(let z=0;z<q.cn;z++) m=Math.max(m,mete(f.cp[x],q.cp[z],0,0)); } (O.pisa=O.pisa||[]).push(m); } f.enC=e; } capsulas(f,false); let m=0; for(const q of [...F,figs.gk]) if(q!==f){ capsulas(q,q===figs.gk); for(let x=0;x<f.cn;x++) for(let z=0;z<q.cn;z++) m=Math.max(m,mete(f.cp[x],q.cp[z],0,0)); } O.solape.push(m); if(m>.03){ const kk=(f===figs.team[0]?'héroe ':'rival ')+Math.floor(o.t*5)/5; O.quien[kk]=(O.quien[kk]||0)+1; } } } }
+      const R={fr:O.fr,quien:O.quien}; for(const k of ['guante','codo','bota','cabeza','stick']){ const v=O[k].sort((a,b)=>a-b); R[k]='mín '+(v[0]*100).toFixed(1)+' p1 '+(v[Math.floor(v.length*.01)]*100).toFixed(1)+' p5 '+(v[Math.floor(v.length*.05)]*100).toFixed(1)+' cm'; } const v=O.solape.sort((a,b)=>a-b); { const v=O.pisa.sort((a,b)=>a-b); R.pisan='stick pisado >2cm '+(100*v.filter(x=>x>.02).length/v.length).toFixed(2)+'% máx '+(v[v.length-1]*100).toFixed(1); } R.solape='p50 '+(v[v.length>>1]*100).toFixed(1)+' p95 '+(v[Math.floor(v.length*.95)]*100).toFixed(1)+' máx '+(v[v.length-1]*100).toFixed(1)+' cm · >3cm '+(100*v.filter(x=>x>.03).length/v.length).toFixed(1)+'%'; return JSON.stringify(R); }""")
+    for k,v in json.loads(r).items(): print(k,v)
+    print([e for e in errs if 'flatShading' not in e][:3]); await b.close()
+asyncio.run(main())
+''')
