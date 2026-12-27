@@ -1,19 +1,21 @@
 // OkHero! · laboratorio de físicas. Solo existe en la versión de prueba (/next/): elige motor, perfil y parámetros, y dibuja lo que calcula.
 import * as MOTOR from './motor.js?v=101';
+import { crearCaidas } from './caidas.js?v=112';
 const K='stickhero-fisicas', NOM={arcade:'Arcade',equilibrado:'Equilibrado',simulacion:'Simulación'};
 const DESC={arcade:'Lo más parecido a la beta.',equilibrado:'Más física, mismo control: la bola gira y coge efecto.',simulacion:'Rueda más, frena más en el aire y perdona menos.'};
 const REG=[['pot','Potencia del chut',.6,1.4,.01],['g','Gravedad (m/s²)',4,16,.1],['rod','Frenada al rodar (m/s²)',.3,5,.05],['aire','Resistencia del aire',0,.03,.0005],['eSuelo','Bote en la pista',0,.8,.01],['eBanda','Rebote en vallas (×)',.3,1.8,.01],['ePalo','Rebote en palos (×)',.3,1.5,.01],['eGk','Rebote en el portero (×)',.2,2.5,.05],['empuje','Impulso que da el portero (0 a 1)',0,1,.05],['eSt','Rebote en los sticks (×)',.2,2.5,.05],['eRed','Rebote en la red de fuera (×)',0,2,.05],['muSuelo','Agarre de la pista',0,1,.01],['muBanda','Agarre de la valla',0,1,.01],['efecto','Efecto lateral (rad/s)',0,160,1],['masa','Masa de la bola (kg)',.05,.5,.005]];
 export async function montar(X){   // X: puerta al juego {THREE,scene,almacen,geo,pon,quita,ball,S,mode,partes,fallo}
-  const {THREE:T,scene}=X; let cfg={motor:'jolt',perfil:'simulacion',gk:true,st:true,hz:120,datos:false,cuerpos:false,tray:false,imp:false,aj:{}}; try{ const g=JSON.parse(X.almacen.getItem(K)||'{}'); if(!(g.v>=100)){ delete g.motor; delete g.perfil; delete g.aj; } Object.assign(cfg,g,{v:101,hueso:false,datos:false,cuerpos:false,tray:false,imp:false});   // los dibujos de desarrollo nunca se quedan encendidos de un día para otro
+  const {THREE:T,scene}=X; let cfg={cae:true,motor:'jolt',perfil:'simulacion',gk:true,st:true,hz:120,datos:false,cuerpos:false,tray:false,imp:false,aj:{}}; try{ const g=JSON.parse(X.almacen.getItem(K)||'{}'); if(!(g.v>=100)){ delete g.motor; delete g.perfil; delete g.aj; } Object.assign(cfg,g,{v:101,hueso:false,datos:false,cuerpos:false,tray:false,imp:false});   // los dibujos de desarrollo nunca se quedan encendidos de un día para otro
      // la 0.2.8 estrena punto de partida: Jolt con Simulación
   }catch(e){}
   const guarda=()=>{ try{ X.almacen.setItem(K,JSON.stringify(cfg)); }catch(e){} };
-  let lento=1, J=null, M=null, aviso='', carga=0, cargando=null;
+  let lento=1, C=null, J=null, M=null, aviso='', carga=0, cargando=null;
   async function enciende(){ if(M) return; if(cargando) return cargando; aviso='Cargando Jolt…'; pinta(); const t=performance.now();
-    cargando=(async()=>{ try{ J=J||await MOTOR.cargar(); carga=performance.now()-t; if(cfg.motor!=='jolt') return; M=MOTOR.crear(J,X.geo,cfg.perfil,cfg.hz); M.ajusta(cfg.aj); M.gkJolt=cfg.gk; M.sticks=cfg.st; X.pon(M); aviso=''; }catch(e){ M=null; cfg.motor='original'; guarda(); aviso='Jolt no ha podido arrancar en este navegador ('+(e&&e.message||e)+'). Sigues con el motor original.'; } finally{ cargando=null; } dibujos(); pinta(); })(); return cargando; }
-  function apaga(){ X.quita(); if(M){ M.destruye(); M=null; } J=null; dibujos(); }   // al soltar el módulo, el navegador recupera sus 128 MB
+    cargando=(async()=>{ try{ J=J||await MOTOR.cargar(); carga=performance.now()-t; if(cfg.motor!=='jolt') return; M=MOTOR.crear(J,X.geo,cfg.perfil,cfg.hz); M.ajusta(cfg.aj); M.gkJolt=cfg.gk; M.sticks=cfg.st; X.pon(M); caen(); aviso=''; }catch(e){ M=null; cfg.motor='original'; guarda(); aviso='Jolt no ha podido arrancar en este navegador ('+(e&&e.message||e)+'). Sigues con el motor original.'; } finally{ cargando=null; } dibujos(); pinta(); })(); return cargando; }
+  function caen(){ if(cfg.cae&&J&&M){ if(!C) try{ C=crearCaidas(J,T,X.geo); }catch(e){ console.warn('caídas:',e); C=null; } X.caidas(C); } else { X.caidas(null); if(C){ C.destruye(); C=null; } } }
+  function apaga(){ X.caidas(null); if(C){ C.destruye(); C=null; } X.quita(); if(M){ M.destruye(); M=null; } J=null; dibujos(); }   // al soltar el módulo, el navegador recupera sus 128 MB
   function rehaz(){ if(!M) return; X.quita(); M.destruye(); M=MOTOR.crear(J,X.geo,cfg.perfil,cfg.hz); M.ajusta(cfg.aj); M.gkJolt=cfg.gk; M.sticks=cfg.st; X.pon(M); dibujos(); }
-  X.fallo=e=>{ aviso='Jolt ha fallado ('+(e&&e.message||e)+'). El juego ha seguido con el motor original.'; try{ if(M) M.destruye(); }catch(q){} M=null; J=null; cfg.motor='original'; guarda(); dibujos(); };
+  X.fallo=e=>{ aviso='Jolt ha fallado ('+(e&&e.message||e)+'). El juego ha seguido con el motor original.'; try{ X.caidas(null); if(C) C.destruye(); C=null; if(M) M.destruye(); }catch(q){} M=null; J=null; cfg.motor='original'; guarda(); dibujos(); };
 
   // ---------- panel ----------
   const st=document.createElement('style'); st.textContent=`#lab{position:fixed;inset:0;z-index:120;background:#1c1c1b;color:#efe8cb;overflow:auto;-webkit-overflow-scrolling:touch;display:none;font:500 15px/1.35 Kanit,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
@@ -26,7 +28,7 @@ export async function montar(X){   // X: puerta al juego {THREE,scene,almacen,ge
   const val=(k)=>{ const p={...MOTOR.PERFILES[cfg.perfil],...cfg.aj}; return p[k]; }, corto=v=>String(+(+v).toFixed(4)).replace('.',',');
   function pinta(){ const y=P.scrollTop, on=cfg.motor==='jolt'; P.innerHTML=`<div class="c"><h2>Laboratorio de físicas</h2><p>Solo en la versión de prueba. Nada de esto llega a la beta ni al ranking.</p>${aviso?`<p class="av">${aviso.replace(/</g,'&lt;')}</p>`:''}
 <h3>Motor</h3>${fila('motor',[['original','Original'],['jolt','Jolt']],cfg.motor)}
-${on?`<h3>Perfil</h3>${fila('perfil',Object.entries(NOM),cfg.perfil)}<p style="margin-top:8px">${DESC[cfg.perfil]}</p><h3>Portero</h3>${fila('gk',[['true','Cuerpos de Jolt'],['false','Choque original']],cfg.gk)}${cfg.gk?`<h3>Sticks de los jugadores</h3>${fila('st',[['true','Tocan la bola'],['false','No la tocan']],cfg.st)}`:''}<h3>Pasos por segundo</h3>${fila('hz',[[60,'60 Hz'],[120,'120 Hz']],cfg.hz)}`:''}
+${on?`<h3>Perfil</h3>${fila('perfil',Object.entries(NOM),cfg.perfil)}<p style="margin-top:8px">${DESC[cfg.perfil]}</p><h3>Portero</h3>${fila('gk',[['true','Cuerpos de Jolt'],['false','Choque original']],cfg.gk)}${cfg.gk?`<h3>Sticks de los jugadores</h3>${fila('st',[['true','Tocan la bola'],['false','No la tocan']],cfg.st)}`:''}<h3>Caídas</h3>${fila('cae',[['true','Con física'],['false','Animadas']],cfg.cae)}<h3>Pasos por segundo</h3>${fila('hz',[[60,'60 Hz'],[120,'120 Hz']],cfg.hz)}`:''}
 ${X.cuerpo?`<h3>Cuerpo de los jugadores</h3><p>Todos los jugadores y el portero. Cambia aquí entre el cuerpo nuevo y el anterior para compararlos.</p>${fila('cu',[['1','Nuevo'],['0','Anterior']],X.cuerpo.on?1:0)}<div class="f" style="margin-top:8px"><button data-ver="hueso" class="${cfg.hueso?'on':''}" aria-pressed="${!!cfg.hueso}">Esqueleto</button><button data-lento="1" class="${lento<1?'on':''}" aria-pressed="${lento<1}">Cámara lenta</button></div>`:''}
 <h3>Ver en la pista</h3><p>Dibujos para revisar los choques. Se apagan solos al volver a abrir el juego.</p><div class="f" style="flex-wrap:wrap">${[['datos','Datos'],['cuerpos','Colisionadores'],['tray','Trayectorias'],['imp','Impactos']].map(([k,t])=>`<button data-ver="${k}" class="${cfg[k]?'on':''}" aria-pressed="${!!cfg[k]}" style="flex:1 1 40%">${t}</button>`).join('')}</div>
 ${on?`<h3>Ajustes</h3>${REG.map(([k,t,a,b,s])=>`<label>${t}<output>${corto(val(k))}</output><input type="range" data-aj="${k}" min="${a}" max="${b}" step="${s}" value="${val(k)}"></label>`).join('')}<p>La masa no se nota: el portero pesa muchísimo más que la bola y no se aparta con el golpe.</p><button data-rest="1">Restablecer el perfil</button>`:''}
@@ -39,6 +41,7 @@ ${on?`<h3>Ajustes</h3>${REG.map(([k,t,a,b,s])=>`<label>${t}<output>${corto(val(k
     if(d.cu){ X.cuerpo.pon(d.cu==='1'); }
     if(d.lento){ lento=lento<1?1:.25; X.ritmo(lento); }
     if(d.st){ cfg.st=d.st==='true'; guarda(); if(M) M.sticks=cfg.st; }
+    if(d.cae){ cfg.cae=d.cae==='true'; guarda(); caen(); }
     if(d.gk){ cfg.gk=d.gk==='true'; guarda(); if(M){ M.gkJolt=cfg.gk; if(!cfg.gk) M.retira(); } }
     if(d.ver){ cfg[d.ver]=!cfg[d.ver]; guarda(); dibujos(); }
     if(d.rest){ cfg.aj={}; guarda(); rehaz(); } pinta(); });
@@ -69,6 +72,6 @@ ${on?`<h3>Ajustes</h3>${REG.map(([k,t,a,b,s])=>`<label>${t}<output>${corto(val(k
       if(b){ if(cfg.tray&&(mo==='play'||mo==='ended')) mete(real,b.x,b.z+.06,b.y); if(cfg.cuerpos&&S.gk&&S.gk.cur) portero(); if(cfg.imp&&M){ const I=M.m.impactos.slice(-6); fl.forEach((a,i)=>{ const q=I[i]; a.visible=!!q; if(q){ a.position.set(q.p[0],q.p[2]+.05,q.p[1]); const d=new T.Vector3(q.n[0],q.n[2],q.n[1]); if(d.lengthSq()>.01) a.setDirection(d.normalize()); a.setLength(.2+Math.min(1.4,q.v*.07),.12,.08); } }); } }
       if(cfg.datos) D.style.display=b&&mo!=='menu'?'block':'none'; if(cfg.datos&&t-ut>250){ ut=t; const v=b?Math.hypot(b.vx,b.vy,b.vz):0; vMax=Math.max(vMax,v); const e=M&&M.estado(), me=M&&M.memoria(), I=M&&M.m.ultimo, pos=!b?'-':mo==='run'||mo==='duel'?'en el stick':S.ctrl?'en el stick (libre)':b.inNet?'en la red':mo==='play'||mo==='ended'?'suelta':'-';
         D.textContent=`${M?'JOLT '+NOM[cfg.perfil]+' '+M.hz+' Hz':'ORIGINAL'}  ${fps.toFixed(0)} FPS\n`+(M?`física ${M.m.ms.toFixed(2)} ms · pico ${M.m.msMax.toFixed(1)}${M.m.msPred?' · predicción '+M.m.msPred.toFixed(1):''}\nmemoria ${(me.usada/1048576).toFixed(1)} de ${(me.total/1048576).toFixed(0)} MB\n`:'')+`bola ${(v*3.6).toFixed(0)} km/h · ${pos}`+(e&&(mo==='play'||mo==='ended')?`\ngiro ${(Math.hypot(e.wx,e.wy,e.wz)/6.283).toFixed(0)} vueltas/s`:'')+(I?`\núltimo: ${I.que}${I.v?' '+(I.v*3.6).toFixed(0)+' km/h':''} · devuelve ${(I.e*100).toFixed(0)} %`:'')+cuerpoT(); } },
-    get motor(){ return M; }, get carga(){ return carga; }, cfg };
+    get motor(){ return M; }, get caidas(){ return C; }, get carga(){ return carga; }, cfg };
   dibujos(); pinta(); if(cfg.motor==='jolt') enciende(); return api;
 }

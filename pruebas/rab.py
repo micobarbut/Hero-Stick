@@ -1,0 +1,6 @@
+s=open('/home/claude/t/jt_base.py').read()
+exec(s+'''
+    r=await E("""()=>{ window.requestAnimationFrame=()=>0; renderer.render=()=>{}; SND.play=()=>{}; const o=[]; const wd=q=>V3(0,-1,0).applyQuaternion(q.quaternion); const rr=v=>v.toArray().map(x=>+x.toFixed(2)).join(); for(const [g,n] of [[0,'rabieta'],[0,'ovni'],[1,'capa'],[0,'nube'],[0,'energiafalla']]) for(const c of [0,7]){ const A=g?FEST:PENA, ix=A.findIndex(a=>a[0]===n); curCat=c; intro(1); $('bPlay').click(); mode='run'; for(let k=0;k<8;k++){ update(1/60); sync(1/60); } S.ball.x=g?GX:9; S.ball.y=g?GY-.2:7; S.goalX=GX; S.kicks.push({x:9,y:7,sp:15}); finish(!!g,g?'':'El portero despeja el rechace'); S.redT=0; S.anim.h=g?ix:0; S.anim.p=g?0:ix; TG=g?9:0; TF=g?0:.01; endT=30; let pv=null; for(let k=0;k<(DURA[n]||2.9)*60;k++){ update(1/60); sync(1/60); const f=figs.team[0], q=[...f.arms.flatMap(a=>[wd(a.ua),wd(a.fa)]),...f.legs.flatMap(a=>[wd(a.th),wd(a.sh)])]; if(pv){ const a=q.map((x,i)=>Math.round(x.angleTo(pv[i])*57)); if(Math.max(...a)>22) o.push([n,'c'+c,(k/60).toFixed(2),'['+a+']','manos',...f.arms.map(r=>rr(r.mn.position)),'hom',rr(f.arms[0].ua.position),rr(f.arms[1].ua.position),'hy',f.p.hy.toFixed(2),'H',f.p.H.map(x=>x.toFixed(2)),'T',f.p.T.map(x=>x.toFixed(2)),'su',f.suelta].join(' ')); } pv=q; } } return o.join('\\\\n'); }""")
+    print(r); await b.close()
+asyncio.run(main())
+''')
