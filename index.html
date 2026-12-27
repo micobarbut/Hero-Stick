@@ -538,7 +538,7 @@ const TXT={
 'Zigzag: finta. Latigazo hacia arriba: chutas.':['Ziga-zaga: finta. Cop sec cap amunt: xutes.','Zigzag: fake. Flick up: shoot.','Ziguezague: finta. Golpe seco para cima: rematas.'],
 'Arrastra para esquivar. Latigazo hacia arriba: chutas.':['Arrossega per esquivar. Cop sec cap amunt: xutes.','Drag to dodge. Flick up: shoot.','Arrasta para esquivar. Golpe seco para cima: rematas.'],
 'Arrastra para llevar la bola. Latigazo a portería: chutas.':['Arrossega per portar la bola. Cop sec a porteria: xutes.','Drag to carry the ball. Flick at goal: shoot.','Arrasta para levar a bola. Golpe seco à baliza: rematas.'],
-'Arrastra para rodear la portería. Latigazo: chutas.':['Arrossega per rodejar la porteria. Cop sec: xutes.','Drag to go round the goal. Flick: shoot.','Arrasta para contornar a baliza. Golpe seco: rematas.'],
+'Arrastra hacia donde quieras. Al soltar, acabas el recorrido y te paras.':['Arrossega cap on vulguis. Quan deixis anar, acabes el recorregut i t\'atures.','Drag wherever you want. When you let go, you finish the route and stop.','Arrasta para onde quiseres. Ao largar, acabas o percurso e paras.'],
 'Zigzag con el dedo: finta. Latigazo hacia arriba: chutas.':['Ziga-zaga amb el dit: finta. Cop sec cap amunt: xutes.','Zigzag with your finger: fake. Flick up: shoot.','Ziguezague com o dedo: finta. Golpe seco para cima: rematas.'],
 'Arrastra para moverte':['Arrossega per moure\'t','Drag to move','Arrasta para te moveres'],
 'Latigazo hacia arriba para chutar. Si levantas el dedo, sigue patinando.':['Cop sec cap amunt per xutar. Si aixeques el dit, continua patinant.','Flick up to shoot. Lift your finger and he keeps skating.','Golpe seco para cima para rematar. Se levantares o dedo, continua a patinar.'],
@@ -1710,10 +1710,10 @@ const CAB3={"7n":{"or":[-42.7,5.3,-53.3,7.3],"oe":101.1,"cz":-18.8,"h":"mpqampqa
 pabellon();
 const CAB_DIR='cab/', cabTex={}, cabMats={};
 // ---------- cabezas fieles a la lámina: los cuatro dibujos (frente, tres cuartos, perfil y espalda) sobre una malla con relieve que se transforma de uno a otro según desde dónde se mira ----------
-const FIEL={}, FIEL_X=Object.fromEntries(['126n','126m','12615j','126j','126a'].map(i=>[i,['n','ojos','feliz','grito','susto','pena','fuerza','dolor','guino']])), FIEL_S=new Set(['1n','1m'].concat(...[7,14,4,9,11,107,3,8,10,5].map(i=>['n','m','j','a'].map(e=>i+e))).filter(i=>!['8j','14j','14a','9a'].includes(i))), FIEL_IDS=new Set([].concat(...[7,14,4,9,11,107,3,8,10,5].map(i=>['n','m','j','a'].map(e=>i+e)),['1n','1m','1j','1a','26n','26m','2615j','26j','26a','126n','126m','12615j','126j','126a'])), FIEL_T=['3','8'], fiEsp=[], FI_S=1.6, FI_N=22, FI_A={F:[0,0],Q:[512,0],S:[0,512],B:[512,512]}, FI_P={FQ:['F','Q',1,1],GQ:['F','Q',-1,1],QS:['Q','S',1,1],SB:['S','B',1,1],SC:['S','B',1,-1]}, fiIm={}, fiTx={}, fieles=[];
+const FIEL={}, FIEL_X=Object.fromEntries(['126n','126m','12615j','126j','126a'].map(i=>[i,['n','ojos','feliz','grito','susto','pena','fuerza','dolor','guino']])), FIEL_S=new Set(['1n','1m','1j','1a'].concat(...[7,14,4,9,11,107,3,8,10,5].map(i=>['n','m','j','a'].map(e=>i+e))).filter(i=>!['8j','14j','14a','9a'].includes(i))), FIEL_IDS=new Set([].concat(...[7,14,4,9,11,107,3,8,10,5].map(i=>['n','m','j','a'].map(e=>i+e)),['1n','1m','1j','1a','26n','26m','2615j','26j','26a','126n','126m','12615j','126j','126a'])), FIEL_T=['3','8'], fiEsp=[], FI_S=1.6, FI_N=22, FI_A={F:[0,0],Q:[512,0],S:[0,512],B:[512,512]}, FI_P={FQ:['F','Q',1,1],GQ:['F','Q',-1,1],QS:['Q','S',1,1],SB:['S','B',1,1],SC:['S','B',1,-1]}, fiIm={}, fiTx={}, fieles=[];
 // los datos (mallas y rasgos) van en un archivo aparte; mientras llegan, la cabeza espera
-const fielBaja=fi=>new Promise(ok=>{ const id=fi.slice(1), i=new Image(); let n=0; i.onload=()=>{ fiIm[fi]=i; for(const k in fiTx) if(k.startsWith((fi[0]==='x'?id.match(/^\d+[nmja]/)[0]:id)+'/')) fiTx[k].pinta(); ok(); }; i.onerror=()=>{ if(++n<4) setTimeout(()=>{ i.src=CAB_DIR+fi+'.webp?r='+n; },400*n); else ok(); }; i.src=CAB_DIR+fi+'.webp?v=118'; });
-const fielDatos=(n=0)=>fetch(CAB_DIR+'fiel.json?v=121').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(J=>{ Object.assign(FIEL,J); for(const [f,id] of fiEsp.splice(0)) try{ fielPon(f,id); }catch(e){} }).catch(e=>n<4?new Promise(r=>setTimeout(r,500*(n+1))).then(()=>fielDatos(n+1)):0);
+const fielBaja=fi=>new Promise(ok=>{ const id=fi.slice(1), i=new Image(); let n=0; i.onload=()=>{ fiIm[fi]=i; for(const k in fiTx) if(k.startsWith((fi[0]==='x'?id.match(/^\d+[nmja]/)[0]:id)+'/')) fiTx[k].pinta(); ok(); }; i.onerror=()=>{ if(++n<4) setTimeout(()=>{ i.src=CAB_DIR+fi+'.webp?r='+n; },400*n); else ok(); }; i.src=CAB_DIR+fi+'.webp?v='+(/^[cgks]1[nmja]$/.test(fi)?122:118); });
+const fielDatos=(n=0)=>fetch(CAB_DIR+'fiel.json?v=123').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(J=>{ Object.assign(FIEL,J); for(const [f,id] of fiEsp.splice(0)) try{ fielPon(f,id); }catch(e){} }).catch(e=>n<4?new Promise(r=>setTimeout(r,500*(n+1))).then(()=>fielDatos(n+1)):0);
 const fielesOk=Promise.all([fielDatos(),...[...FIEL_IDS].flatMap(id=>[...(/^1[nmja]$/.test(id)?['c'+id,'k'+id]:['h'+id]),...(FIEL_X[id]?FIEL_X[id].map(x=>'x'+id+x):['g'+id]),...(FIEL_S.has(id)?['s'+id]:[]),...(/^([38]|126(15)?)[nmja]$/.test(id)?['t'+id]:[])]).map(fielBaja)]);
 const cabezas=Promise.all([...Object.keys(CAB3).filter(id=>!FIEL_IDS.has(id)).map(id=>'q'+id),...Object.keys(CAB3).filter(id=>CAB3[id].pl&&!FIEL_IDS.has(id)).map(id=>'p'+id)].map(fi=>new Promise(ok=>{ const id=fi[0]==='q'?fi.slice(1):fi, i=new Image(); i.onload=()=>{ cabTex[id]=i; for(const k in cabMats) if(k.startsWith('c3'+id+'/')) cabMats[k].pinta(); ok(); }; let n=0; i.onerror=()=>{ if(++n<4) setTimeout(()=>{ i.src=CAB_DIR+fi+'.webp?r='+n; },400*n); else ok(); }; i.src=CAB_DIR+fi+'.webp?v=118'; })));
 const VACIO='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; addEventListener('webglcontextrestored',()=>{ for(const k in cabMats) cabMats[k].pinta(); },true);
@@ -1898,9 +1898,18 @@ void main(){ float a=abs(atan(vZ.x,vZ.y)), al=smoothstep(.112,.124,vY), s=mix(mi
 const casReja=id=>{ const k=id+'/reja'; if(fiTx[k]) return fiTx[k]; const t=fiTx[k]=new THREE.Texture(); t.anisotropy=4; t.minFilter=THREE.LinearMipmapLinearFilter; t.premultiplyAlpha=false; t.pinta=()=>{ const i=fiIm['k'+id]; if(i){ t.image=i; t.needsUpdate=true; } }; t.pinta(); return t; };
 // la cara, a medio camino entre dos dibujos: los ojos y la boca van en línea de un sitio al otro, y cada dibujo se amolda a esos tres puntos
 const casAf=(P,Q,x,y)=>{ const [a,b,c]=P, d=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]); [x,y].forEach((o,i)=>{ const u=Q[1][i]-Q[0][i], v=Q[2][i]-Q[0][i], g=(u*(c[1]-a[1])-v*(b[1]-a[1]))/d, h=(v*(b[0]-a[0])-u*(c[0]-a[0]))/d; o.set(g,h,Q[0][i]-g*a[0]-h*a[1]); }); };
-function casCara(o){ const D=FIEL[o.fid], q=D.h3.aq, O=D.oj, B=D.bo, s=o.a<q?0:1, pt=e=>[e[0],e[1]], X=e=>[-e[0],e[1]], A=o.af||(o.af=[V3(),V3(),V3(),V3()]); let P,Q,w; if(!s){ P=o.m?[X(O.F[1]),X(O.F[0]),X(B.F)]:[pt(O.F[0]),pt(O.F[1]),pt(B.F)]; Q=[pt(O.Q[0]),pt(O.Q[1]),pt(B.Q)]; w=Math.sin(o.a)/Math.sin(q); } else { const L=v=>[pt(O[v][0]),[O[v][0][0]+O[v][0][2],O[v][0][1]],pt(B[v])]; P=L('Q'); Q=L('S'); w=(Math.sin(Math.min(o.a,1.5708))-Math.sin(q))/(1-Math.sin(q)); } const M=P.map((p,i)=>[p[0]+(Q[i][0]-p[0])*w,p[1]+(Q[i][1]-p[1])*w]); casAf(M,P,A[0],A[1]); casAf(M,Q,A[2],A[3]); o.w=w; o.s=o.a<q?0:o.a<1.5708?1:2; }
+function casCara(o){ const D=FIEL[o.fid], q=D.h3.aq, O=D.oj, B=D.bo, N=D.h3.an, s=o.a<q?0:1, pt=e=>[e[0],e[1]], X=e=>[-e[0],e[1]], A=o.af||(o.af=[V3(),V3(),V3(),V3()]), fr=(l,m)=>m?[X(l[1]),X(l[0]),X(l[2])]:l; let P,Q,NP,NQ,w; if(!s){ P=fr([pt(O.F[0]),pt(O.F[1]),pt(B.F)],o.m); NP=fr(N.F,o.m); Q=[pt(O.Q[0]),pt(O.Q[1]),pt(B.Q)]; NQ=N.Q; w=Math.sin(o.a)/Math.sin(q); }
+  else { const L=v=>[pt(O[v][0]),[O[v][0][0]+O[v][0][2],O[v][0][1]],pt(B[v])]; P=L('Q'); Q=L('S'); if(!N.q){ const x=V3(), y=V3(); casAf([pt(O.Q[0]),pt(O.Q[1]),pt(B.Q)],N.Q,x,y); N.q=P.map(p=>[x.x*p[0]+x.y*p[1]+x.z,y.x*p[0]+y.y*p[1]+y.z]); } NP=N.q; NQ=N.S; w=(Math.sin(Math.min(o.a,1.5708))-Math.sin(q))/(1-Math.sin(q)); }   // N: dónde cae cada rasgo sobre el casco; O y B: dónde está en el dibujo
+  // la cara no se inclina ni se tuerce: cada dibujo solo se mueve y, a lo sumo, se estrecha un poco
+  const M=NP.map((p,i)=>[p[0]+(NQ[i][0]-p[0])*w,p[1]+(NQ[i][1]-p[1])*w]), pega=(R,h,v)=>{ const c=(l,k)=>(l[0][k]+l[1][k]+l[2][k])/3, r=clamp((R[1][0]-R[0][0])/(M[1][0]-M[0][0]),.88,1.22); h.set(r,0,c(R,0)-r*c(M,0)); v.set(0,1,c(R,1)-c(M,1)); }; pega(P,A[0],A[1]); pega(Q,A[2],A[3]); o.w=w; o.s=o.a<q?0:o.a<1.5708?1:2; }
 const CAS_T=.0042, CAS_Z=.05;
-function casPon(f,id){ const o=new THREE.Mesh(casGeo(id),casMat(id,'n')), t=new THREE.Mesh(casGeo(id),casMat(id,'tinta')); o.fid=id; o.cas=t; for(const e of [o,t]){ e.castShadow=false; e.matrixAutoUpdate=false; f.head.add(e); e.onBeforeRender=(r,s,c,g,m)=>{ m.uniforms.th.value=o.a||0; m.uniforms.fc.value=o.fc||0; if(o.af) ['a1','a2','b1','b2'].forEach((n,i)=>m.uniforms[n].value.copy(o.af[i])); m.uniforms.m.value=o.m?1:0; m.uniformsNeedUpdate=true; }; } f.fiel=o; f.fid=id; fieles.push(o); }
+// la reja: tubos de verdad por delante de la cara, con su línea de tinta. Una sola pieza, así las barras casan desde cualquier lado
+const rejGeo=id=>once('rejG'+id,()=>{ const P=[], N=[], I=[], n=8; for(const [r,...l] of FIEL[id].h3.br){ const p=l.map(q=>V3(q[0]/1000,q[1]/1000,q[2]/1000)), m=p.length, ce=p[0].distanceTo(p[m-1])<.001, b0=P.length/3, t=V3(), u=V3(), v=V3(), w=V3(); let uu=null; for(let i=0;i<m;i++){ t.copy(p[i<m-1?i+1:ce?1:i]).sub(p[i?i-1:ce?m-2:0]).normalize(); if(!uu) uu=V3(0,0,1).addScaledVector(t,-t.z).normalize(); u.copy(uu).addScaledVector(t,-uu.dot(t)).normalize(); uu.copy(u); v.crossVectors(t,u); for(let k=0;k<n;k++){ const a=k/n*6.28319; w.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(v,Math.sin(a)); P.push(p[i].x+w.x*r/1000,p[i].y+w.y*r/1000,p[i].z+w.z*r/1000); N.push(w.x,w.y,w.z); if(i<m-1){ const q=b0+i*n+k, z=b0+i*n+(k+1)%n; I.push(q,z,q+n,z,z+n,q+n); } } } }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3)); g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N),3)); g.setIndex(I); g.boundingSphere=new THREE.Sphere(V3(0,.03,0),.4); return g; });
+const rejMat=ink=>once('rejM'+ink,()=>new THREE.ShaderMaterial({side:ink?THREE.BackSide:THREE.FrontSide,uniforms:{th:{value:0}},
+  vertexShader:`uniform float th; varying float l; void main(){ l=normalize(mat3(modelViewMatrix)*normal).y; vec3 p=position+normal*${ink?'.0021':'0.'}; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); vec4 z=projectionMatrix*modelViewMatrix*vec4(p+vec3(-sin(th),0.,cos(th))*${ink?'.061':'.066'},1.); gl_Position.z=z.z/z.w*gl_Position.w; }`,
+  fragmentShader:ink?`void main(){ gl_FragColor=vec4(.07,.065,.075,1.); }`:`varying float l; void main(){ gl_FragColor=vec4(mix(vec3(.66,.66,.69),vec3(.95,.95,.96),smoothstep(-.35,-.15,l)),1.); }`}));
+function casPon(f,id){ const o=new THREE.Mesh(casGeo(id),casMat(id,'n')), t=new THREE.Mesh(casGeo(id),casMat(id,'tinta')); o.fid=id; o.cas=t; for(const e of [o,t]){ e.castShadow=false; e.matrixAutoUpdate=false; f.head.add(e); e.onBeforeRender=(r,s,c,g,m)=>{ m.uniforms.th.value=o.a||0; m.uniforms.fc.value=o.fc||0; if(o.af) ['a1','a2','b1','b2'].forEach((n,i)=>m.uniforms[n].value.copy(o.af[i])); m.uniforms.m.value=o.m?1:0; m.uniformsNeedUpdate=true; }; } o.rej=[0,1].map(k=>{ const e=new THREE.Mesh(rejGeo(id),rejMat(k)); e.castShadow=false; e.matrixAutoUpdate=false; f.head.add(e); e.onBeforeRender=(r,s,c,g,m)=>{ m.uniforms.th.value=o.a||0; m.uniformsNeedUpdate=true; }; return e; }); f.fiel=o; f.fid=id; fieles.push(o); }
 const fielMat=(id,x)=>FIEL[id]&&FIEL[id].h3?casMat(id,x):once('fielM'+id+'/'+x,()=>{ const cl=x==='cola', m=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{map:{value:cl?fielTexC(id):fielTex(id,x)},es:{value:cl?1.05:1.6},bz:{value:cl?.055:FIEL[id].reja?.12:.09},sw:{value:new THREE.Vector3(0,1,1)},t:{value:0},l:{value:0},sg:{value:new THREE.Vector2(1,1)},cA:{value:new THREE.Vector4()},cB:{value:new THREE.Vector4()}},
   vertexShader:`attribute vec4 pab; attribute vec2 dab; uniform float t,es,bz; uniform vec3 sw; uniform vec2 sg; uniform vec4 cA,cB; varying vec2 uA,uB; vec2 cel(vec2 p,vec4 c){ return vec2((p.x-c.x)*es+256.,(c.y-p.y)*es+256.); }
 void main(){ uA=cel(vec2(pab.x*sg.x,pab.y),cA); uB=cel(vec2(pab.z*sg.y,pab.w),cB); vec3 p=vec3(mix(pab.xy,pab.zw,t),mix(dab.x,dab.y,t))/1000.; { float w=clamp((sw.y-p.y)/sw.z,0.,1.2); p.x+=sw.x*w*w; p.y+=abs(sw.x)*w*w*.18; } gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); vec4 q=projectionMatrix*modelViewMatrix*vec4(p+vec3(0.,0.,bz),1.); gl_Position.z=q.z/q.w*gl_Position.w; }`,
@@ -1909,8 +1918,8 @@ void main(){ vec2 u=l<.5?uA:uB; vec4 c=l<.5?cA:cB; if(any(lessThan(u,vec2(2.)))|
 function fielTexC(id){ const k=id+'/cola'; if(fiTx[k]) return fiTx[k]; const t=fiTx[k]=new THREE.Texture(); t.anisotropy=4; t.minFilter=THREE.LinearMipmapLinearFilter; t.pinta=()=>{ const i=fiIm['t'+id]; if(i){ t.image=i; t.needsUpdate=true; } }; t.pinta(); return t; }
 const fielSombra=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
 function fielPon(f,id){ if(!FIEL_IDS.has(id)) return; for(const p of [f.head,f.tail]) if(p) p.traverse(o=>{ if(o.isMesh) o.material=fielSombra; }); if(!FIEL[id]){ fiEsp.push([f,id]); return; } if(FIEL[id].h3) return casPon(f,id); const o=new THREE.Mesh(fielGeo(id,'FQ'),fielMat(id,'n')); o.fid=id; o.fp=[0,1,1]; o.castShadow=false; o.matrixAutoUpdate=false; o.renderOrder=0; f.head.add(o); f.fiel=o; f.fid=id; fieles.push(o);
-  o.onBeforeRender=(r,s,c,g,m)=>{ const p=o.par, d=FIEL[id].cel, U=m.uniforms, q=FI_P[p]; U.t.value=o.tt; U.l.value=o.lad; U.sg.value.set(q[2],q[3]); U.cA.value.set(...d[q[0]],...FI_A[q[0]]); U.cB.value.set(...d[q[1]],...FI_A[q[1]]); m.uniformsNeedUpdate=true; };
-  if(FIEL[id].tp){ const D=FIEL[id], c=new THREE.Mesh(fielGeo(id,'QS','tp'),fielMat(id,'cola')); c.castShadow=false; c.matrixAutoUpdate=false; f.head.add(c); o.cola=c; o.sx=0; o.sv=0; c.onBeforeRender=(r,s,cm,g,m)=>{ const d=D.tc, U=m.uniforms, q=FI_P[o.par]; U.t.value=o.tc; U.l.value=/^126/.test(o.fid)?o.lad:o.tc<.5?0:1; U.sg.value.set(q[2],q[3]); U.cA.value.set(...d[q[0]],...FI_A[q[0]]); U.cB.value.set(...d[q[1]],...FI_A[q[1]]); U.sw.value.set(o.sx/1000*(o.dl||1),c.y0,c.la); U.bz.value=o.at?.11:.02; m.uniformsNeedUpdate=true; };
+  o.onBeforeRender=(r,s,c,g,m)=>{ const p=o.par, d=FIEL[id].cel, U=m.uniforms, q=FI_P[p]; U.t.value=o.tt; U.l.value=o.lad; U.bz.value=(FIEL[id].reja?.12:.09)+(o.bx||0); U.sg.value.set(q[2],q[3]); U.cA.value.set(...d[q[0]],...FI_A[q[0]]); U.cB.value.set(...d[q[1]],...FI_A[q[1]]); m.uniformsNeedUpdate=true; };
+  if(FIEL[id].tp){ const D=FIEL[id], c=new THREE.Mesh(fielGeo(id,'QS','tp'),fielMat(id,'cola')); c.castShadow=false; c.matrixAutoUpdate=false; f.head.add(c); o.cola=c; o.sx=0; o.sv=0; c.onBeforeRender=(r,s,cm,g,m)=>{ const d=D.tc, U=m.uniforms, q=FI_P[o.par]; U.t.value=o.tc; U.l.value=/^126/.test(o.fid)?o.lad:o.tc<.5?0:1; U.sg.value.set(q[2],q[3]); U.cA.value.set(...d[q[0]],...FI_A[q[0]]); U.cB.value.set(...d[q[1]],...FI_A[q[1]]); U.sw.value.set(o.sx/1000*(o.dl||1),c.y0,c.la); U.bz.value=o.at?.11:.02-(o.bx||0)*.8; m.uniformsNeedUpdate=true; };
     { const g=c.geometry; g.computeBoundingBox(); c.y0=/^126/.test(id)?-.058:g.boundingBox.max.y-.05; c.la=Math.max(.12,c.y0-g.boundingBox.min.y); } } }
 // la coleta y la trenza cuelgan: siguen con retraso a la cabeza y caen hacia el suelo
 const _fp=V3(0,0,0), _fd=V3(0,0,0);
@@ -1918,10 +1927,11 @@ function fielCuelga(o){ const n=performance.now()/1000, dt=clamp(n-(o.tn||n),0,.
 // cada fotograma: qué dos dibujos tocan y cuánto de cada uno
 const FI_Z=-.060, _fc=V3(0,0,0), _fm=new THREE.Matrix4(), _fr=new THREE.Matrix4(), _fs=new THREE.Matrix4(), tramo=(a,x,y)=>{ const k=clamp((a-x)/(y-x),0,1); return k; };
 function fielMira(cam){ for(let i=fieles.length-1;i>=0;i--){ const o=fieles[i]; let r=o; while(r.parent) r=r.parent; if(!r.isScene){ if(o.vista) fieles.splice(i,1); continue; } o.vista=1; const H=o.parent; _fc.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_fm.copy(H.matrixWorld).invert()); _fc.y-=.03; const ez=FIEL[o.fid].ez===undefined?FI_Z:FIEL[o.fid].ez; _fc.z-=ez; const h=Math.hypot(_fc.x,_fc.z), fi=Math.atan2(_fc.y,h); let th=Math.atan2(_fc.x,_fc.z); if(h<.22*Math.abs(_fc.y)&&o.th!==undefined) th=o.th; o.th=th;
-    if(o.cas){ o.a=Math.min(3.14159,Math.abs(th)); o.m=th>0; for(const e of [o,o.cas]){ e.matrix.makeScale(o.m?-1:1,1,1); e.matrixWorld.multiplyMatrices(H.matrixWorld,e.matrix); } { casCara(o); const s=o.s, t=s>1?1:o.w; if(o.sg!==s||o.fk===undefined||Math.abs(t-.5)>.24) o.fk=t>.5?1:0; const gi=(o.m?1:-1)*o.a; if(o.sg!==s||Math.abs(gi-(o.gi||0))>.30) o.fc=o.fk; o.gi=gi; o.sg=s; const n=performance.now()/1000, dt=clamp(n-(o.tf||n),.004,.034); o.tf=n; o.fc+=clamp(o.fk-o.fc,-dt/.13,dt/.13); } o.par='c'; o.lad=o.a<.39?0:o.a<1.18?1:o.a<2.36?2:3; continue; }
+    if(o.cas){ o.a=Math.min(3.14159,Math.abs(th)); o.m=th>0; for(const e of [o,o.cas,...o.rej]){ e.matrix.makeScale(o.m?-1:1,1,1); e.matrixWorld.multiplyMatrices(H.matrixWorld,e.matrix); } { casCara(o); const s=o.s, t=s>1?1:o.w; if(o.sg!==s||o.fk===undefined||Math.abs(t-.5)>.24) o.fk=t>.5?1:0; const gi=(o.m?1:-1)*o.a; if(o.sg!==s||Math.abs(gi-(o.gi||0))>.30) o.fc=o.fk; o.gi=gi; o.sg=s; const n=performance.now()/1000, dt=clamp(n-(o.tf||n),.004,.034); o.tf=n; o.fc+=clamp(o.fk-o.fc,-dt/.13,dt/.13); } o.par='c'; o.lad=o.a<.39?0:o.a<1.18?1:o.a<2.36?2:3; continue; }
     const a=Math.abs(th)*57.2958, m=th>0, [p,t]=a<45?[m?'GQ':'FQ',tramo(a,7,38)]:a<90?['QS',tramo(a,50,80)]:[m?'SC':'SB',a<148?.5*tramo(a,104,148):.5+.5*tramo(a,148,174)]; { let l=t<.5?0:1; if(o.par===p&&o.lad!==undefined&&Math.abs(t-.5)<.06) l=o.lad; o.lad=l; const M=/^126/.test(o.fid)?(o.fid==='126n'?(a<45?.36:a<90?.2:l?0:.2):a<45?.10:a<90?.12:0):a<90?(FIEL[o.fid].reja&&a<45?.13:.36):.5; o.tt=l?1-Math.min(1-t,.5)*2*M:Math.min(t,.49)*2*M; o.par=p; o.tc=o.fid[0]==='8'&&a<45?(o.lad?1-Math.min(1-t,.5)*.3:Math.min(t,.49)*.3):/^126/.test(o.fid)?o.tt:t; o.at=a>112; }   // cambia de dibujo de golpe, como en la animación a mano, con un margen para que no parpadee
     o.geometry=fielGeo(o.fid,o.lad&&FIEL[o.fid].par[p+'2']?p+'2':p);
-    const e=clamp(fi,-.62,.62), ex=-(fi-e); o.matrix.makeTranslation(0,.03,ez).multiply(_fr.makeRotationY(th)).multiply(_fr.makeRotationX(ex)).multiply(_fs.makeScale(m?-1:1,1,1)).multiply(_fr.makeTranslation(0,-.03,0)); o.matrixWorld.multiplyMatrices(H.matrixWorld,o.matrix); if(o.cola){ fielCuelga(o); const c=o.cola; c.geometry=fielGeo(o.fid,o.lad&&FIEL[o.fid].tp[p+'2']?p+'2':p,'tp'); c.matrix.copy(o.matrix); c.matrixWorld.copy(o.matrixWorld); } } }
+    const fr=clamp((Math.cos(th)+.15)/.5,0,1), e=clamp(fi,-.62,.62-.36*fr), ex=-(fi-e); o.bx=.17*fr*clamp((fi-.34)/.42,0,1);   // con la cabeza agachada, la cara sigue de frente a la cámara y por delante de la camiseta
+    o.matrix.makeTranslation(0,.03,ez).multiply(_fr.makeRotationY(th)).multiply(_fr.makeRotationX(ex)).multiply(_fs.makeScale(m?-1:1,1,1)).multiply(_fr.makeTranslation(0,-.03,0)); o.matrixWorld.multiplyMatrices(H.matrixWorld,o.matrix); if(o.cola){ fielCuelga(o); const c=o.cola; c.geometry=fielGeo(o.fid,o.lad&&FIEL[o.fid].tp[p+'2']?p+'2':p,'tp'); c.matrix.copy(o.matrix); c.matrixWorld.copy(o.matrixWorld); } } }
 scene.onBeforeRender=(r,s,c)=>fielMira(c);
 function makeHero(n,cat,team,mz=1){ const E=g=>mz<0?espejo(g):g, zk=mz<0?'/z':'';
   if(team===undefined) team=n===7?0:1; const C={...LOOKS[n],...kitDe(team)}, num=team===0&&n===heroId?myNum():C.n, ct=cat===undefined?7:clamp(cat,0,7), cab=cabDe(n,ct), nino=cab!==n, B0=nino?ct<3?{...CUERPO_N[ct],hd:CUERPO_N[ct].hd/1.64*RASGOS[cab].s}:ct<5?{...CUERPO_M[ct-3],f:0,hd:CUERPO_M[ct-3].f*RASGOS[cab].s}:{...CUERPO_J[ct-5],f:0,hd:CUERPO_J[ct-5].f*RASGOS[cab].s}:AGES[ct], a=1-B0.y, B1={...B0,arm:B0.arm*1.1}, B=C.fem?{...B1,f:1,sho:B0.sho*(1-.075*a),wst:B0.wst*(1-.03*a),thk:B0.thk*(1-.07*a)}:B1, sg=team?rivalKit().c:kitSig(), id=n+'/'+team+'/'+(team?sg+'/':''), pz=n+'/'+team+'/'+sg+'/', nom=C.cl&&n===heroId?nomUsu():'', tx=team===0?'/'+num+'/'+sg+(C.cl?'/'+nom:''):''; C.n=num; C.nom=nom; if(CAB3[cab]&&CAB3[cab].cj){ C.skin=CAB3[cab].cj[7]; const c=new THREE.Color(C.skin); c.r*=.84; c.g*=.70; c.b*=.62; C.skinS='#'+c.getHexString(); } if(tx) freeNum(n,tx);
@@ -2965,7 +2975,7 @@ function sonidos(dt){
 // =====================================================================
 // MECÁNICA: contraataque (esquivar) + uno contra uno a cámara lenta (amagar y tirar)
 // =====================================================================
-const RUN_V=6.4, LAT_V=13, DUEL_Y=7.6, SLOW=.4, LUNGE_D=3.6, ADV_V=2.6, DRAG_M=9;
+const RUN_V=6.4, VLIB=RUN_V, LAT_V=13, DUEL_Y=7.6, SLOW=.4, LUNGE_D=3.6, ADV_V=2.6, DRAG_M=9;
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
 const sideX=()=>(-cam.uy>=0?1:-1);   // a qué signo de x apunta "derecha en pantalla"
 
@@ -3199,7 +3209,7 @@ function tickRun(dt){
   if(S.hd!==undefined&&S.hd!==null) endereza(dt); manejo(dt); const bx0=b.x; placeBall(); arrima(dt); if(equipo()) mueveMates(dt); b.vx=(b.x-bx0)/Math.max(dt,1e-4); b.vy=-fwd;
   S.ph+=dt;
   if(mode==='run'&&(c.y<DUEL_Y||(c.y<DUEL_Y+1.8&&!S.riv.some(r=>!r.gone&&!r.ko&&r.y<c.y+.3)))) enterDuel(S.drag);   // al llegar al portero, cámara lenta sola
-  if(!S.fdWait&&!aim&&junto(c)) return enterLibre();
+  if(!S.fdWait&&!aim&&(junto(c)||(c.y<GY+3.4&&Math.abs(c.x-GX)>1.7))) return enterLibre();
   for(const r of S.riv){
     if(r.gone) continue; if(chocan(r,fwd)) return;
     if(r.y<c.y+.4) moveDef(r,c,dt);
@@ -3226,13 +3236,19 @@ function rodea(x,y,u,v){ if(!corta(x,y,u,v)) return [u,v]; let M=1e9, r=[u,v]; f
 function avanza(c,u,v,m){ for(let n=0;n<4&&m>1e-4;n++){ const [a,b]=rodea(c.x,c.y,u,v), q=hyp(a-c.x,b-c.y), k=a===u&&b===v; if(q<=m){ c.x=a; c.y=b; m-=q; if(k) return m; } else { c.x+=(a-c.x)/q*m; c.y+=(b-c.y)/q*m; return 0; } } return 0; }
 // hacia dónde mira el jugador: a portería o, patinando libre, hacia donde va
 const mirada=c=>{ if(S.hd===undefined||S.hd===null){ const x=GX-c.x, y=GY-c.y, l=hyp(x,y)||1; return [x/l,y/l]; } return [Math.sin(S.hd),Math.cos(S.hd)]; };
-function gira(c,vx,vy,dt){ const gx=GX-c.x, gy=GY-c.y, gl=hyp(gx,gy)||1, G=Math.atan2(gx,gy); if(S.hd===undefined||S.hd===null) S.hd=G; const v=hyp(vx,vy), w=s01(c.y,GY-.1,GY+2.2)*(S.libre?.75:1.25), x=vx/Math.max(v,1e-6)*(v>.4?1:0)+gx/gl*w, y=vy/Math.max(v,1e-6)*(v>.4?1:0)+gy/gl*w; if(hyp(x,y)>.12) S.hd+=clamp(angDiff(Math.atan2(x,y),S.hd),-7.5*dt,7.5*dt); }
+function gira(c,vx,vy,dt){ const w9=TUT?7.5:6; const gx=GX-c.x, gy=GY-c.y, gl=hyp(gx,gy)||1, G=Math.atan2(gx,gy); if(S.hd===undefined||S.hd===null) S.hd=G; const v=hyp(vx,vy), w=s01(c.y,GY-.1,GY+2.2)*(S.libre?.75:1.25), x=vx/Math.max(v,1e-6)*(v>.4?1:0)+gx/gl*w, y=vy/Math.max(v,1e-6)*(v>.4?1:0)+gy/gl*w; if(hyp(x,y)>.12) S.hd+=clamp(angDiff(Math.atan2(x,y),S.hd),-w9*dt,w9*dt); }
 function endereza(dt){ if(S.hd===undefined||S.hd===null) return; const c=S.team[0], G=Math.atan2(GX-c.x,GY-c.y), d=angDiff(G,S.hd); S.hd+=clamp(d,-6*dt,6*dt); if(Math.abs(d)<.03) S.hd=null; }
 const hueco2=()=>{ const b=S.ball, g=S.gk; let M=-1, X=GX; for(let i=0;i<=8;i++){ const x=P1+.13+(PW-.26)*i/8, dx=x-b.x, dy=GY-b.y, l=hyp(dx,dy)||1, d=Math.abs((g.x-b.x)*dy-(g.y-b.y)*dx)/l; if(d>M){ M=d; X=x; } } return X; };
 const junto=c=>c.y<GY+1.4||(c.y<GY+2.4&&Math.abs(c.x-GX)>1.7);
-function enterLibre(){ const c=S.team[0], D=S.drag, now=performance.now(); S.drag=null; mode='play'; S.loose=S.ctrl=S.libre=true; S.looseT=0; S.gan=0; S.playT=0; S.buf=null; S.sale=S.pide=0; S.h=0; S.imp=null; S.mv=null; aim=null; S.gk.read=false; S.gk.react=0; S.gk.hand=null; vignette(false);
+const punto=(T,i)=>{ const B=T.base||[S.ball.x,S.ball.y], q=T.p[i]; return dentro(B[0]+q[0],B[1]+q[1]); }, radioP=()=>1.35*gkScale()+.35;
+// paso intermedio para no meterse en el portero: por el lado hacia el que va el trazo
+function salvaP(c,x,y){ const g=S.gk, R=radioP(), pasa=(u,v)=>{ const ex=u-c.x, ey=v-c.y, t=clamp(((g.x-c.x)*ex+(g.y-c.y)*ey)/(ex*ex+ey*ey||1),0,1); return hyp(c.x+ex*t-g.x,c.y+ey*t-g.y); }; if(c.y<GY+.1||hyp(x-g.x,y-g.y)<R||pasa(x,y)>=Math.min(R,hyp(c.x-g.x,c.y-g.y))-.03) return null; const s=Math.sign(Math.abs(x-g.x)>.35?x-g.x:c.x-g.x)||1, A=[g.x+s*(R+.12),Math.max(GY+.15,g.y-.1)]; return pasa(A[0],A[1])>=R*.8||hyp(c.x-A[0],c.y-A[1])<R*.7?A:[g.x+s*(R*.8),g.y+R*.95]; }
+const falta=T=>{ const c=S.team[0]; let x=c.x, y=c.y, l=0; if(T&&T.base) for(let i=T.i;i<T.p.length;i++){ const [u,v]=punto(T,i); l+=hyp(u-x,v-y); x=u; y=v; } return {l,x,y}; };
+// si el dedo vuelve atrás, no hace falta acabar el camino dibujado: se cambia de sentido en el acto
+function ataja(){ const T=S.tr, c=S.team[0]; if(!T||!T.base||!S.ctrl||T.p.length-T.i<3) return; const r=falta(T), d=hyp(r.x-c.x,r.y-c.y); if(d<1.3&&r.l>2*d+.55&&!corta(c.x,c.y,r.x,r.y)){ if(T.ta===undefined||T.p.length-T.ta>5) T.ia=T.i; T.ta=T.p.length; T.i=T.p.length-1; } }
+function enterLibre(atras){ const c=S.team[0], D=S.drag, now=performance.now(); S.drag=null; mode='play'; S.loose=S.ctrl=S.libre=true; S.looseT=0; S.gan=0; S.playT=0; S.buf=null; S.sale=S.pide=0; S.h=0; S.imp=null; S.mv=null; aim=null; S.gk.read=false; S.gk.react=0; S.gk.hand=null; vignette(false);
   if(D&&D.x!==undefined) sw={pts:[[D.x,D.y,D.t||now]],t0:D.t||now,len:20}; else if(sw){ sw.pts=[sw.pts[sw.pts.length-1]]; sw.len=20; sw.lat=false; }
-  S.tr=sw?{p:[[0,0],[0,-.9]],base:[c.x,c.y],i:0}:null; showAim(); sfx('lento'); vibra(18); banner(_('¡Patina libre!')); $('read').textContent=_('Arrastra para rodear la portería. Latigazo: chutas.'); }
+  S.vl=S.lv.pk*3; S.tr=sw?{p:atras?[[0,0]]:[[0,0],[0,-.9]],base:[c.x,c.y],i:0}:null; showAim(); sfx('lento'); vibra(18); banner(_('¡Patina libre!')); $('read').textContent=_('Arrastra hacia donde quieras. Al soltar, acabas el recorrido y te paras.'); }
 // Rechace: la bola queda suelta. Tu jugador va solo a por ella; tú decides cuándo y dónde rematar.
 // El portero está vencido hasta que se levanta, y los defensas vuelven.
 function enterLoose(txt,msg,suave){
@@ -3250,26 +3266,26 @@ function tickLoose(dt){
     if(hyp(c.x-b.x,c.y-b.y)<.68+.45*sc&&b.z<.4&&hyp(b.vx,b.vy)<11&&!b.inNet&&(b.y>GY+.05||b.y<GY-GD||b.x<P1||b.x>P2)){ S.ctrl=true; S.rec=1; S.libre=b.y<GY+.6||hyp(b.x-GX,b.y-GY)>4.6; if(!TUT&&hyp(b.x-GX,b.y-GY)>3) banner(_('¡Sigue la jugada!')); S.cap=FIS?{vx:b.vx,vy:b.vy,z:b.z,vz:b.vz}:null; sfx('pala',.7); vibra(10); S.gan=0; S.co=null; g.down=Math.max(g.down,.6+.85*(1-S.lv.gk.q)); if(S.tr) S.tr.base=[c.x,c.y]; $('read').textContent=_('Arrastra para llevar la bola. Latigazo a portería: chutas.'); }
   } else {
     S.gan+=dt; const T=S.tr;
-    const ox=c.x, oy=c.y, det=S.libre||c.y<GY+.9; let m=(det?6.3:5.4)*pk*dt; const porDetras=T&&S.buf&&T.p.slice(T.i).some(p=>T.base[1]+p[1]<GY+.3);
-    // soltado detrás o sin ángulo: sale él solo por el palo más cercano y entonces chuta
-    if(S.buf&&!S.sale&&(porDetras||b.y<GY+.45||S.pide)){ S.pide=1; if(!T||T.i>=T.p.length) S.sale=hyp(c.x-CJ.x0,c.y>GY?0:1)+(Math.sin(S.hd||0)>0?.9:0)<hyp(c.x-CJ.x1,c.y>GY?0:1)+(Math.sin(S.hd||0)<0?.9:0)?-1:1; }
-    if(S.buf&&S.sale){ if(S.sale!==2){ const X=S.sale<0?CJ.x0-.1:CJ.x1+.1, Y=GY+.95; if(c.y>=GY+.95&&Math.abs(c.x-GX)<2.6) S.sale=2; else { avanza(c,X,Y,m*1.05); if(hyp(c.x-X,c.y-Y)<.12) S.sale=2; } } }
-    else if(T&&T.i<T.p.length){ while(m>1e-4&&T.i<T.p.length){ const [x,y]=dentro(T.base[0]+T.p[T.i][0],T.base[1]+T.p[T.i][1]); m=avanza(c,x,y,m); if(hyp(c.x-x,c.y-y)<.02) T.i++; } }
-    else if(!sw&&!S.libre) c.y=Math.max(GY+1.3,c.y-1.1*dt);
-    { const X=(c.x-ox)/dt, Y=(c.y-oy)/dt, mv=hyp(X,Y)>.5; if(S.buf&&!S.sale&&b.y>=GY+.2) encara(c,haciaGol(c),dt,11); else if(det||(mv&&estorba(c,c.x+X*.4,c.y+Y*.4))) gira(c,X,Y,dt); else encara(c,haciaGol(c),dt,8.5); }
+    const ox=c.x, oy=c.y, det=S.libre||c.y<GY+.9, F=falta(T), vq=Math.min(VLIB,.7+F.l*(sw||S.buf?6:3.4))*pk; S.vl=F.l>.02?(S.vl||0)+(vq-(S.vl||0))*(1-Math.exp(-dt*(vq>(S.vl||0)?4.5:9))):0; let m=S.vl*dt;
+    // chut pedido al final de un trazo: se hace al llegar, si ya está delante de la portería
+    if(S.buf&&S.gan>.05&&(!T||T.i>=T.p.length)&&b.y<GY+.45) S.buf=null;
+    if(T&&T.i<T.p.length){ while(m>1e-4&&T.i<T.p.length){ const [x,y]=punto(T,T.i); if(T.i<T.p.length-1&&hyp(x-g.x,y-g.y)<radioP()&&y>GY-.1){ T.i++; continue; } const w=salvaP(c,x,y); if(w){ const m0=m; m=avanza(c,w[0],w[1],m); if(m>=m0-1e-6){ T.i++; } continue; } m=avanza(c,x,y,m); if(hyp(c.x-x,c.y-y)<.02) T.i++; } }
+    else if(!sw&&!S.libre&&S.rec&&S.gan<.8) c.y=Math.max(GY+1.3,c.y-1.1*dt);
+    { const X=(c.x-ox)/dt, Y=(c.y-oy)/dt, mv=hyp(X,Y)>.5; if(S.buf&&b.y>=GY+.2&&(!T||T.i>=T.p.length)) encara(c,haciaGol(c),dt,11); else if(det||(mv&&estorba(c,c.x+X*.4,c.y+Y*.4))) gira(c,X,Y,dt); else encara(c,haciaGol(c),dt,8.5); }
   }
   const kx=c.x-g.x, ky=c.y-g.y, kd=hyp(kx,ky); if(kd<.95&&c.y>GY){ c.x=g.x+kx/kd*.95; c.y=g.y+ky/kd*.95; }
-  if(S.ctrl){ const x=b.x, y=b.y, k=1-Math.exp(-dt*16); S.h=0; placeBall(); if(FIS&&S.cap) amansa(b,x,y,dt); else { b.x=x+(b.x-x)*k; b.y=y+(b.y-y)*k; } { const e=.09; b.x=clamp(b.x,BR+.05,W-BR-.05); b.y=Math.max(BR+.05,b.y); if(b.x>P1-e&&b.x<P2+e&&b.y<GY+.12&&b.y>=GY-.02) b.y=GY+.12; else { const q=plantaP(b.x,b.y,e); if(q){ b.x=q.x; b.y=q.y; } } } b.vx=b.vy=0; if(S.buf&&(S.sale===2||(!S.sale&&!S.pide&&b.y>=GY+.45&&(torcido()<.75||S.gan>1.1)))){ if(S.sale) S.buf={...S.buf,tx:hueco2()}; S.sale=S.pide=0; S.shot=S.buf; kick(shotFrom(S.buf)); return; } }
+  if(S.ctrl){ const x=b.x, y=b.y, k=1-Math.exp(-dt*16); S.h=0; placeBall(); if(FIS&&S.cap) amansa(b,x,y,dt); else { b.x=x+(b.x-x)*k; b.y=y+(b.y-y)*k; } { const e=.09; b.x=clamp(b.x,BR+.05,W-BR-.05); b.y=Math.max(BR+.05,b.y); if(b.x>P1-e&&b.x<P2+e&&b.y<GY+.12&&b.y>=GY-.02) b.y=GY+.12; else { const q=plantaP(b.x,b.y,e); if(q){ b.x=q.x; b.y=q.y; } } } b.vx=b.vy=0; if(S.buf) S.bt=(S.bt||0)+dt; else S.bt=0; if(S.buf&&(!S.tr||S.tr.i>=S.tr.p.length)&&b.y>=GY+.45&&(torcido()<.75||S.bt>.45)){ if(S.buf.hu) S.buf={...S.buf,tx:hueco2()}; S.bt=0; S.shot=S.buf; kick(shotFrom(S.buf)); return; } }
   // defensas: vuelven a por la bola
+  const tras=S.ctrl&&b.y<GY+.35; S.fr=S.ctrl?(tras?0:(S.fr===undefined?9:S.fr+dt)):undefined; S.tq=tras?(S.tq||0)+dt:0; let cerc=null; if(tras) for(const r of S.riv) if(!(r.ko&&r.ko.t<1.9)&&(!cerc||hyp(r.x-b.x,r.y-b.y)<hyp(cerc.x-b.x,cerc.y-b.y))) cerc=r;
   for(const r of S.riv){ if(r.ko&&r.ko.t<1.9) continue; const x=b.x-r.x, y=b.y-r.y, d=hyp(x,y); if(d<.6&&S.ctrl&&!(S.rec&&S.gan<.8)) return finish(false,'Te roban la bola');
     // la bola suelta es del atacante más cercano: los defensas se acercan, pero no se la llevan
     const lejos=!S.ctrl||(S.rec&&S.gan<.8); if(lejos&&d<1.5){ if(d<1.35){ const q=Math.min(1.35-d,3*dt)/(d||1); r.x=clamp(r.x-x*q,.5,W-.5); r.y=Math.max(.5,r.y-y*q); } continue; }
-    const v=(lejos?2.8:4.3)*S.lv.dk*dt; if(enCaja(b.x,b.y)&&enCaja(r.x,r.y,-.05)){ r.x+=x/d*Math.min(v,d); r.y+=y/d*Math.min(v,d); if(b.y>GY-GD&&r.y<GY&&r.x>P1-.4&&r.x<P2+.4) r.x=r.x<GX?P1-.4:P2+.4; } else avanza(r,b.x,b.y,v); }
+    const v=(lejos?2.8:tras?Math.min(3.1,.8+.32*S.tq):(S.fr!==undefined&&S.fr<=8?3.3:4.3)*(S.fr>8?1:.30+.70*s01(S.fr,.5,1.9)))*S.lv.dk*dt; if(tras&&r!==cerc&&!lejos){ const s=Math.sign(b.x-GX)||1, X=GX-s*.9, Y=GY+2.5; avanza(r,X,Y,2.4*S.lv.dk*dt); continue; } if(enCaja(b.x,b.y)&&enCaja(r.x,r.y,-.05)){ r.x+=x/d*Math.min(v,d); r.y+=y/d*Math.min(v,d); if(b.y>GY-GD&&r.y<GY&&r.x>P1-.4&&r.x<P2+.4) r.x=r.x<GX?P1-.4:P2+.4; } else avanza(r,b.x,b.y,v); }
   { const [hx,hy]=cuerpoH(), R0=.74*sc; for(const r of S.riv){ if(r.ko&&r.ko.t<1.9) continue; for(const [x,y,m] of [[hx,hy,R0],[g.x,g.y,(gkFloor()?1.35:1)*sc],...S.riv.filter(q=>q!==r).map(q=>[q.x,q.y,R0])]){ const u=r.x-x, v=r.y-y, d=hyp(u,v)||.01; if(d<m){ const p=Math.min(m-d,6*dt); r.x+=u/d*p; r.y+=v/d*p; } } { const e=.45, A=r.x-P1+e, B=P2+e-r.x, C=r.y-GY+GD+e, D=GY+.15-r.y; if(A>0&&B>0&&C>0&&D>0){ const q=Math.min(A,B,C,D); if(q===A) r.x=P1-e; else if(q===B) r.x=P2+e; else if(q===C) r.y=GY-GD-e; else r.y=GY+.15; } } r.x=clamp(r.x,.5,W-.5); r.y=Math.max(.5,r.y); } }
   // portero: si llega a levantarse, saca la bola con el stick (nunca la retiene)
   if(g.down<=0){ g.stance='media'; g.hand=null;
     const d=hyp(b.x-g.x,b.y-g.y);
-    if(S.ctrl){ if(b.y>GY+.1&&d<(S.sale?.5:.8)*gkScale()+.05) return finish(false,'El portero te gana el uno contra uno'); }
+    if(S.ctrl){ if(b.y>GY+.1&&d<(S.buf?.5:.8)*gkScale()+.05) return finish(false,'El portero te gana el uno contra uno'); }
     else if(d<1.5*gkScale()+.1&&b.y>GY+.1&&b.z<.4&&hyp(b.vx,b.vy)<7){ const s=Math.sign(b.x-GX)||1; if(!S.desp||S.looseT-S.desp>.7){ S.desp=S.looseT||.01; b.vx=s*5.2; b.vy=2.6; b.vz=0; sfx('stickP',.8); vibra(25); if(TUT) return finish(false,'El portero despeja el rechace'); banner(_('¡Despeja el portero!')); } } }
   if(S.ctrl) S.looseT=Math.min(S.looseT,2); if(S.ctrl?S.gan>(TUT?5:16):S.looseT>(TUT?5:10)) return finish(false,S.ctrl?'Se acaba el tiempo':'Se escapa el rechace');
 }
@@ -3282,7 +3298,7 @@ function update(rdt){
   if(S.pase&&mode!=='ended') return tickPase(rdt);
   if(mode==='run'||mode==='duel') return tickRun(rdt*S.ts*1);
   if(mode!=='play'&&mode!=='ended') return;
-  S.ts+=((S.loose&&mode==='play'?(S.ctrl?(S.libre||S.team[0].y<GY+.8?.85:torcido()>.6?.7:.36):hyp(S.ball.x-S.team[0].x,S.ball.y-S.team[0].y)>2.4?.85:.55)*(equipo()?.85:1):1)-S.ts)*Math.min(1,rdt*(S.loose?10:1.8));
+  S.ts+=((S.loose&&mode==='play'?(S.ctrl?(TUT?(S.libre||S.team[0].y<GY+.8?.85:torcido()>.6?.7:.36):sw||S.buf?ritmo(S.lv):S.tr&&S.tr.i<S.tr.p.length?.5:.34):hyp(S.ball.x-S.team[0].x,S.ball.y-S.team[0].y)>2.4?.85:.55)*(equipo()&&!(S.ctrl&&sw)?.85:1):1)-S.ts)*Math.min(1,rdt*(S.loose?10:1.8));
   const dt=rdt*S.ts, b=S.ball, g=S.gk, c=S.team[0], ev={}; if(mode==='ended'){ if(S.redT>0){ S.redT-=rdt; S.ts=.42; if(S.redT<=0) S.ts=1; } else { S.fin+=rdt; if(endT>0) animSon(); } }
   const floor=gkFloor(); g.down=Math.max(0,g.down-dt);
   if(floor&&!gkFloor()){ g.stance=gkBase(); g.hand=null; if(mode==='play'&&!S.loose){ g.read=true; g.react=0; } }   // se levanta y vuelve a leer el tiro
@@ -3474,12 +3490,6 @@ function draw2d(){
   g2.clearRect(0,0,view.w,view.h); if(S.flash>0){ g2.fillStyle='rgba(255,255,255,'+(S.flash*.92)+')'; g2.fillRect(0,0,view.w,view.h); S.flash=Math.max(0,S.flash-.07); }
   if(S.lv&&equipo()&&S.team[0]){ if(mode==='run'||mode==='duel'||mode==='play'||mode==='ready'){ dibujaMates(); dibujaPase(); } }
   if(TUT) dibujaMano();
-  let P=sw&&sw.pts, up=aim!=null; if(S.pase){ up=S.buf!=null||(P&&P.length>1&&P[0][1]-P[P.length-1][1]>28); }
-  if(mode==='play'&&S.loose&&S.tr){ const T=S.tr, c=S.team[0], B=T.base||[S.ball.x,S.ball.y], pr=(x,y)=>{ const q=V3(x,.03,y).project(camera); return [(q.x+1)/2*view.w,(1-q.y)/2*view.h]; }; P=T.p.slice(T.i).map(q=>pr(...dentro(B[0]+q[0],B[1]+q[1]))); P.unshift(pr(c.x,c.y)); }   // el camino se dibuja sobre la pista
-  if(!P||P.length<2||!canShoot()) return;
-  g2.lineCap='round'; g2.lineJoin='round';
-  g2.strokeStyle='#1a1a1a'; g2.lineWidth=24; g2.beginPath(); P.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1])); g2.stroke();
-  g2.strokeStyle=up?'#f3701e':'#efe8cb'; g2.lineWidth=14; g2.stroke();
 }
 const canShoot=()=>!!S.pase||mode==='duel'||(mode==='play'&&S.loose);
 c2d.addEventListener('pointerdown',e=>{
@@ -3505,16 +3515,18 @@ c2d.addEventListener('pointermove',e=>{
   if(!sw) return;
   const l=sw.pts[sw.pts.length-1], d=hyp(X-l[0],Y-l[1]); if(d<3) return;
   sw.pts.push([X,Y,now]); sw.len+=d;
-  if(mode==='play'){ if(S.loose){ trazar(X-l[0],Y-l[1]); const q=S.ctrl&&S.ball.y>GY+.45?chutLibre(sw,now):null; aim=q; showAim(); } return; }
+  if(mode==='play'){ if(S.loose){ trazar(X-l[0],Y-l[1]); ataja(); if(aim){ aim=null; showAim(); } } return; }
   if(mode!=='duel') return;
+  if(!S.tiro&&!TUT){ let k=sw.pts.length-1; while(k>0&&now-sw.pts[k-1][2]<200) k--; const a=sw.pts[k], v=Y-a[1]; if(v>44&&v>Math.abs(X-a[0])*1.3){ S.fdWait=false; enterLibre(1); trazar(X-a[0],v); return; } }   // hacia atrás: frena y sigue la jugada por donde quieras
   const p0=sw.pts[0], dx=X-p0[0], dy=Y-p0[1];
   if(!S.tiro&&!sw.lat&&!aim&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.4){ sw.lat=true; sw.fx=X; sw.px=S.team[0].x; S.mv={x:p0[0],t:p0[2],v:0}; S.fs=0; S.fdWait=false; }
   if(sw.lat){
     S.tx=clamp(sw.px+(X-sw.fx)*sideX()*(DRAG_M*.8/view.w),6.6,13.4); tiron(X,now);
     // sin levantar el dedo: si el trazo gira hacia arriba, pasa a ser el tiro
     let k=sw.pts.length-1; while(k>0&&now-sw.pts[k-1][2]<130) k--; const a=sw.pts[k], ux=X-a[0], uy=Y-a[1];
-    if(uy<-34&&-uy>Math.abs(ux)*1.5){ sw.pts=sw.pts.slice(k); sw.t0=a[2]; sw.len=hyp(ux,uy); sw.lat=false; S.tx=S.team[0].x; aim=readShot(ux,uy,sw.len,now-sw.t0); showAim(); }
+    if(uy<-34&&-uy>Math.abs(ux)*1.5){ sw.pts=sw.pts.slice(k); sw.t0=a[2]; sw.len=hyp(ux,uy); sw.lat=false; sw.up=1; S.tx=S.team[0].x; aim=readShot(ux,uy,sw.len,now-sw.t0); showAim(); }
     return; }
+  if(!S.tiro&&!TUT&&!sw.lat&&dy<-28&&hyp(dx,dy)>48&&((sw.up&&now-sw.t0>260)||Math.abs(dx)>-dy*.92)){ const Q=sw.pts.slice(); aim=null; S.fdWait=false; enterLibre(1); for(let i=1;i<Q.length;i++) trazar(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]); return; }
   if(dy<-28 && -dy>Math.abs(dx)*.8){ aim=readShot(dx,dy,sw.len,now-sw.t0); showAim(); } else if(aim){ aim=null; showAim(); } });
 c2d.addEventListener('pointerup',ev=>{
   if(S.tap&&S.tap.id===ev.pointerId){ const T=S.tap, j=S.team.indexOf(T.m); S.tap=null; if(j>0) pasa(j,false); return; }
@@ -3522,7 +3534,7 @@ c2d.addEventListener('pointerup',ev=>{
   if(S.drag&&S.drag.id!==undefined&&S.drag.id!==ev.pointerId) return;
   if(S.drag){ S.drag=null; return; }   // levantar el dedo nunca chuta: sigue patinando
   if(!sw) return; const s=sw; sw=null; S.fs=0; S.mv=null; aim=null;
-  if(mode==='play'&&S.loose){ const q=chutLibre(s,ev.timeStamp); if(q){ S.buf=q; S.tr=null; if(!S.ctrl) $('read').textContent=_('¡De primera!'); } showAim(); return; }
+  if(mode==='play'&&S.loose){ const q=chutLibre(s,ev.timeStamp); if(q){ S.buf=q; S.tr=q.tr||null; if(!S.ctrl) $('read').textContent=_('¡De primera!'); } else if(S.ctrl&&S.tr&&S.tr.r&&S.tr.p.length&&!TUT){ const T=S.tr, a=T.p[T.p.length-1]; T.p.push([a[0]+T.r[0],a[1]+T.r[1]]); T.r=[0,0]; } showAim(); return; }
   if(s.lat||!canShoot()){ showAim(); return; }
   const p0=s.pts[0], p1=s.pts[s.pts.length-1], dx=p1[0]-p0[0], dy=p1[1]-p0[1];
   if(dy<-28 && -dy>Math.abs(dx)*.8){ const a=readShot(dx,dy,s.len,ev.timeStamp-s.t0); S.shot=a; kick(shotFrom(a)); }
@@ -3530,20 +3542,25 @@ c2d.addEventListener('pointerup',ev=>{
 c2d.addEventListener('pointercancel',()=>{ S.tap=null; sw=null; aim=null; S.tr=null; S.mv=null; showAim(); });
 // ---------- rechace: trazas el camino con el dedo, el jugador lo sigue con la bola y al soltar chuta ----------
 // S.tr: camino en metros desde la bola {p:[[x,y]...], base, i}. Se puede empezar a trazar antes de llegar a la bola
+const _tr=new THREE.Vector3(), _to=new THREE.Vector3();
 function trazar(dx,dy){
-  const T=S.tr||(S.tr={p:[[0,0]],base:S.ctrl?[S.team[0].x,S.team[0].y]:null,i:0}), a=T.p[T.p.length-1], r=dx*5.5/view.w, f=-dy*6.5/view.w;
-  T.p.push([a[0]+cam.ux*f-cam.uy*r,a[1]+cam.uy*f+cam.ux*r]);
+  const T=S.tr||(S.tr={p:[[0,0]],base:S.ctrl?[S.team[0].x,S.team[0].y]:null,i:0}), a=T.p[T.p.length-1], B=T.base||[S.ball.x,S.ball.y], d=hyp(dx,dy); let r=dx*5.5/view.w, f=-dy*6.5/view.w, u=cam.ux*f-cam.uy*r, v=cam.uy*f+cam.ux*r;
+  _tr.set(B[0]+a[0],.03,B[1]+a[1]).project(camera); if(_tr.z<1&&Math.abs(_tr.x)<1.3&&Math.abs(_tr.y)<1.2){ _tr.x+=dx/view.w*2; _tr.y-=dy/view.h*2; _tr.z=.5; _tr.unproject(camera); _to.copy(camera.position); _tr.sub(_to).normalize(); const M=d*17/view.w; if(_tr.y<-.02){ const k=(.03-_to.y)/_tr.y; u=_to.x+_tr.x*k-B[0]-a[0]; v=_to.z+_tr.z*k-B[1]-a[1]; } else { u*=2.6; v*=2.6; } const l=hyp(u,v); if(l>M){ u*=M/l; v*=M/l; } }
+  // el temblor del dedo y las esquinas se redondean: cada punto recoge parte de lo que falta y el resto queda para el siguiente
+  const R=T.r||(T.r=[0,0]); R[0]+=u; R[1]+=v; const q=S.ctrl&&!TUT?.42:1; u=R[0]*q; v=R[1]*q; R[0]-=u; R[1]-=v;
+  T.p.push([clamp(a[0]+u,.3-B[0],W-.3-B[0]),clamp(a[1]+v,.5-B[1],L-1-B[1])]);
 }
 // latigazo: el tramo final del trazo es rápido, recto y termina soltando el dedo en marcha
 function latigazo(s,now){
   const P=s.pts, n=P.length-1, m=Math.min(view.w,view.h); if(n<1||now-P[n][2]>90) return null; const e=P[n]; let k=n-1; while(k>0&&P[k-1][2]>=e[2]-70) k--;
   const u=e[0]-P[k][0], v=e[1]-P[k][1], l=hyp(u,v)||1, vel=l/m/Math.max(.012,(e[2]-P[k][2])/1000); if(vel<1.3) return null;
   let a=k; while(a>0&&e[2]-P[a-1][2]<380){ const x=P[a][0]-P[a-1][0], y=P[a][1]-P[a-1][1], d=hyp(x,y); if(x*u+y*v<.55*d*l||d/m/Math.max(.004,(P[a][2]-P[a-1][2])/1000)<vel*.35) break; a--; }
-  const dx=e[0]-P[a][0], dy=e[1]-P[a][1], len=hyp(dx,dy); return len<m*.11?null:{dx,dy,len,dur:e[2]-P[a][2]}; }
+  const dx=e[0]-P[a][0], dy=e[1]-P[a][1], len=hyp(dx,dy); return len<m*.11?null:{dx,dy,len,dur:e[2]-P[a][2],n:n-a}; }
 // con la bola controlada: latigazo hacia la portería = chut. Recto a la portería va al centro; inclinado, al palo. Desde detrás, sale él solo y chuta al hueco
 function chutLibre(s,now){
   const q=latigazo(s,now), b=S.ball; if(!q) return null; const pr=(x,y,z)=>{ const p=V3(x,z,y).project(camera); return [(p.x+1)/2*view.w,(1-p.y)/2*view.h]; };
-  if(b.y<GY+.45){ const a=readShot(0,-q.len,q.len,q.dur); return {tx:hueco2(),th:Math.min(a.th,.8),pw:Math.max(a.pw,.42)}; }
+  if(b.y<GY+.45){ const T=S.tr; if(!S.ctrl||!T||!T.base||sw) return null; const i0=T.ta!==undefined&&T.p.length-T.ta<=q.n+1?T.ia:T.i, e=Math.max(0,i0,T.p.length-1-q.n); if(e>=T.p.length-1) return null; const E=dentro(T.base[0]+T.p[e][0],T.base[1]+T.p[e][1]), Z=T.p[T.p.length-1], fx=Z[0]-T.p[e][0], fy=Z[1]-T.p[e][1], gx=GX-E[0], gy=GY-E[1]; if(E[1]<GY+.9||(fx*gx+fy*gy)<.55*hyp(fx,fy)*hyp(gx,gy)) return null;   // el trazo ya ha salido por delante: chuta al llegar allí
+    const a=readShot(0,-q.len,q.len,q.dur); return {tx:hueco2(),th:Math.min(a.th,.8),pw:Math.max(a.pw,.42),hu:1,tr:{...T,i:i0,p:T.p.slice(0,e+1)}}; }
   const A=pr(b.x,b.y,0), B=pr(GX,GY,.3), gx=B[0]-A[0], gy=B[1]-A[1], g=hyp(gx,gy)||1, al=(q.dx*gx+q.dy*gy)/g, la=(-q.dx*gy+q.dy*gx)/g; if(al<q.len*.5) return null;
   const a=readShot(la,-al,q.len,q.dur); a.pw=Math.max(a.pw,.42); if(b.y-GY<Math.abs(b.x-GX)*.8) a.tx=hueco2(); return a; }
 // ---------- jugador único y varios móviles (mismas normas que Obrador) ----------
@@ -3709,7 +3726,7 @@ es:{gestos:'Gestos',nuevo:'Novedades',reglas:'Reglas',cierra:'Cerrar',ok:'¡A ju
   atr:['Desliza hacia atrás desde él','Pase levantado','Salva un stick por poco. Desde Benjamín.'],
   sub:['Desliza hacia arriba desde él','Pase alto','Pasa por encima de los defensas. Desde Juvenil.'],
   pri:['Latigazo con la bola en camino','Remate de primera','Tu compañero remata en cuanto le llega, también en el aire.'],
-  det:['Arrastra tras la portería','Rodéala','Puedes llevar la bola por detrás y salir por el otro palo.']},
+  det:['Arrastra tras la portería','Rodéala','Puedes llevar la bola por detrás, pararte, cambiar de sentido o salir por el otro palo.']},
  aros:['El aro de tus compañeros',['Pase libre: toca'],['Hay que levantarla: desliza hacia la flecha'],['Te lo cortan: espera']],
  pract:'Antes de cada nivel que estrena un gesto, una práctica corta te lo enseña.',
  n:[['La bola se comporta como una bola','Rueda, bota, coge efecto y rebota de verdad en el portero, los palos, las vallas y los sticks.'],
@@ -3731,7 +3748,7 @@ ca:{gestos:'Gestos',nuevo:'Novetats',reglas:'Regles',cierra:'Tancar',ok:'A jugar
   atr:['Llisca enrere des d\'ell','Passada aixecada','Salva un estic per poc. Des de Benjamí.'],
   sub:['Llisca amunt des d\'ell','Passada alta','Passa per sobre dels defenses. Des de Juvenil.'],
   pri:['Cop sec amb la bola en camí','Rematada de primera','El teu company remata així que li arriba, també a l\'aire.'],
-  det:['Arrossega darrere la porteria','Envolta-la','Pots portar la bola per darrere i sortir per l\'altre pal.']},
+  det:['Arrossega darrere la porteria','Envolta-la','Pots portar la bola per darrere, aturar-te, canviar de sentit o sortir per l\'altre pal.']},
  aros:['L\'anella dels teus companys',['Passada lliure: toca'],['Cal aixecar-la: llisca cap a la fletxa'],['Te la tallen: espera']],
  pract:'Abans de cada nivell que estrena un gest, una pràctica curta te l\'ensenya.',
  n:[['La bola es comporta com una bola','Roda, bota, agafa efecte i rebota de debò en el porter, els pals, les tanques i els estics.'],
@@ -3753,7 +3770,7 @@ en:{gestos:'Gestures',nuevo:'What\'s new',reglas:'Rules',cierra:'Close',ok:'Let\
   atr:['Swipe back from him','Lifted pass','Just clears a stick. From Under-11.'],
   sub:['Swipe up from him','High pass','Goes over the defenders. From Under-17.'],
   pri:['Flick while the ball travels','First-time shot','Your teammate shoots as soon as it arrives, even in the air.'],
-  det:['Drag behind the goal','Go round it','You can carry the ball behind the goal and come out at the other post.']},
+  det:['Drag behind the goal','Go round it','You can carry the ball behind the goal, stop, change direction or come out at the other post.']},
  aros:['The ring under your teammates',['Clear pass: tap'],['Lift it: swipe towards the arrow'],['It will be cut out: wait']],
  pract:'Before each level with a new gesture, a short practice shows you how.',
  n:[['The ball acts like a ball','It rolls, bounces, spins and rebounds for real off the keeper, the posts, the boards and the sticks.'],
@@ -3775,7 +3792,7 @@ pt:{gestos:'Gestos',nuevo:'Novidades',reglas:'Regras',cierra:'Fechar',ok:'Vamos 
   atr:['Desliza para trás a partir dele','Passe levantado','Passa um stick por pouco. A partir de Benjamins.'],
   sub:['Desliza para cima a partir dele','Passe alto','Passa por cima dos defesas. A partir de Juvenis.'],
   pri:['Golpe seco com a bola a caminho','Remate de primeira','O teu colega remata assim que a bola chega, também no ar.'],
-  det:['Arrasta atrás da baliza','Contorna-a','Podes levar a bola por trás e sair pelo outro poste.']},
+  det:['Arrasta atrás da baliza','Contorna-a','Podes levar a bola por trás, parar, mudar de sentido ou sair pelo outro poste.']},
  aros:['O aro dos teus colegas',['Passe livre: toca'],['É preciso levantá-la: desliza para a seta'],['Vão cortá-lo: espera']],
  pract:'Antes de cada nível que estreia um gesto, um treino curto ensina-to.',
  n:[['A bola comporta-se como uma bola','Rola, salta, ganha efeito e ressalta a sério no guarda-redes, nos postes, nas tabelas e nos sticks.'],
@@ -3805,7 +3822,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='121', VN='0.3.7', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='124', VN='0.3.10', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -3954,7 +3971,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.3.7 (121)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.3.10 (124)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

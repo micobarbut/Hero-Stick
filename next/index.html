@@ -2977,7 +2977,7 @@ function sonidos(dt){
 // =====================================================================
 // MECÁNICA: contraataque (esquivar) + uno contra uno a cámara lenta (amagar y tirar)
 // =====================================================================
-const VLIB=5.4, RUN_V=6.4, LAT_V=13, DUEL_Y=7.6, SLOW=.4, LUNGE_D=3.6, ADV_V=2.6, DRAG_M=9;
+const RUN_V=6.4, VLIB=RUN_V, LAT_V=13, DUEL_Y=7.6, SLOW=.4, LUNGE_D=3.6, ADV_V=2.6, DRAG_M=9;
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
 const sideX=()=>(-cam.uy>=0?1:-1);   // a qué signo de x apunta "derecha en pantalla"
 
@@ -3282,7 +3282,7 @@ function tickLoose(dt){
   for(const r of S.riv){ if(r.ko&&r.ko.t<1.9) continue; const x=b.x-r.x, y=b.y-r.y, d=hyp(x,y); if(d<.6&&S.ctrl&&!(S.rec&&S.gan<.8)) return finish(false,'Te roban la bola');
     // la bola suelta es del atacante más cercano: los defensas se acercan, pero no se la llevan
     const lejos=!S.ctrl||(S.rec&&S.gan<.8); if(lejos&&d<1.5){ if(d<1.35){ const q=Math.min(1.35-d,3*dt)/(d||1); r.x=clamp(r.x-x*q,.5,W-.5); r.y=Math.max(.5,r.y-y*q); } continue; }
-    const v=(lejos?2.8:tras?Math.min(2.7,.7+.28*S.tq):(S.fr!==undefined&&S.fr<=8?2.9:4.3)*(S.fr>8?1:.30+.70*s01(S.fr,.5,1.9)))*S.lv.dk*dt; if(tras&&r!==cerc&&!lejos){ const s=Math.sign(b.x-GX)||1, X=GX-s*.9, Y=GY+2.5; avanza(r,X,Y,2.1*S.lv.dk*dt); continue; } if(enCaja(b.x,b.y)&&enCaja(r.x,r.y,-.05)){ r.x+=x/d*Math.min(v,d); r.y+=y/d*Math.min(v,d); if(b.y>GY-GD&&r.y<GY&&r.x>P1-.4&&r.x<P2+.4) r.x=r.x<GX?P1-.4:P2+.4; } else avanza(r,b.x,b.y,v); }
+    const v=(lejos?2.8:tras?Math.min(3.1,.8+.32*S.tq):(S.fr!==undefined&&S.fr<=8?3.3:4.3)*(S.fr>8?1:.30+.70*s01(S.fr,.5,1.9)))*S.lv.dk*dt; if(tras&&r!==cerc&&!lejos){ const s=Math.sign(b.x-GX)||1, X=GX-s*.9, Y=GY+2.5; avanza(r,X,Y,2.4*S.lv.dk*dt); continue; } if(enCaja(b.x,b.y)&&enCaja(r.x,r.y,-.05)){ r.x+=x/d*Math.min(v,d); r.y+=y/d*Math.min(v,d); if(b.y>GY-GD&&r.y<GY&&r.x>P1-.4&&r.x<P2+.4) r.x=r.x<GX?P1-.4:P2+.4; } else avanza(r,b.x,b.y,v); }
   { const [hx,hy]=cuerpoH(), R0=.74*sc; for(const r of S.riv){ if(r.ko&&r.ko.t<1.9) continue; for(const [x,y,m] of [[hx,hy,R0],[g.x,g.y,(gkFloor()?1.35:1)*sc],...S.riv.filter(q=>q!==r).map(q=>[q.x,q.y,R0])]){ const u=r.x-x, v=r.y-y, d=hyp(u,v)||.01; if(d<m){ const p=Math.min(m-d,6*dt); r.x+=u/d*p; r.y+=v/d*p; } } { const e=.45, A=r.x-P1+e, B=P2+e-r.x, C=r.y-GY+GD+e, D=GY+.15-r.y; if(A>0&&B>0&&C>0&&D>0){ const q=Math.min(A,B,C,D); if(q===A) r.x=P1-e; else if(q===B) r.x=P2+e; else if(q===C) r.y=GY-GD-e; else r.y=GY+.15; } } r.x=clamp(r.x,.5,W-.5); r.y=Math.max(.5,r.y); } }
   // portero: si llega a levantarse, saca la bola con el stick (nunca la retiene)
   if(g.down<=0){ g.stance='media'; g.hand=null;
@@ -3824,7 +3824,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='123', VN='0.3.9', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='124', VN='0.3.10', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -3973,7 +3973,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.3.9 (123)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.3.10 (124)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
