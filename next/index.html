@@ -991,24 +991,36 @@ const mats={};
 const Toon=o=>new THREE.MeshToonMaterial(Object.assign({},o));
 // Personajes: tres tonos (luz, sombra y sombra profunda), luz de contorno, brillo en las protecciones y aro de luz en el pelo.
 // tk: 0 tela · 1 pelo · 2 protecciones y patines · 3 piel
-const SOMBRA=sh=>{
+const VG={s:{value:1},l:{value:1},f:{value:1}};   // sombreado, contorno y fuerza de la luz de borde
+const SOMBRA=sh=>{ sh.uniforms.vgS=VG.s; sh.uniforms.vgF=VG.f;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tk; varying float vTk; varying vec3 vLoc;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTk=tk; vLoc=position;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTk; varying vec3 vLoc;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTk; varying vec3 vLoc; uniform float vgS,vgF;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
   #if NUM_DIR_LIGHTS > 0
-  { vec3 N=normalize(normal), V=normalize(vViewPosition), L=directionalLights[0].direction; float nl=dot(N,L), nv=max(dot(N,V),0.), k=TKFIJO>=0.?TKFIJO:vTk; vec3 dc=diffuseColor.rgb;
+  { vec3 N=normalize(normal), V=normalize(vViewPosition), L=directionalLights[0].direction; float nl=dot(N,L), nv=max(dot(N,V),0.), k=TKFIJO>=0.?TKFIJO:vTk; vec3 dc=diffuseColor.rgb, og=outgoingLight;
     float hondo=1.-smoothstep(-.62,-.56,nl), borde=smoothstep(.66,.72,1.-nv)*smoothstep(-.18,-.1,nl);
     if(k>3.2){ outgoingLight=dc*vec3(.985,.98,.96); } else if(k>2.5){ outgoingLight=mix(outgoingLight*vec3(1.05,.95,.93),outgoingLight,step(-.12,nl)); outgoingLight*=1.-.1*hondo; outgoingLight+=dc*.10*borde; }
     else if(k>1.5){ vec3 H=normalize(L+V); float e=smoothstep(.86,.875,dot(N,H)), e2=smoothstep(.70,.715,dot(N,H)); outgoingLight+=vec3(.03,.031,.03)*e2+vec3(.075,.077,.073)*e+vec3(.10,.105,.10)*borde; }
     else if(k>.5){ float r=length(vLoc.xz), a=atan(vLoc.x,vLoc.z), al=atan(vLoc.y-.01,max(r,.001)), cel=a*15., h=fract(sin(floor(cel)*12.99)*43.76), xx=abs(fract(cel+.25*al)-.5)*2., lar=.05+.20*h*h, zo=fract(sin(floor(a*1.9+.3)*7.7)*91.3); float aro=(1.-smoothstep(.72,.86,xx+abs(al-(.80+.10*h))/lar))*step(.22,h)*step(.38,zo)*step(-.05,nl); outgoingLight+=(dc*.25+vec3(.062))*aro*step(.055,r)+(dc*.35+vec3(.05))*borde*.7; outgoingLight*=1.-.12*hondo; }
-    else { if(vLoc.z>0.&&abs(vLoc.x)<.12) outgoingLight=mix(outgoingLight,dc*vec3(.985,.98,.96),smoothstep(.455,.475,vLoc.y)*(1.-smoothstep(.07,.10,abs(vLoc.x)))*step(vLoc.y,.6)); outgoingLight*=1.-.13*hondo*(1.-smoothstep(.45,.48,vLoc.y)); outgoingLight+=(dc*.16+vec3(.035))*borde; } }
+    else { if(vLoc.z>0.&&abs(vLoc.x)<.12) outgoingLight=mix(outgoingLight,dc*vec3(.985,.98,.96),smoothstep(.455,.475,vLoc.y)*(1.-smoothstep(.07,.10,abs(vLoc.x)))*step(vLoc.y,.6)); outgoingLight*=1.-.13*hondo*(1.-smoothstep(.45,.48,vLoc.y)); outgoingLight+=(dc*.16+vec3(.035))*borde; }
+    if(vgS>.5&&k<3.2){   // cada material con su sombra: piel cálida, tela fría, protecciones con reflejo de foco
+      vec3 am=ambientLightColor, so=directionalLights[0].color, up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); float sl=max(dot(so,vec3(.3333)),.01), a0=dot(am,vec3(.3333)), lit=clamp((dot(og,vec3(.3333))/max(dot(dc,vec3(.3333)),.004)-a0)/sl,0.,1.), br=a0+sl, nu=dot(N,up), lu=dot(dc,vec3(.3,.59,.11));
+      float r1=smoothstep(.62,.68,1.-nv)*smoothstep(-.10,.02,nl)*lit, r2=smoothstep(.66,.72,1.-nv)*(1.-lit)*smoothstep(.05,-.35,nu); vec3 c, sh, su=vec3(.93,.87,.74);   // su: la luz que devuelve el parqué
+      if(k>2.5){ sh=dc*vec3(.80,.690,.620); c=mix(sh*(1.-.10*hondo),dc*vec3(1.,.985,.965),lit); float te=(1.-smoothstep(.0,.055,abs(nl-.12)))*lit; c=mix(c,dc*vec3(.96,.78,.67),te*.5); c+=dc*vec3(.10,.085,.06)*r1*vgF; c+=dc*su*.15*r2*vgF; }
+      else if(k>1.5){ vec3 H=normalize(L+V), R=reflect(-V,N); float ru=dot(R,up), e=smoothstep(.885,.90,dot(N,H)), tira=smoothstep(.50,.53,ru)*(1.-smoothstep(.70,.73,ru))*smoothstep(.0,.25,nl), g=1.-smoothstep(.35,.60,lu);
+        sh=dc*vec3(.63,.635,.65); c=mix(sh*(1.-.12*hondo),dc,lit); c+=vec3(.125,.128,.130)*e*lit*g+vec3(.062,.064,.066)*tira*g*(.45+.55*lit); c+=vec3(.032,.033,.034)*smoothstep(.25,.30,nu)*g; c+=vec3(.17,.175,.18)*r1*g*vgF+dc*.10*r1*(1.-g); c+=su*.050*r2*g*vgF; }
+      else if(k>.5) c=og;
+      else { float cu=0.; if(vLoc.z>0.&&abs(vLoc.x)<.12) cu=smoothstep(.455,.475,vLoc.y)*(1.-smoothstep(.07,.10,abs(vLoc.x)))*step(vLoc.y,.6);
+        sh=mix(dc*vec3(.590,.600,.665),dc*vec3(.715,.705,.720),smoothstep(.55,.85,lu)); c=mix(sh*(1.-.13*hondo),dc,lit); float md=smoothstep(.12,.16,nl)*(1.-smoothstep(.42,.46,nl)); c*=1.-.075*md*lit; c+=(dc*.20+vec3(.045,.043,.036))*r1*vgF; c+=(dc*.16+vec3(.020))*su*r2*vgF; c=mix(c,dc*vec3(.985,.98,.96)/max(br,.01),cu); }
+      if(k>.5&&k<1.5) outgoingLight=c; else outgoingLight=c*br; } }
   #endif
   gl_FragColor = vec4( outgoingLight, diffuseColor.a );`); };
 const ToonP=(o,k)=>{ const m=new THREE.MeshToonMaterial(Object.assign({},o)); m.defines=Object.assign(m.defines||{},{TKFIJO:(k===undefined?-1:k).toFixed(1)}); m.onBeforeCompile=SOMBRA; m.customProgramCacheKey=()=>'personaje'; return m; };
 const M=c=>mats[c]||(mats[c]=Toon({color:c}));
 const INK=new THREE.MeshBasicMaterial({color:'#1a1a1a',side:THREE.BackSide});
 // Contorno del logo: negro y del mismo ancho en todas las piezas. Se empuja cada vértice hacia fuera en espacio de cámara.
-INK.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',
-  '#include <project_vertex>\nmvPosition.xyz+=normalize(normalMatrix*normal)*clamp(-mvPosition.z*0.0015,0.0040,0.024);\ngl_Position=projectionMatrix*mvPosition;'); };
+const LINEA='float vgG(vec3 n){ return mix(1.,mix(.66,1.34,smoothstep(.55,-.55,dot(n,normalize((viewMatrix*vec4(-5.,15.,12.,0.)).xyz)))),vgL); }\n';
+INK.onBeforeCompile=sh=>{ sh.uniforms.vgL=VG.l; sh.vertexShader='uniform float vgL;\n'+sh.vertexShader.replace('void main() {',LINEA+'void main() {').replace('#include <project_vertex>',
+  '#include <project_vertex>\n{ vec3 nI=normalize(normalMatrix*normal); mvPosition.xyz+=nI*clamp(-mvPosition.z*0.0015,0.0040,0.024)*vgG(nI); }\ngl_Position=projectionMatrix*mvPosition;'); };
 const inkCache=new Map();
 function inkGeo(g){ if(inkCache.has(g)) return inkCache.get(g);   // normales suavizadas: las esquinas de las cajas no se abren
   const o=new THREE.BufferGeometry(), p=g.attributes.position, n=g.attributes.normal, m={}, out=new Float32Array(p.count*3), key=i=>[0,1,2].map(k=>Math.round(p.array[i*3+k]*1e4)).join();
@@ -1810,7 +1822,7 @@ function rigida(g,mt,w){ g=g.clone(); g.applyMatrix4(mt); const n=g.attributes.p
 function unePiel(L,tinta){ const P=[],N=[],U=[],K=[],T=[],SI=[],SW=[],I=[]; let o=0; for(const [m,c,tk] of L){ const q=new THREE.Color(c||'#fff'); for(let i=0;i<m.n;i++){ let w=(DOBLA?dobla(m.W[i]):m.W[i]).filter(x=>x[1]>.001).slice(0,4), t=w.reduce((a,x)=>a+x[1],0)||1; while(w.length<4) w.push([0,0]); SI.push(...w.map(x=>x[0])); SW.push(...w.map(x=>x[1]/t)); K.push(q.r,q.g,q.b); T.push(tk||0); } for(const v of m.P) P.push(v); for(const v of m.N) N.push(v); for(const v of m.U) U.push(v); for(const v of m.I) I.push(v+o); o+=m.n; }
   const g=new THREE.BufferGeometry(), f=(k,a,n)=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,n)); f('position',P,3); f('normal',N,3); if(!tinta){ f('uv',U,2); f('color',K,3); f('tk',T,1); } g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4)); f('skinWeight',SW,4); g.setIndex(I); return g; }
 const INKS=new THREE.MeshBasicMaterial({color:'#1a1a1a',side:THREE.BackSide,skinning:true});
-INKS.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n#ifdef USE_SKINNING\n vec3 nS=(bindMatrixInverse*((skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*(bindMatrix*vec4(normal,0.)))).xyz;\n mvPosition.xyz+=normalize(normalMatrix*nS)*clamp(-mvPosition.z*.0015,.0040,.024); gl_Position=projectionMatrix*mvPosition;\n#endif'); };
+INKS.onBeforeCompile=sh=>{ sh.uniforms.vgL=VG.l; sh.vertexShader='uniform float vgL;\n'+sh.vertexShader.replace('void main() {',LINEA+'void main() {').replace('#include <project_vertex>','#include <project_vertex>\n#ifdef USE_SKINNING\n vec3 nS=(bindMatrixInverse*((skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW)*(bindMatrix*vec4(normal,0.)))).xyz;\n { vec3 nI=normalize(normalMatrix*nS); mvPosition.xyz+=nI*clamp(-mvPosition.z*.0015,.0040,.024)*vgG(nI); } gl_Position=projectionMatrix*mvPosition;\n#endif'); };
 const toonPiel=(o,k)=>ToonP({...o,skinning:true},k), pielVC=toonPiel({vertexColors:true});
 // contorno de la cadera: distancia desde el centro de la pernera s hasta la tela, en el ángulo a y a la altura y
 const cadera=(s,a,y,W)=>{ const sn=Math.sin(a), c=Math.cos(a), ci=1-.20*sua(y,.062,.098), ax=(.140+.038*sua(-y,-.10,.02))*W*ci, zf=(.098+.008*sua(-y,-.1,.05))*ci, zb=(.101+.014*sua(-y,-.09,.0)*(1-.35*sua(-y,.05,.14)))*ci, cx=.066*s; let lo=0, hi=.3; for(let q=0;q<18;q++){ const m=(lo+hi)/2, x=cx+sn*m, z=c*m; (Math.pow(Math.abs(x/ax),2.2)+Math.pow(Math.abs(z/(z>0?zf:zb)),2.2)<1&&x*s>-.012)?lo=m:hi=m; } return lo; };
@@ -1918,8 +1930,11 @@ void main(){ uA=cel(vec2(pab.x*sg.x,pab.y),cA); uB=cel(vec2(pab.z*sg.y,pab.w),cB
   fragmentShader:`uniform sampler2D map; uniform float l; uniform vec4 cA,cB; varying vec2 uA,uB;
 void main(){ vec2 u=l<.5?uA:uB; vec4 c=l<.5?cA:cB; if(any(lessThan(u,vec2(2.)))||any(greaterThan(u,vec2(510.)))) discard; vec2 q=u+c.zw; vec4 k=texture2D(map,vec2(q.x,1024.-q.y)/1024.); float d=(k.a*255.-128.)/12., w=fwidth(d)+.0005, a=clamp(d/w+.5,0.,1.); if(a<.04) discard; gl_FragColor=vec4(k.rgb,a); }`}); m.extensions.derivatives=true; m.alphaToCoverage=true; return m; });
 function fielTexC(id){ const k=id+'/cola'; if(fiTx[k]) return fiTx[k]; const t=fiTx[k]=new THREE.Texture(); t.anisotropy=4; t.minFilter=THREE.LinearMipmapLinearFilter; t.pinta=()=>{ const i=fiIm['t'+id]; if(i){ t.image=i; t.needsUpdate=true; } }; t.pinta(); return t; }
+const bolasS=new Map(), bolaS=g=>{ let b=bolasS.get(g); if(!b){ g.computeBoundingBox(); const c=g.boundingBox.getCenter(V3()), s=g.boundingBox.getSize(V3()); b=new THREE.SphereGeometry(.5,14,10); b.scale(s.x,s.y,s.z); b.translate(c.x,c.y,c.z); bolasS.set(g,b); } return b; };
+// al quitar una figura de la pista se libera la textura de su esqueleto
+const sueltaFig=f=>{ if(!f) return; scene.remove(f.root); f.root.traverse(o=>{ const k=o.isSkinnedMesh&&o.skeleton; if(k&&k.boneTexture){ k.boneTexture.dispose(); k.boneTexture=null; } }); };
 const fielSombra=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-function fielPon(f,id){ if(!FIEL_IDS.has(id)) return; for(const p of [f.head,f.tail]) if(p) p.traverse(o=>{ if(o.isMesh) o.material=fielSombra; }); if(!FIEL[id]){ fiEsp.push([f,id]); return; } if(FIEL[id].h3) return casPon(f,id); const o=new THREE.Mesh(fielGeo(id,'FQ'),fielMat(id,'n')); o.fid=id; o.fp=[0,1,1]; o.castShadow=false; o.matrixAutoUpdate=false; o.renderOrder=0; f.head.add(o); f.fiel=o; f.fid=id; fieles.push(o);
+function fielPon(f,id){ if(!FIEL_IDS.has(id)) return; for(const p of [f.head,f.tail]) if(p) p.traverse(o=>{ if(!o.isMesh) return; o.material=fielSombra; if(!o.userData.g0){ o.userData.g0=o.geometry; o.userData.g1=bolaS(o.geometry); } if(o.castShadow) o.geometry=o.userData.g1; else o.visible=false; }); if(!FIEL[id]){ fiEsp.push([f,id]); return; } if(FIEL[id].h3) return casPon(f,id); const o=new THREE.Mesh(fielGeo(id,'FQ'),fielMat(id,'n')); o.fid=id; o.fp=[0,1,1]; o.castShadow=false; o.matrixAutoUpdate=false; o.renderOrder=0; f.head.add(o); f.fiel=o; f.fid=id; fieles.push(o);
   o.onBeforeRender=(r,s,c,g,m)=>{ const p=o.par, d=FIEL[id].cel, U=m.uniforms, q=FI_P[p]; U.t.value=o.tt; U.l.value=o.lad; U.bz.value=(FIEL[id].reja?.12:.09)+(o.bx||0); U.sg.value.set(q[2],q[3]); U.cA.value.set(...d[q[0]],...FI_A[q[0]]); U.cB.value.set(...d[q[1]],...FI_A[q[1]]); m.uniformsNeedUpdate=true; };
   if(FIEL[id].tp){ const D=FIEL[id], c=new THREE.Mesh(fielGeo(id,'QS','tp'),fielMat(id,'cola')); c.castShadow=false; c.matrixAutoUpdate=false; f.head.add(c); o.cola=c; o.sx=0; o.sv=0; c.onBeforeRender=(r,s,cm,g,m)=>{ const d=D.tc, U=m.uniforms, q=FI_P[o.par]; U.t.value=o.tc; U.l.value=/^126/.test(o.fid)?o.lad:o.tc<.5?0:1; U.sg.value.set(q[2],q[3]); U.cA.value.set(...d[q[0]],...FI_A[q[0]]); U.cB.value.set(...d[q[1]],...FI_A[q[1]]); U.sw.value.set(o.sx/1000*(o.dl||1),c.y0,c.la); U.bz.value=o.at?.11:.02-(o.bx||0)*.8; m.uniformsNeedUpdate=true; };
     { const g=c.geometry; g.computeBoundingBox(); c.y0=/^126/.test(id)?-.058:g.boundingBox.max.y-.05; c.la=Math.max(.12,c.y0-g.boundingBox.min.y); } } }
@@ -2749,8 +2764,7 @@ let figs={team:[],riv:[],gk:null};
 function buildFigures(){
   revisaHero(catAct());
   if(CAI) CAI.limpia();
-  for(const f of [...figs.team,...figs.riv]) scene.remove(f.root);
-  if(figs.gk) scene.remove(figs.gk.root);
+  for(const f of [...figs.team,...figs.riv,figs.gk]) sueltaFig(f);
   figs={team:[],riv:[],gk:null};
   if(!S.lv) return;
   const k0=(endless?streak:lvIdx)+S.lv.c*2, RT=rivalsFor(Math.max(1,S.riv.length),k0,S.lv.c), RM=ROSTER.filter(q=>q!==heroId&&LOOKS[q].n!==myNum()&&!RT.includes(q)&&hayEdad(q,S.lv.c));   // compañeros: ni el héroe ni nadie con su dorsal ni un rival de esta jugada
@@ -3824,7 +3838,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='125', VN='0.4.0-v1', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='126', VN='0.4.0-v2', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -3963,7 +3977,7 @@ checkVer(true); document.addEventListener('visibilitychange',()=>{ if(!document.
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if(ENSAYO){ const X={THREE,scene,almacen,geo:{W,L,GX,GY,PW,GD,BR,CB,NET,TUBE,RCO,NP,P1,P2,MAT,rest,rebound,anchoP,fondoR},pon:f=>{ FIS=f; FISp=null; },quita:()=>{ FIS=null; FISp=null; },S:()=>S,mode:()=>mode,partes:()=>FIS&&FIS.gkJolt&&FIS.sticks?gkParts().concat(palosJ(0).filter(q=>q[0][2]>-9)):gkParts(),ritmo:v=>{ BIO.ritmo=v; },caidas:v=>{ CAI=v; },cuerpo:{get on(){ return BIO.on; },viol:()=>BIO.viol,n:()=>BIO.n,fig:()=>{ const q=[...figs.team,demo].find(f=>f&&f.root.visible&&BIO.ids.has(f.hid)); return q||null; },pon:v=>{ if(v===BIO.on) return; BIO.on=v; BIO.viol=BIO.n=0; try{ almacen.setItem('stickhero-cuerpo',v?'nuevo':'actual'); }catch(e){} if(demo){ scene.remove(demo.root); demo=null; } if(S.lv){ buildFigures(); sync(.001); } }}};
   import(new URL('next/jolt/laboratorio.js?v=118',document.baseURI).href).then(m=>m.montar(X)).then(l=>{ l.X=X; LAB=l; for(const id of ['ovMenu','ovPause']){ const s=$(id).firstElementChild, b=document.createElement('button'); b.className='btn'; b.textContent='Laboratorio de físicas'; b.dataset.lab='1'; b.onclick=()=>l.abre(); const c=id==='ovMenu'?s.querySelector('.copy'):null; c?c.before(b):s.append(b); } }).catch(e=>console.warn('laboratorio:',e)); }
-if(ENSAYO) import(new URL('next/lab/visual.js?v='+VER,document.baseURI).href).then(m=>{ VLAB=m.montar({THREE,renderer,scene,camera,sun,almacen,version:VN+' ('+VER+')',mode:()=>mode,enPausa:()=>paused,pausa:v=>{ paused=v; }}); for(const id of ['ovMenu','ovPause']){ const s=$(id).firstElementChild, b=document.createElement('button'); b.className='btn'; b.textContent='Visual Lab'; b.onclick=()=>VLAB.abre(); const c=id==='ovMenu'?s.querySelector('.copy'):null; c?c.before(b):s.append(b); } }).catch(e=>console.warn('visual lab:',e));
+if(ENSAYO) import(new URL('next/lab/visual.js?v='+VER,document.baseURI).href).then(m=>{ VLAB=m.montar({THREE,renderer,scene,camera,sun,almacen,version:VN+' ('+VER+')',VG,mode:()=>mode,enPausa:()=>paused,pausa:v=>{ paused=v; }}); for(const id of ['ovMenu','ovPause']){ const s=$(id).firstElementChild, b=document.createElement('button'); b.className='btn'; b.textContent='Visual Lab'; b.onclick=()=>VLAB.abre(); const c=id==='ovMenu'?s.querySelector('.copy'):null; c?c.before(b):s.append(b); } }).catch(e=>console.warn('visual lab:',e));
 if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el juego ya abierto y entra entre jugada y jugada. Si no puede, sigue el motor original
   const K='okhero-fisica-'+VER, lee=()=>{ try{ return +almacen.getItem(K)||0; }catch(e){ return 0; } }, pon=n=>{ try{ almacen.setItem(K,String(n)); }catch(e){} }, n=lee();
   if(n>=3) return console.warn('Jolt: apagado, el juego se ha cerrado tres veces seguidas al arrancarlo'); pon(n+1); let M=null, C=null, bien=false; const ok=()=>{ if(!bien){ bien=true; pon(0); } }; addEventListener('pagehide',ok); document.addEventListener('visibilitychange',()=>{ if(document.hidden) ok(); });
@@ -3974,7 +3988,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.4.0-v1 (125)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.4.0-v2 (126)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

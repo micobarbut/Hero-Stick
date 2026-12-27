@@ -1,29 +1,29 @@
 // Visual Lab de OkHero!: medir, comparar antes/después y ajustar los gráficos en tiempo real. Solo se carga en la prueba (/next/): la beta pública no lo descarga.
 // Solo dibuja: no lee ni escribe nada de la física, las reglas ni los controles.
 // Fases siguientes: lab.efecto({id, nombre, fase, pon(activo, valor), min, max, paso, valor}) añade su interruptor (y su deslizador) al panel, y entra solo en la comparación A/B.
-const CLAVE = 'okhero-visual-lab';
+const CLAVE = 'okhero-visual-lab-2';
 export const PERFILES = {   // HIGH es exactamente lo que lleva hoy el juego
   LOW: { res: 1, sombra: 512 }, MEDIUM: { res: 1.5, sombra: 1024 }, HIGH: { res: 2, sombra: 2048 }, ULTRA: { res: 3, sombra: 4096 } };
-const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };
+const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };   // el juego antes de la mejora (0.3.10)
+const NUEVO = { ...ORIGINAL, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 } } };   // lo que lleva ahora
 const media = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))] || 0; };
 
 export function montar(X) {
   const { THREE, renderer, scene, camera, sun, almacen } = X, amb = scene.children.find(o => o.isAmbientLight), copia = o => JSON.parse(JSON.stringify(o));
-  let B = copia(ORIGINAL), puesto = null, vista = 'B', corte = .5, dprPuesto = 0, bajada = 0, efectos = [], t0 = 0, dts = [], cpu = [], gpuL = [], graba = null, margen = null, n = 0, info = {}, repite = 1, hijos = '';
-  try { const g = JSON.parse(almacen.getItem(CLAVE)); if (g) B = Object.assign(copia(ORIGINAL), g); } catch (e) {}
+  let B = copia(NUEVO), puesto = null, vista = 'B', corte = .5, dprPuesto = 0, bajada = 0, efectos = [], t0 = 0, dts = [], cpu = [], gpuL = [], graba = null, margen = null, n = 0, info = {}, repite = 1, hijos = '';
+  try { const g = JSON.parse(almacen.getItem(CLAVE)); if (g) B = Object.assign(copia(NUEVO), g); } catch (e) {}
   const guarda = () => { try { almacen.setItem(CLAVE, JSON.stringify(B)); } catch (e) {} };
   renderer.info.autoReset = false;
 
   // ---- qué hay en la escena: se busca cada medio segundo, porque los jugadores se crean en cada jugada
-  const tinta = new Set(), gente = new Set(), huecas = new Map(), bolas = new Map();
+  const tinta = new Set(), gente = new Set(), huecas = new Map();
   function busca() {
     scene.traverse(o => { if (!o.isMesh) return; const m = [].concat(o.material)[0];
       if (m.side === THREE.BackSide && !m.map && o.geometry.type !== 'SphereGeometry') tinta.add(m);
       if (o.geometry.isInstancedBufferGeometry) gente.add(o);
-      if (m.colorWrite === false && !huecas.has(o)) huecas.set(o, o.geometry); });
+      if (m.colorWrite === false && !huecas.has(o)) huecas.set(o, o.userData.g0 || o.geometry); });
     for (const o of huecas.keys()) { let r = o; while (r.parent) r = r.parent; if (r !== scene) huecas.delete(o); }
   }
-  const bola = g => { let b = bolas.get(g); if (!b) { g.boundingBox || g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), s = g.boundingBox.getSize(new THREE.Vector3()); b = new THREE.SphereGeometry(.5, 14, 10); b.scale(s.x, s.y, s.z); b.translate(c.x, c.y, c.z); bolas.set(g, b); } return b; };
 
   // ---- poner una configuración (A = el juego de hoy, B = la tuya). Devuelve a su sitio todo lo que no toca
   function pon(c, forzar) {
@@ -31,7 +31,7 @@ export function montar(X) {
     sun.castShadow = c.sombras; sun.intensity = c.sol; amb.intensity = c.ambiente;
     for (const m of tinta) m.visible = c.tinta;
     for (const o of gente) o.material.visible = c.publico;
-    for (const [o, g] of huecas) { if (c.ligera) { if (o.castShadow) o.geometry = bola(g); else o.visible = false; } else { o.geometry = g; if (!o.castShadow) o.visible = true; } }
+    for (const [o, g] of huecas) { if (c.ligera) { if (o.castShadow) o.geometry = o.userData.g1; else o.visible = false; } else { o.geometry = g; if (!o.castShadow) o.visible = true; } }
     for (const e of efectos) e.pon(!!(c.ef[e.id] && c.ef[e.id].on), c.ef[e.id] ? c.ef[e.id].v : e.valor);
   }
   // resolución y tamaño de sombra: son del lienzo entero, así que no cambian a mitad de la pantalla partida
@@ -73,7 +73,7 @@ export function montar(X) {
     <h4>Elementos</h4><div class="f">${boton('sombras', 1, 'Sombras', B.sombras)}${boton('tinta', 1, 'Contornos', B.tinta)}${boton('publico', 1, 'Público', B.publico)}${boton('ligera', 1, 'Quitar cabezas ocultas', B.ligera)}</div>
     ${efectos.length ? '<h4>Efectos nuevos</h4><div class="f">' + efectos.map(e => boton('ef', e.id, e.nombre, B.ef[e.id] && B.ef[e.id].on)).join('') + '</div>' + efectos.filter(e => e.max !== undefined).map(e => desliza('ef:' + e.id, e.nombre, B.ef[e.id] ? B.ef[e.id].v : e.valor, e.min, e.max, e.paso || .01)).join('') : ''}
     <h4>Luz</h4>${desliza('sol', 'Foco', B.sol, 0, 1.2, .01)}${desliza('ambiente', 'Ambiente', B.ambiente, 0, 1.2, .01)}
-    <h4>Medir en este aparato</h4><div class="f">${boton('graba', 1, 'Grabar 30 s jugando')}${boton('margen', 1, 'Medir margen')}${boton('copia0', 1, 'Volver al original')}</div><div id="vlr"></div>`; refresca();
+    <h4>Medir en este aparato</h4><div class="f">${boton('graba', 1, 'Grabar 30 s jugando')}${boton('margen', 1, 'Medir margen')}${boton('copia0', 1, 'Restablecer')}</div><div id="vlr"></div>`; refresca();
   }
   function refresca() { const v = document.getElementById('vln'); if (!v || !el.classList.contains('ver')) return; const f = media(dts); v.textContent = `${f ? (1000 / f).toFixed(0) : '–'} FPS · peor 5 % ${dts.length ? (1000 / pct(dts, .95)).toFixed(0) : '–'} · dibujo ${media(cpu).toFixed(1)} ms · ${info.ll} llamadas · ${Math.round(info.tri / 1000)} mil triángulos · ${renderer.domElement.width}x${renderer.domElement.height}` + (graba ? ` · grabando ${Math.round(graba.t / 1000)} de 30 s` : margen ? ` · probando x${repite}` : '') + (bajada ? ` · resolución −${Math.round(bajada * 100)} %` : ''); }
   function muestra(R) { abre(); const r = document.getElementById('vlr'), t = JSON.stringify(R, null, 1); r.innerHTML = '<textarea readonly aria-label="Resultado"></textarea><div class="f"><button data-k="copia" data-v="1">Copiar resultado</button></div>'; r.firstChild.value = t; lab.ultimo = R; }
@@ -82,12 +82,14 @@ export function montar(X) {
     if (k === 'cierra') return el.classList.remove('ver');
     if (k === 'copia') { const a = el.querySelector('textarea'); a.select(); const ok = () => { b.textContent = 'Copiado'; }; navigator.clipboard ? navigator.clipboard.writeText(a.value).then(ok, () => document.execCommand('copy') && ok()) : document.execCommand('copy') && ok(); return; }
     if (k === 'vista') vista = v; else if (k === 'perfil') B.perfil = v; else if (k === 'ef') { const x = efectos.find(q => q.id === v), a = B.ef[v] || (B.ef[v] = { on: false, v: x.valor }); a.on = !a.on; }
-    else if (k === 'copia0') { const ef = {}; B = Object.assign(copia(ORIGINAL), { ef }); vista = 'B'; } else if (k === 'graba') { graba = { t: 0, m: {} }; el.classList.remove('ver'); return; }
+    else if (k === 'copia0') { B = copia(NUEVO); vista = 'B'; } else if (k === 'graba') { graba = { t: 0, m: {} }; el.classList.remove('ver'); return; }
     else if (k === 'margen') { vista = 'B'; repite = 1; margen = { f: [], r: [], pausa: X.enPausa() }; X.pausa(true); } else B[k] = !B[k];
     guarda(); linea(); dibujaPanel(); });
   el.addEventListener('input', e => { const k = e.target.dataset.r; if (!k) return; const v = +e.target.value; e.target.nextElementSibling.textContent = v.toFixed(2); if (k === 'corte') { corte = v; linea(); } else if (k.startsWith('ef:')) { const i = k.slice(3); (B.ef[i] || (B.ef[i] = { on: true, v })).v = v; } else B[k] = v; guarda(); });
   bt.onclick = () => el.classList.contains('ver') ? el.classList.remove('ver') : abre();
   const abre = () => { bt.classList.add('ver'); el.classList.add('ver'); dibujaPanel(); };
-  const lab = { pinta, abre, efecto(e) { efectos.push(e); puesto = null; }, get config() { return B; }, set config(v) { B = Object.assign(copia(ORIGINAL), v); puesto = null; }, vista(v) { vista = v; linea(); }, info: () => ({ ...info, dpr: dprPuesto, sombra: sun.shadow.mapSize.x }), graba: () => { graba = { t: 0, m: {} }; }, ultimo: null, mideMargen: () => { repite = 1; margen = { f: [], r: [], pausa: X.enPausa() }; X.pausa(true); } };
+  const lab = { pinta, abre, efecto(e) { efectos.push(e); puesto = null; }, get config() { return B; }, set config(v) { B = Object.assign(copia(NUEVO), v); puesto = null; }, vista(v) { vista = v; linea(); }, info: () => ({ ...info, dpr: dprPuesto, sombra: sun.shadow.mapSize.x }), graba: () => { graba = { t: 0, m: {} }; }, ultimo: null, mideMargen: () => { repite = 1; margen = { f: [], r: [], pausa: X.enPausa() }; X.pausa(true); } };
+  lab.efecto({ id: 'sombreado', nombre: 'Sombreado por material', fase: 2, valor: 1, min: 0, max: 2, pon(on, v) { X.VG.s.value = on ? 1 : 0; X.VG.f.value = v; } });
+  lab.efecto({ id: 'linea', nombre: 'Contorno variable', fase: 2, valor: 1, min: 0, max: 1.6, pon(on, v) { X.VG.l.value = on ? v : 0; } });
   return lab;
 }
