@@ -1,0 +1,687 @@
+{
+ "menú": {
+  "modo": "menu",
+  "llamadas": 91,
+  "tri": 227308,
+  "llamadasSombra": 18,
+  "triSombra": 48424,
+  "objetos": 95,
+  "materiales": 51,
+  "geometrias": 93,
+  "texturasEscena": 22,
+  "MBtexturasEscena": 79,
+  "tam": {
+   "1600x2400": 1,
+   "1024x128": 3,
+   "2304x256": 1,
+   "128x128": 3,
+   "2048x506": 1,
+   "512x512": 1,
+   "256x256": 2,
+   "256x128": 1,
+   "2048x2048": 1,
+   "640x400": 1,
+   "1024x1120": 1,
+   "1x1": 1,
+   "1024x1024": 1,
+   "2048x512": 1,
+   "1024x512": 3
+  },
+  "tipos": {
+   "MeshToonMaterial": 50,
+   "MeshBasicMaterial": 37,
+   "MeshLambertMaterial": 2,
+   "ShaderMaterial": 6
+  },
+  "figuras": [],
+  "otros": [
+   [
+    "Group  ",
+    25,
+    85004
+   ],
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  SphereGeometry",
+    1,
+    7200
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    6720
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    3564
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ]
+  ],
+  "gpu": {
+   "geometries": 72,
+   "textures": 25
+  },
+  "prog": 24,
+  "cpu": {
+   "logica": [
+    0,
+    0
+   ],
+   "pose": [
+    0.3,
+    0.6
+   ],
+   "camara2d": [
+    0,
+    0.1
+   ]
+  }
+ },
+ "carrera 7 años": {
+  "modo": "run",
+  "llamadas": 163,
+  "tri": 326948,
+  "llamadasSombra": 42,
+  "triSombra": 81742,
+  "objetos": 144,
+  "materiales": 61,
+  "geometrias": 138,
+  "texturasEscena": 27,
+  "MBtexturasEscena": 89,
+  "tam": {
+   "1600x2400": 1,
+   "1024x128": 3,
+   "2304x256": 1,
+   "128x128": 3,
+   "2048x506": 1,
+   "512x512": 1,
+   "256x256": 2,
+   "256x128": 1,
+   "2048x2048": 1,
+   "640x400": 1,
+   "1024x1120": 1,
+   "1x1": 2,
+   "2048x512": 2,
+   "1024x512": 4,
+   "1024x1024": 1,
+   "512x256": 2
+  },
+  "tipos": {
+   "MeshToonMaterial": 72,
+   "MeshBasicMaterial": 61,
+   "MeshLambertMaterial": 2,
+   "ShaderMaterial": 9
+  },
+  "figuras": [
+   [
+    24,
+    77916
+   ],
+   [
+    46,
+    72400
+   ]
+  ],
+  "otros": [
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  SphereGeometry",
+    1,
+    7200
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    6720
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    3564
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2800
+   ]
+  ],
+  "gpu": {
+   "geometries": 141,
+   "textures": 43
+  },
+  "prog": 37,
+  "cpu": {
+   "logica": [
+    0,
+    0.1
+   ],
+   "pose": [
+    0.4,
+    0.6
+   ],
+   "camara2d": [
+    0,
+    0.1
+   ]
+  }
+ },
+ "carrera adulto con compañeros": {
+  "modo": "run",
+  "llamadas": 241,
+  "tri": 554746,
+  "llamadasSombra": 95,
+  "triSombra": 248382,
+  "objetos": 243,
+  "materiales": 80,
+  "geometrias": 230,
+  "texturasEscena": 47,
+  "MBtexturasEscena": 163,
+  "tam": {
+   "1600x2400": 1,
+   "1024x128": 3,
+   "2304x256": 1,
+   "128x128": 3,
+   "2048x506": 1,
+   "512x512": 1,
+   "256x256": 2,
+   "256x128": 1,
+   "2048x2048": 1,
+   "640x400": 1,
+   "1024x1120": 1,
+   "1x1": 2,
+   "2048x512": 4,
+   "1024x512": 16,
+   "1024x1024": 7,
+   "512x256": 2
+  },
+  "tipos": {
+   "MeshToonMaterial": 116,
+   "MeshBasicMaterial": 110,
+   "MeshLambertMaterial": 2,
+   "ShaderMaterial": 15
+  },
+  "figuras": [
+   [
+    24,
+    77468
+   ],
+   [
+    24,
+    76132
+   ],
+   [
+    25,
+    83628
+   ],
+   [
+    27,
+    87724
+   ],
+   [
+    24,
+    77804
+   ],
+   [
+    46,
+    72400
+   ]
+  ],
+  "otros": [
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  SphereGeometry",
+    1,
+    7200
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    6720
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    3564
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2800
+   ]
+  ],
+  "gpu": {
+   "geometries": 262,
+   "textures": 69
+  },
+  "prog": 37,
+  "cpu": {
+   "logica": [
+    0,
+    0
+   ],
+   "pose": [
+    1.2,
+    3.6
+   ],
+   "camara2d": [
+    0.2,
+    0.5
+   ]
+  }
+ },
+ "uno contra uno": {
+  "modo": "duel",
+  "llamadas": 222,
+  "tri": 497976,
+  "llamadasSombra": 82,
+  "triSombra": 206746,
+  "objetos": 219,
+  "materiales": 76,
+  "geometrias": 208,
+  "texturasEscena": 42,
+  "MBtexturasEscena": 145,
+  "tam": {
+   "1600x2400": 1,
+   "1024x128": 3,
+   "2304x256": 1,
+   "128x128": 3,
+   "2048x506": 1,
+   "512x512": 1,
+   "256x256": 2,
+   "256x128": 1,
+   "2048x2048": 1,
+   "640x400": 1,
+   "1024x1120": 1,
+   "1x1": 2,
+   "2048x512": 4,
+   "1024x512": 13,
+   "1024x1024": 5,
+   "512x256": 2
+  },
+  "tipos": {
+   "MeshToonMaterial": 105,
+   "MeshBasicMaterial": 99,
+   "MeshLambertMaterial": 2,
+   "ShaderMaterial": 13
+  },
+  "figuras": [
+   [
+    24,
+    77692
+   ],
+   [
+    24,
+    82268
+   ],
+   [
+    27,
+    81176
+   ],
+   [
+    24,
+    78028
+   ],
+   [
+    46,
+    72400
+   ]
+  ],
+  "otros": [
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  SphereGeometry",
+    1,
+    7200
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    6720
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    3564
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2800
+   ]
+  ],
+  "gpu": {
+   "geometries": 364,
+   "textures": 92
+  },
+  "prog": 37,
+  "cpu": {
+   "logica": [
+    0,
+    0.1
+   ],
+   "pose": [
+    1.2,
+    1.9
+   ],
+   "camara2d": [
+    0.1,
+    0.2
+   ]
+  }
+ },
+ "detrás de la portería": {
+  "modo": "play",
+  "llamadas": 272,
+  "tri": 626446,
+  "llamadasSombra": 82,
+  "triSombra": 206746,
+  "objetos": 218,
+  "materiales": 75,
+  "geometrias": 207,
+  "texturasEscena": 42,
+  "MBtexturasEscena": 134,
+  "tam": {
+   "1600x2400": 1,
+   "1024x128": 3,
+   "2304x256": 1,
+   "128x128": 3,
+   "2048x506": 1,
+   "512x512": 1,
+   "256x256": 2,
+   "256x128": 1,
+   "2048x2048": 1,
+   "640x400": 1,
+   "1024x1120": 1,
+   "1x1": 4,
+   "2048x512": 4,
+   "1024x512": 13,
+   "1024x1024": 3,
+   "512x256": 2
+  },
+  "tipos": {
+   "MeshToonMaterial": 105,
+   "MeshBasicMaterial": 98,
+   "MeshLambertMaterial": 2,
+   "ShaderMaterial": 13
+  },
+  "figuras": [
+   [
+    24,
+    77692
+   ],
+   [
+    24,
+    82268
+   ],
+   [
+    27,
+    81176
+   ],
+   [
+    24,
+    78028
+   ],
+   [
+    46,
+    72400
+   ]
+  ],
+  "otros": [
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  SphereGeometry",
+    1,
+    7200
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    6720
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    3564
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2800
+   ]
+  ],
+  "gpu": {
+   "geometries": 392,
+   "textures": 102
+  },
+  "prog": 37,
+  "cpu": {
+   "logica": [
+    0.2,
+    1.1
+   ],
+   "pose": [
+    1.1,
+    2.9
+   ],
+   "camara2d": [
+    0.1,
+    0.4
+   ]
+  }
+ },
+ "gol y celebración": {
+  "modo": "ended",
+  "llamadas": 299,
+  "tri": 693300,
+  "llamadasSombra": 82,
+  "triSombra": 206746,
+  "objetos": 229,
+  "materiales": 86,
+  "geometrias": 207,
+  "texturasEscena": 44,
+  "MBtexturasEscena": 129,
+  "tam": {
+   "1600x2400": 1,
+   "1024x128": 3,
+   "2304x256": 1,
+   "128x128": 5,
+   "2048x506": 1,
+   "512x512": 1,
+   "256x256": 2,
+   "256x128": 1,
+   "2048x2048": 1,
+   "640x400": 1,
+   "1024x1120": 1,
+   "1x1": 5,
+   "2048x512": 4,
+   "1024x512": 13,
+   "1024x1024": 2,
+   "512x256": 2
+  },
+  "tipos": {
+   "MeshToonMaterial": 105,
+   "MeshBasicMaterial": 98,
+   "MeshLambertMaterial": 2,
+   "ShaderMaterial": 13,
+   "SpriteMaterial": 11
+  },
+  "figuras": [
+   [
+    24,
+    77692
+   ],
+   [
+    24,
+    82268
+   ],
+   [
+    27,
+    81176
+   ],
+   [
+    24,
+    78028
+   ],
+   [
+    46,
+    72400
+   ]
+  ],
+  "otros": [
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  InstancedBufferGeometry",
+    1,
+    24768
+   ],
+   [
+    "Mesh  SphereGeometry",
+    1,
+    7200
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    6720
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    3564
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2856
+   ],
+   [
+    "Mesh  BufferGeometry",
+    1,
+    2800
+   ]
+  ],
+  "gpu": {
+   "geometries": 406,
+   "textures": 113
+  },
+  "prog": 38,
+  "cpu": {
+   "logica": [
+    0.2,
+    1.1
+   ],
+   "pose": [
+    0.8,
+    1.4
+   ],
+   "camara2d": [
+    0,
+    0.1
+   ]
+  }
+ }
+}
