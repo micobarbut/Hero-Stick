@@ -4,6 +4,7 @@
 const SUELO=0, CUERPO=1, OTRO=2, PEL=0, TRO=1, CAB=2, MUS=3, ESP=5, BRA=7, ANT=9, STI=11, NB=12;
 const PADRE=[-1,PEL,TRO,PEL,PEL,3,4,TRO,TRO,7,8,10];
 const MASA=[11,21,5,8,8,5,5,2.4,2.4,1.9,1.9,.55];
+const PALA=[[0,-.975,.01],[0,-1.0,.20]];   // la pala, en el espacio del stick
 export const TIEMPOS={ sube:1.06, mezcla:.56 };
 
 export function crearCaidas(J, T, G) {
@@ -30,8 +31,8 @@ export function crearCaidas(J, T, G) {
   function marcos(f) { f.root.updateMatrixWorld(true); const R=[], pon=(a,b,z,k)=>({ a, b, q:base(a.clone().sub(b),z.clone()), k }), fr=eje(f.torso,2);
     R[PEL]={ a:pt(f.hip,0,.05,0), b:pt(f.hip,0,-.05,0), q:base(eje(f.hip,1),eje(f.hip,2)) }; R[TRO]={ a:pt(f.torso,0,.40,0), b:pt(f.torso,0,.0,0), q:base(eje(f.torso,1),fr.clone()) }; R[CAB]={ a:pt(f.head,0,.10,0), b:pt(f.head,0,-.08,0), q:base(eje(f.head,1),eje(f.head,2)) };
     f.legs.forEach((l,i)=>{ const H=pt(l.th,0,0,0), K=pt(l.sh,0,0,0), A=pt(l.ft,0,.17,-.012), d=K.clone().sub(H.clone().add(A).multiplyScalar(.5)), z=eje(l.ft,2), w=s01(d.length()/H.distanceTo(A),.05,.12); z.lerp(d.normalize(),w); R[MUS+i]=pon(H,K,z); R[ESP+i]=pon(K,A,z); R[ESP+i].pie=[pt(l.ft,0,.05,-.05),pt(l.ft,0,.05,.13)]; });
-    f.arms.forEach((r,i)=>{ const S=pt(r.ua,0,0,0), E=pt(r.fa,0,0,0), Wr=pt(r.mn,0,-.12,0), d=E.clone().sub(S.clone().add(Wr).multiplyScalar(.5)), z=fr.clone(), w=s01(d.length()/S.distanceTo(Wr),.05,.12); z.lerp(d.normalize().negate(),w); R[BRA+i]=pon(S,E,z); R[ANT+i]=pon(E,Wr,z); });
-    R[STI]={ a:pt(f.stick,0,0,0), b:pt(f.stick,0,-1,0) }; R[STI].q=base(R[STI].a.clone().sub(R[STI].b),eje(f.stick,2)); return R; }
+    f.arms.forEach((r,i)=>{ const S=pt(r.ua,0,0,0), E=pt(r.fa,0,0,0), Wr=pt(r.mn,0,-.235,.01), d=E.clone().sub(S.clone().add(Wr).multiplyScalar(.5)), z=fr.clone(), w=s01(d.length()/S.distanceTo(Wr),.05,.12); z.lerp(d.normalize().negate(),w); R[BRA+i]=pon(S,E,z); R[ANT+i]=pon(E,Wr,z); });
+    R[STI]={ a:pt(f.stick,0,0,0), b:pt(f.stick,0,-1,0) }; R[STI].q=base(R[STI].a.clone().sub(R[STI].b),eje(f.stick,2)); R[STI].pala=[pt(f.stick,...PALA[0]),pt(f.stick,...PALA[1])]; return R; }
   const PIEZAS=f=>[[f.hip,PEL],[f.torso,TRO],[f.head,CAB],...f.nuca?[[f.nuca,CAB]]:[],...f.tail?[[f.tail,CAB]]:[],...f.legs.flatMap((l,i)=>[[l.th,MUS+i],[l.sh,ESP+i],[l.ft,ESP+i]]),...f.arms.flatMap((r,i)=>[[r.ua,BRA+i],[r.fa,ANT+i],[r.mn,ANT+i]]),[f.stick,STI]];
   const LIM={ rodilla:2.45, codo:2.45, cadera:1.12, hombro:1.75, espalda:.62, cuello:.75 };
   const segD=(p,q,a,b)=>{ let m=9; for (let i=0;i<=4;i++) for (let j=0;j<=4;j++) m=Math.min(m,p.clone().lerp(q,i/4).distanceTo(a.clone().lerp(b,j/4))); return m; };
@@ -46,6 +47,7 @@ export function crearCaidas(J, T, G) {
       if (i===TRO) { v1.Set(.150*k,Math.max(.10,l/2+.02*k),.098*k); forma=new J.BoxShape(v1,.06*k); } else if (i===PEL) { v1.Set(.135*k,.095*k,.10*k); forma=new J.BoxShape(v1,.07*k); } else if (i===CAB) forma=new J.SphereShape(.125*k*Math.max(1,f.head.scale.x*.9));
       else if (i===ESP||i===ESP+1) { const s=new J.StaticCompoundShapeSettings(), iq=S.q.clone().invert(), p=S.pie[0].clone().add(S.pie[1]).multiplyScalar(.5).sub(c).applyQuaternion(iq), z=S.pie[1].clone().sub(S.pie[0]).normalize().applyQuaternion(iq), y=V(0,1,0).addScaledVector(z,-z.y).normalize(), qb=Q().setFromRotationMatrix(M.makeBasis(V().crossVectors(y,z),y,z));
         v1.Set(0,0,0); q1.Set(0,0,0,1); s.AddShapeShape(v1,q1,new J.CapsuleShape(l/2,.055*k),0); v1.Set(p.x,p.y,p.z); q1.Set(qb.x,qb.y,qb.z,qb.w); v2.Set(.047*k,.05*k,.135*k); s.AddShapeShape(v1,q1,new J.BoxShape(v2,.02*k),1); const res=s.Create(); if (res.HasError()) throw new Error('bota'); forma=res.Get(); forma.AddRef(); res.Clear(); J.destroy(s); rag.suelta=(rag.suelta||[]).concat(forma); }
+      else if (i===STI) { const s=new J.StaticCompoundShapeSettings(), iq=S.q.clone().invert(), [e,g]=S.pala.map(p=>p.clone().sub(c).applyQuaternion(iq)), z=g.clone().sub(e), n=z.length(), qb=Q().setFromUnitVectors(V(0,1,0),z.normalize()), p=e.add(g).multiplyScalar(.5); v1.Set(0,0,0); q1.Set(0,0,0,1); s.AddShapeShape(v1,q1,new J.CapsuleShape(l/2,RAD[i]),0); v1.Set(p.x,p.y,p.z); q1.Set(qb.x,qb.y,qb.z,qb.w); s.AddShapeShape(v1,q1,new J.CapsuleShape(n/2,.026*k),1); const res=s.Create(); if (res.HasError()) throw new Error('pala'); forma=res.Get(); forma.AddRef(); res.Clear(); J.destroy(s); rag.suelta=(rag.suelta||[]).concat(forma); }
       else forma=new J.CapsuleShape(Math.max(.02,l/2),RAD[i]);
       r1.Set(c.x,c.y,c.z); q1.Set(S.q.x,S.q.y,S.q.z,S.q.w); const cs=new J.BodyCreationSettings(forma,r1,q1,J.EMotionType_Dynamic,CUERPO); cs.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass=MASA[i]*mk; cs.mFriction=i===ESP||i===ESP+1?.10:i===STI?.25:.55; cs.mRestitution=.06; cs.mLinearDamping=.10; cs.mAngularDamping=.9; cs.mAllowSleeping=false; cs.mMaxLinearVelocity=14; cs.mMaxAngularVelocity=16; cs.mInertiaMultiplier=1.6;
       cs.mCollisionGroup.SetGroupFilter(tabla); cs.mCollisionGroup.SetGroupID(g); cs.mCollisionGroup.SetSubGroupID(i);
@@ -89,9 +91,13 @@ export function crearCaidas(J, T, G) {
         N.set(c,{ p:pos, q }); }
       for (const [c] of jer) { const n=N.get(c); c.position.copy(n.p); c.quaternion.copy(n.q); }
       // mientras se incorpora, algo toca siempre la pista: ni flota ni se hunde
-      { f.root.updateMatrixWorld(true); let y=9; const kk=rag.k; for (const l of f.legs) { for (const z of [-.05,.13]) y=Math.min(y,pt(l.ft,0,0,z).y); y=Math.min(y,pt(l.sh,0,0,0).y-.075*kk); } y=Math.min(y,pt(f.hip,0,0,0).y-.11*kk,pt(f.torso,0,.3,0).y-.13*kk); const b=y<0?-y:-y*(1-w)*Math.min(1,w*4); if (Math.abs(b)>1e-4) { const d=V(0,b/kk,0).applyQuaternion(iq); for (const [c] of jer) c.position.add(d); } } }
+      { f.root.updateMatrixWorld(true); let y=9; const kk=rag.k; for (const l of f.legs) { for (const z of [-.05,.13]) y=Math.min(y,pt(l.ft,0,0,z).y); y=Math.min(y,pt(l.sh,0,0,0).y-.075*kk); } for (const a of f.arms) y=Math.min(y,pt(a.mn,0,-.24,0).y-.045*kk); y=Math.min(y,pt(f.hip,0,0,0).y-.11*kk,pt(f.torso,0,.3,0).y-.13*kk); const b=y<0?-y:-y*(1-w)*Math.min(1,w*4); if (Math.abs(b)>1e-4) { const d=V(0,b/kk,0).applyQuaternion(iq); for (const [c] of jer) c.position.add(d); } } }
     else for (const [c,x] of L) { c.position.copy(x.p); c.quaternion.copy(x.q); }
+    asoma(f,rag);
     return true; }
+  // el stick gira en la mano lo justo para que ni la pala ni el mango queden bajo la pista
+  function asoma(f, rag) { const st=f.stick, mn=f.arms[rag.mano].mn; f.root.updateMatrixWorld(true); const g=agarre(mn,st).w.applyMatrix4(f.rig.matrixWorld), iq=Q().setFromRotationMatrix(new T.Matrix4().extractRotation(f.rig.matrixWorld)); if (g.y<.02) return;
+    for (let n=0;n<4;n++) { let hubo=false; for (const p of [PALA[0],PALA[1],[0,0,0]]) { const P=pt(st,...p), l=P.clone().sub(g), n2=l.length(), y0=.022*rag.k; if (P.y>=y0-.002||n2<.05) continue; const e=Math.asin(clamp((y0-g.y)/n2,-1,1))-Math.asin(clamp(l.y/n2,-1,1)), eje=V().crossVectors(l,V(0,1,0)); if (eje.lengthSq()<1e-8) continue; hubo=true; eje.normalize(); const c=f.rig.worldToLocal(g.clone()), x=f.rig.worldToLocal(g.clone().add(eje)).sub(c).normalize(), sg=f.rig.matrixWorld.determinant()<0?-1:1, q=Q().setFromAxisAngle(x,e*sg); st.position.sub(c).applyQuaternion(q).add(c); st.quaternion.premultiply(q); st.updateMatrixWorld(true); } if (!hubo) break; } }
   const pelvis=rag=>rag.prev[PEL].p.clone().lerp(rag.act[PEL].p,clamp(acc/h,0,1));
   // cómo ha quedado: boca abajo, boca arriba o de lado, y hacia dónde apunta el cuerpo
   function comoQueda(rag) { const q=rag.act[TRO].q, fr=V(0,0,1).applyQuaternion(q), up=V(0,1,0).applyQuaternion(q), pies=rag.act[ESP].p.clone().add(rag.act[ESP+1].p).multiplyScalar(.5), d=rag.act[CAB].p.clone().sub(pies); const h=(x,z)=>Math.atan2(x,z), mira=fr.y>.35?h(-d.x,-d.z):fr.y<-.35?h(d.x,d.z):h(fr.x,fr.z); return { mira, k:fr.y<-.45&&up.y<.75?'bruces':fr.y>.1||up.y>.7?'culo':'lado', y:Math.atan2(d.x,d.z), fr, up }; }
