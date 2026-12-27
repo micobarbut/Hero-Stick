@@ -1,6 +1,6 @@
 # v102 jugadas con compañeros por categoría, pase raso y alto, remate de primera y en el aire; defensas que reculan; rechace de cara a la bola; el portero no estira la pierna del stick
 _ea=open('/home/claude/t/equipo_a.js').read(); _eb=open('/home/claude/t/equipo_b.js').read()
-cam("laboratorio.js?v=101","laboratorio.js?v=114")
+cam("laboratorio.js?v=101","laboratorio.js?v=115")
 cam("function rng(seed){",_ea+"function rng(seed){")
 # niveles por categoría
 cam("fd=!endless&&n===3, pen=!endless&&n===7;","K=endless?'':CAL[c][n], fd=K==='F', pen=K==='P';")
@@ -320,3 +320,15 @@ cam("push(); loadInbox(); requestAnimationFrame(loop);","push(); loadInbox(); no
 cam('<div id="carga" role="status">','<div id="nov" role="dialog" aria-modal="true" tabindex="-1"><div class="ca"><header><h2 id="novT"></h2><button class="ib" id="novX"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button></header><div class="seg tres" id="novS" role="tablist"></div><div id="novC"><div id="novA"></div><div id="novB"></div></div><footer><button class="btn go" id="novOk"></button></footer></div></div>\n<div id="carga" role="status">')
 cam("#carga{position:fixed;",open('/home/claude/t/novedades.css').read()+"#carga{position:fixed;")
 cam("Creations · Beta 0.2</p>","Creations · Beta 0.3</p>")
+
+# 0.3.1: personaje nuevo, el 26, con sus cinco láminas (7, 12, 15, 17 y 23 años)
+_N,_R=_jj.load(open('/home/claude/t/personaje26.json')); _i=s.index('const CAB3=')+11; _D,_f=_jj.JSONDecoder().raw_decode(s[_i:]); _D.update(_N); s=s[:_i]+_jj.dumps(_D,ensure_ascii=False,separators=(',',':'))+s[_i+_f:]
+cam("const RASGOS={","const RASGOS={"+_jj.dumps(_R,separators=(',',':'))[1:-1]+",")
+cam("cabDe=(id,c)=>{ const k=id+EDAD(c);","cabDe=(id,c)=>{ if(c===5&&CAB3[id+'15j']) return id+'15j'; const k=id+EDAD(c);")   # 15j: lámina propia para Juvenil
+cam("Z=x==='n'||parseInt(id)===heroId?1:.5","Z=x==='n'||parseInt(id)===heroId||parseInt(id)===+(heroId+'15')?1:.5")
+cam("LOOKS[1]={id:1,","LOOKS[26]={id:26,n:26,...HC,kit:'#d0391b',short:'#d0391b',sock:'#d0391b',glove:COAL,boot:COAL,pads:COAL,bands:2,skin:'#fdc286',hair:'#3f3338',eye:'#1a1a1a'};\nLOOKS[1]={id:1,")
+cam("CHICOS=[7,14,4,9,11], CHICAS=[107,3,8,10,5], ROSTER=[7,3,14,8,4,10,9,5,11,107]","CHICOS=[7,14,4,9,11,26], CHICAS=[107,3,8,10,5], ROSTER=[7,3,14,8,4,10,9,5,11,107,26]")
+cam("for(const k in LOOKS){ const c=new THREE.Color(LOOKS[k].skin);","FACE[26]=FACE[7];\nfor(const k in LOOKS){ const c=new THREE.Color(LOOKS[k].skin);")
+cam("const STICK={7:0,","const STICK={26:1,7:0,")
+cam("$('team').innerHTML=(sexo?CHICAS:CHICOS)","$('team').style.gridTemplateColumns=`repeat(${(sexo?CHICAS:CHICOS).length},1fr)`, $('team').innerHTML=(sexo?CHICAS:CHICOS)")
+cam("cy=(lid+baj)/2, h=(lid-baj)/2; g.fillStyle=piel; g.beginPath(); g.ellipse(X(s*(ex+.5)),Y(cy),30*3,","cy=(lid+baj)/2, h=(lid-baj)/2; g.fillStyle=piel; g.beginPath(); g.ellipse(X(s*(ex+.5)),Y(cy),(cj[9]||30)*3,")
