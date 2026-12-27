@@ -1,11 +1,11 @@
 // Visual Lab de OkHero!: medir, comparar antes/después y ajustar los gráficos en tiempo real. Solo se carga en la prueba (/next/): la beta pública no lo descarga.
 // Solo dibuja: no lee ni escribe nada de la física, las reglas ni los controles.
 // Fases siguientes: lab.efecto({id, nombre, fase, pon(activo, valor), min, max, paso, valor}) añade su interruptor (y su deslizador) al panel, y entra solo en la comparación A/B.
-const CLAVE = 'okhero-visual-lab-2';
+const CLAVE = 'okhero-visual-lab-3';
 export const PERFILES = {   // HIGH es exactamente lo que lleva hoy el juego
   LOW: { res: 1, sombra: 512 }, MEDIUM: { res: 1.5, sombra: 1024 }, HIGH: { res: 2, sombra: 2048 }, ULTRA: { res: 3, sombra: 4096 } };
 const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };   // el juego antes de la mejora (0.3.10)
-const NUEVO = { ...ORIGINAL, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 } } };   // lo que lleva ahora
+const NUEVO = { ...ORIGINAL, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 }, contacto: { on: true, v: 1 }, suave: { on: true, v: 1 }, focos: { on: true, v: 1 }, momento: { on: true, v: 1 } } };   // lo que lleva ahora
 const media = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))] || 0; };
 
 export function montar(X) {
@@ -28,11 +28,12 @@ export function montar(X) {
   // ---- poner una configuración (A = el juego de hoy, B = la tuya). Devuelve a su sitio todo lo que no toca
   function pon(c, forzar) {
     const k = JSON.stringify(c); if (k === puesto && !forzar) return; puesto = k;
-    sun.castShadow = c.sombras; sun.intensity = c.sol; amb.intensity = c.ambiente;
+    sun.castShadow = c.sombras; X.VG.sol = c.sol; X.VG.amb = c.ambiente;
     for (const m of tinta) m.visible = c.tinta;
     for (const o of gente) o.material.visible = c.publico;
     for (const [o, g] of huecas) { if (c.ligera) { if (o.castShadow) o.geometry = o.userData.g1; else o.visible = false; } else { o.geometry = g; if (!o.castShadow) o.visible = true; } }
     for (const e of efectos) e.pon(!!(c.ef[e.id] && c.ef[e.id].on), c.ef[e.id] ? c.ef[e.id].v : e.valor);
+    X.VG.luz();
   }
   // resolución y tamaño de sombra: son del lienzo entero, así que no cambian a mitad de la pantalla partida
   function calidad() {
@@ -91,5 +92,10 @@ export function montar(X) {
   const lab = { pinta, abre, efecto(e) { efectos.push(e); puesto = null; }, get config() { return B; }, set config(v) { B = Object.assign(copia(NUEVO), v); puesto = null; }, vista(v) { vista = v; linea(); }, info: () => ({ ...info, dpr: dprPuesto, sombra: sun.shadow.mapSize.x }), graba: () => { graba = { t: 0, m: {} }; }, ultimo: null, mideMargen: () => { repite = 1; margen = { f: [], r: [], pausa: X.enPausa() }; X.pausa(true); } };
   lab.efecto({ id: 'sombreado', nombre: 'Sombreado por material', fase: 2, valor: 1, min: 0, max: 2, pon(on, v) { X.VG.s.value = on ? 1 : 0; X.VG.f.value = v; } });
   lab.efecto({ id: 'linea', nombre: 'Contorno variable', fase: 2, valor: 1, min: 0, max: 1.6, pon(on, v) { X.VG.l.value = on ? v : 0; } });
+  const P = X.VG.p.value;
+  lab.efecto({ id: 'contacto', nombre: 'Sombra de contacto', fase: 3, valor: 1, min: 0, max: 1.5, pon(on, v) { X.contacto(on ? v : 0); P.z = on ? v : 0; } });
+  lab.efecto({ id: 'suave', nombre: 'Sombra difusa', fase: 3, valor: 1, min: 0, max: 2, pon(on, v) { P.x = on ? v : 0; } });
+  lab.efecto({ id: 'focos', nombre: 'Focos en la pista', fase: 3, valor: 1, min: 0, max: 2, pon(on, v) { P.y = on ? v : 0; } });
+  lab.efecto({ id: 'momento', nombre: 'Luz del momento', fase: 3, valor: 1, min: 0, max: 1.6, pon(on, v) { X.VG.mom = on ? v : 0; } });
   return lab;
 }
