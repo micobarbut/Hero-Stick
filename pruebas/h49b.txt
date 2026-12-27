@@ -1,6 +1,6 @@
 # v102 jugadas con compañeros por categoría, pase raso y alto, remate de primera y en el aire; defensas que reculan; rechace de cara a la bola; el portero no estira la pierna del stick
 _ea=open('/home/claude/t/equipo_a.js').read(); _eb=open('/home/claude/t/equipo_b.js').read()
-cam("laboratorio.js?v=101","laboratorio.js?v=117")
+cam("laboratorio.js?v=101","laboratorio.js?v=118")
 cam("function rng(seed){",_ea+"function rng(seed){")
 # niveles por categoría
 cam("fd=!endless&&n===3, pen=!endless&&n===7;","K=endless?'':CAL[c][n], fd=K==='F', pen=K==='P';")
@@ -339,3 +339,5 @@ cam("const cabezas=Promise.all([",_F[:_i]+"const cabezas=Promise.all(["); cam("c
 cam("function makeHero(n,cat,team,mz=1){",_F[_i:]+"function makeHero(n,cat,team,mz=1){")
 cam("function gesto(f,x,dt){ if(!f.fm){","function gesto(f,x,dt){ if(f.fiel){ if(!f.gx){ f.gx='n'; f.pt=1+Math.random()*3; } f.pt-=dt; if(f.pt<-.11) f.pt=1.6+Math.random()*3.2; if(f.pt<0&&(x==='n'||x==='pena')) x='ojos'; if(x!==f.gx){ f.gx=x; f.fiel.material=fielMat(f.fid,x); } return; } if(!f.fm){")
 cam("  root.scale.x=mz; scene.add(root); return f;\n}","  fielPon(f,cab); root.scale.x=mz; scene.add(root); return f;\n}")
+# 0.3.4: el portero, también con su lámina
+cam("bake(g,'portero4/'+RK.g+RK.c+B.y+'/'+i+(mz<0?'/z':''),g===k.head)); scene.add(root); return k;","bake(g,'portero4/'+RK.g+RK.c+B.y+'/'+i+(mz<0?'/z':''),g===k.head)); fielPon(k,'1'+EDAD(c0)); scene.add(root); return k;")

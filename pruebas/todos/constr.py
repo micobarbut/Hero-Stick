@@ -1,6 +1,6 @@
 # de las láminas a las cabezas fieles de todos: FIEL (json), h<id>.webp (dibujos), g<id>.webp (cara sin gesto), t<id>.webp (coleta o trenza)
 import json,base64; sys_=__import__('sys'); sys_.path[:0]=['/home/claude/t/fiel']
-from cola import *; from scipy.interpolate import RBFInterpolator
+from cola import *; from portero import medk,cortak,K as KP,AXS; from scipy.interpolate import RBFInterpolator
 import importlib.util
 S=1.6; C=512; N=16; EJE={'n':(22,50),'m':(17,38),'j':(13,33),'a':(13,34)}
 def nitido(A,Z,v,k):
@@ -8,9 +8,14 @@ def nitido(A,Z,v,k):
     r=max(2,int(round(Z*.75))); B=cv2.GaussianBlur(A,(0,0),Z*.22).astype(np.float32); kk=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1)); L=cv2.cvtColor(np.clip(B,0,255).astype(np.uint8),cv2.COLOR_BGR2LAB).astype(np.float32); l=L[...,0]; er=cv2.erode(l,kk); di=cv2.dilate(l,kk); q=np.clip((l-er)/np.maximum(di-er,1),0,1); s=np.clip((q-.24)/.52,0,1); s=s*s*(3-2*s); w=np.clip((di-er-26)/40,0,1)*.85; L[...,0]=l*(1-w)+(er+(di-er)*s)*w; return cv2.cvtColor(np.clip(L,0,255).astype(np.uint8),cv2.COLOR_LAB2BGR)
 class Vista:
     def __init__(s,id,v,ref=None):
-        d=med(id); s.id,s.v=id,v; i=int(id[:-1]); e=id[-1]; A,L,m0,X,Y,Z,kk,o=corta(id,v); m,c=cabeza(id,v); s.o=o; m=limpia(m,d,v,i,X,Y,Z,kk,o); m=junta(m,d,v,Y,Z,kk); A=castano(A,m0,o,L) if i==11 else A; A=nitido(A,Z,v,kk); s.A,s.m,s.X,s.Y,s.Z=A,m,X,Y,Z; F=d['F']; ey=(F[0][1]+F[1][1])/2; k=93/(F[4][1]-ey)
+        i=int(id[:-1]); d=medk(id) if i==1 else med(id); s.id,s.v=id,v; e=id[-1]
+        if i==1: A,L,m,X,Y,Z,kk,o=cortak(id,v); m0,c=m,None; s.o=o
+        else: A,L,m0,X,Y,Z,kk,o=corta(id,v); m,c=cabeza(id,v); s.o=o; m=limpia(m,d,v,i,X,Y,Z,kk,o); m=junta(m,d,v,Y,Z,kk)
+        A=castano(A,m0,o,L) if i==11 else A; A=nitido(A,Z,v,kk); s.A,s.m,s.X,s.Y,s.Z=A,m,X,Y,Z; F=d['F']; ey=(F[0][1]+F[1][1])/2; k=93/(F[4][1]-ey)
         ys=np.where(m.sum(1)>Z*2.2)[0]; s.top=Y[ys[0],0]; s.bot=Y[ys[-1],0]
-        if v=='F': s.k=k; s.y0=ey; s.H=F[4][1]-s.top; s.x0=F[4][0]
+        if i==1:   # el casco: coronilla a +157 mm y el eje en el centro de la cabeza
+            D=KP[e]; s.k=kk; co=D[v]['co'] if v!='B' else D['B']; s.y0=co[1]+157/kk; s.H=0; zc=(D['S']['ch'][0]-AXS[e])*d['k']['S']; s.x0={'F':D['F']['ch'][0],'S':AXS[e],'Q':D['Q']['ch'][0]-zc*.707/kk,'B':D['B'][0]}[v]
+        elif v=='F': s.k=k; s.y0=ey; s.H=F[4][1]-s.top; s.x0=F[4][0]
         elif v=='B': s.k=k*(1 if 0 else 1); s.y0=s.top+(ref.y0-ref.top) if i!=10 else d['B'][1]; s.x0=d['B'][0]
         else:
             ch=d[v][4][1]; eq=(d[v][0][1]+d[v][1][1])/2; w=0 if i in (10,) else .6; ka=93/(ch-eq); kb=k*ref.H/(ch-s.top); s.k=w*kb+(1-w)*ka; s.y0=ch-93/s.k; s.x0=d[v][5][0]+EJE[e][v=='Q']/s.k; s.inf=(round(ka,3),round(kb,3))
@@ -18,7 +23,7 @@ class Vista:
         s.col,s.sd=s.mapa(m,s.cx,s.cy); s.cel=c
         if c is not None and c.any():
             ys,xs=np.where(c); s.tcx=((X[0,xs.min()]+X[0,xs.max()])/2-s.ax)*s.k; s.tcy=(s.y0-(Y[ys.min(),0]+Y[ys.max(),0])/2)*s.k; s.tan=((X[0,xs.max()]-X[0,xs.min()])*s.k,(Y[ys.max(),0]-Y[ys.min(),0])*s.k); s.tcol,s.tsd=s.mapa(c,s.tcx,s.tcy,St)
-        if v!='B':   # donde el recorte dejó piel sin contorno, se repone la línea
+        if v!='B' and i!=1:   # donde el recorte dejó piel sin contorno, se repone la línea
             lb=lab(s.col); W=s.cy-(np.arange(C)+.5-C/2)[:,None]/S; pi=o['piel']; pl=np.linalg.norm((lb-pi)*[.55,1.2,1.2],axis=-1)<26; ed=pl&(s.sd>1.2)&(s.sd<3.4); cerca_=cv2.GaussianBlur(ed.astype(np.float32),(0,0),2.2); den=cv2.GaussianBlur(((s.sd>1.2)&(s.sd<3.4)).astype(np.float32),(0,0),2.2); w=np.clip((cerca_/np.maximum(den,1e-3)-.35)/.3,0,1)*np.clip((3.1-s.sd)/.8,0,1)*np.clip((-(52 if v!='F' else 30)-W)/12,0,1); s.col=(s.col*(1-w[...,None])+np.array([22,15,19.])*w[...,None]).astype(np.uint8)
         g=nd.binary_opening(np.pad(s.sd>0,20),structure=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(35,35)).astype(bool))[20:-20,20:-20]; s.masa=nd.distance_transform_edt(g)/S; s.g=g
     def mapa(s,m,cx,cy,E=S):
@@ -50,7 +55,19 @@ def castano(A,m,o,L):   # el 11 lleva el pelo castaño en el juego, para no conf
 CAS=(0,11,17)
 def esp(p): return (-p[0],p[1])
 RAY=[np.radians(a) for a in (188,165,140,115,90,65,40,15,-8)]
+def puntos_casco(id,VI):
+    D=KP[id[-1]]; F,Q,Sx,B=[VI[v] for v in 'FQSB']; o={}; f=lambda n:F.mm(D['F'][n]); q=lambda n:Q.mm(D['Q'][n]); z=lambda n:Sx.mm(D['S'][n])
+    def sil(P,Va,Vb,ma=1,mb=1):
+        ca,cb=(Va.cx,35),(Vb.cx,35)
+        for a in RAY+[np.radians(-35),np.radians(215)]:
+            pa=Va.rayo(*ca,a if ma>0 else np.pi-a); pb=Vb.rayo(*cb,a if mb>0 else np.pi-a); P.append((pa if ma>0 else esp(pa),pb if mb>0 else esp(pb)))
+    P=[]; sil(P,F,Q); P+=[(f(a),q(b)) for a,b in (('TL','tn'),('TR','tf'),('BL','bn'),('e1','e1'),('e2','e2'),('bo','bo'),('ja','ja'),('ch','ch'),('co','co'))]; o['FQ']=P
+    P=[]; sil(P,F,Q,-1,1); P+=[(esp(f(a)),q(b)) for a,b in (('TR','tn'),('TL','tf'),('BR','bn'),('e2','e1'),('e1','e2'),('bo','bo'),('ja','ja'),('ch','ch'),('co','co'))]; o['GQ']=P
+    P=[]; sil(P,Q,Sx); P+=[(q(a),z(b)) for a,b in (('tn','tb'),('tf','tf'),('bn','bb'),('e1','e'),('bo','bo'),('ja','ja'),('ch','ch'),('co','co'))]; o['QS']=P
+    for n,mb in (('SB',1),('SC',-1)): P=[]; sil(P,Sx,B,1,mb); o[n]=P
+    return o
 def puntos(id,VI):
+    if int(id[:-1])==1: return puntos_casco(id,VI)
     d=med(id); i=int(id[:-1]); F,Q,Sx,B=[VI[v] for v in 'FQSB']; L=lambda V,j:V.mm(d[V.v][j]); o={}; P=[]; ad=lambda a,b:P.append((a,b)); mel=i in (107,5)
     def sil(Va,Vb,ma=1,mb=1,rr=RAY):   # silueta con silueta
         ca,cb=Va.craneo(),Vb.craneo()
@@ -85,9 +102,9 @@ r1=lambda L:[round(float(q),1) for q in L]
 def macizo(z):   # pelo de verdad: masas, no bordes sueltos
     g=nd.binary_opening(z,structure=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)).astype(bool)); l,n=nd.label(g); b=np.bincount(l.ravel(),minlength=n+1); b[0]=0; return nd.binary_dilation(b[l]>90,iterations=1)
 def rasgos(V,id):   # ojos, boca y cejas en el dibujo ya colocado
-    d=med(id); v=V.v; nin=id[-1]=='n'; i=int(id[:-1]); lb=lab(V.col); yy,xx=np.mgrid[0:C,0:C]; U=(xx+.5-C/2)/S+V.cx; W=V.cy-(yy+.5-C/2)/S; pi=V.o['piel']; pe=V.o['pelo']; ch=np.hypot(lb[...,1]-128,lb[...,2]-128); hue=np.degrees(np.arctan2(lb[...,2]-128,lb[...,1]-128)); it=lambda t:max(1,int(round(t*S)))
+    i=int(id[:-1]); d=medk(id) if i==1 else med(id); v=V.v; nin=id[-1]=='n'; lb=lab(V.col); yy,xx=np.mgrid[0:C,0:C]; U=(xx+.5-C/2)/S+V.cx; W=V.cy-(yy+.5-C/2)/S; pi=V.o['piel']; pe=V.o['pelo']; ch=np.hypot(lb[...,1]-128,lb[...,2]-128); hue=np.degrees(np.arctan2(lb[...,2]-128,lb[...,1]-128)); it=lambda t:max(1,int(round(t*S)))
     P=[V.mm(p) for p in d[v]]; ds=np.min([np.linalg.norm((lb-pi*[a,b,b])*[.7,1.2,1.2],axis=-1) for a,b in ((1,1),(1.04,.99),(.9,1.03))],0); piel=(ds<15); no=~piel&(V.sd>1.2); dent=V.sd>1.2
-    osc=i in (7,9,11,107,3,5)
+    osc=i in (1,7,9,11,107,3,5)
     dpe=(lb[...,0]<pe[0]*1.5+16)&(ch<26) if osc else (np.linalg.norm((lb-pe)*[.35,1.2,1.2],axis=-1)<24)&(lb[...,0]>35)
     ojos=[(P[0],1)] if v=='S' else [(P[0],1),(P[1],1)]; dz=np.zeros((C,C),bool); rx=(21 if nin else 18.5); ry=(17 if nin else 11.5)
     core=np.zeros((C,C),bool)
@@ -100,12 +117,12 @@ def rasgos(V,id):   # ojos, boca y cejas en el dibujo ya colocado
         # la ceja, si toca el ojo por arriba, se corta: solo hasta el borde superior del párpado
         a,b=np.where(w); X_,Y_=U[a,b],W[a,b]; x0,x1=np.percentile(X_,1),np.percentile(X_,99); y0,y1=np.percentile(Y_,2),np.percentile(Y_,98); oj.append([(x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2]); mo|=w
     ce=np.zeros((C,C),bool); cj=[]
-    if v!='S':   # cejas: el trazo recto y oscuro que mejor encaja encima de cada ojo
+    if v!='S' or id[-1] in 'nm':   # cejas: el trazo recto y oscuro que mejor encaja encima de cada ojo
         D=np.clip((min(95,pe[0]*(1.35 if osc else .95))-lb[...,0])/18,0,1).astype(np.float32); D=np.where(nd.binary_dilation(mo,iterations=2),.35*D,D); B_=cv2.GaussianBlur(D,(0,0),1.1); cl=((lb[...,0]>150)).astype(np.float32); cl=cv2.GaussianBlur(cl,(0,0),1.2)
         def ver(M,x,y): return cv2.remap(M,((x-V.cx)*S+C/2).astype(np.float32),((V.cy-y)*S+C/2).astype(np.float32),cv2.INTER_LINEAR,borderValue=0)
         for j,(o_,(p,_)) in enumerate(zip(oj,ojos)):
             sg=1 if j==0 else -1; rxx=max(o_[2],10); top=o_[1]+o_[3]; xi=o_[0]+sg*np.linspace(.35,1.35,9)*rxx; xo=o_[0]-sg*np.linspace(.55,1.6,9)*rxx; yi=top+np.linspace(-5,13,13); yo=top+np.linspace(-1,24,16)
-            G=np.array(np.meshgrid(xi,yi,xo,yo,indexing='ij')).reshape(4,-1).T; G=G[(G[:,3]>G[:,1]-3)&(G[:,3]-G[:,1]<22)]; t=np.linspace(.04,.9,15)[None]; x=G[:,:1]+(G[:,2:3]-G[:,:1])*t; al_=.6*4*t*(1-t)*2.2; y=G[:,1:2]+(G[:,3:4]-G[:,1:2])*t+al_
+            G=np.array(np.meshgrid(xi,yi,xo,yo,indexing='ij')).reshape(4,-1).T; G=G[(G[:,3]>G[:,1]+(3.5 if j==0 else 2))&(G[:,3]-G[:,1]<22)]; t=np.linspace(.04,.9,15)[None]; x=G[:,:1]+(G[:,2:3]-G[:,:1])*t; al_=.6*4*t*(1-t)*2.2; y=G[:,1:2]+(G[:,3:4]-G[:,1:2])*t+al_
             m0=ver(B_,x,y); ab=ver(cl,x,y-4.6); ar=ver(cl,x,y+4.8); sc=m0.mean(1)+.25*m0.min(1)+.38*ab.mean(1)+.3*ar.mean(1)+.0035*np.abs(G[:,0]-G[:,2]); q=G[sc.argmax()]; cj.append([[q[0],q[1]],[q[2],q[3]],3.6,float(sc.max())])
             L_=np.hypot(q[2]-q[0],q[3]-q[1]); ux,uy=(q[2]-q[0])/L_,(q[3]-q[1])/L_; tt=(U-q[0])*ux+(W-q[1])*uy; dd=np.abs((U-q[0])*-uy+(W-q[1])*ux-np.sign(ux)*.6*4*np.clip(tt/L_,0,1)*(1-np.clip(tt/L_,0,1))*2.2); w=(tt>-10)&(tt<L_+6)&(dd<np.where(tt<L_*.5,5.4,4.2))&(ds>11)&(V.sd>1.2)&(lb[...,0]<(min(46,pe[0]*.86) if osc else pe[0]*.86))&~mo; q_=nd.label(w); q__=np.bincount(q_[0].ravel()); q__[0]=0; w&=np.isin(q_[0],np.where(q__>8)[0]); ce|=nd.binary_closing(w,iterations=2); ar_=w.sum()/S/S; cj[-1][2]=float(np.clip(ar_/L_*1.35,2.6,5.6)) 
         cj=[c[:3] for c in cj]
@@ -124,16 +141,23 @@ def hace(id):
         va,vb=[VI[{'G':'F','C':'B'}.get(q,q)] for q in ANG[n[:2]]]; sa,sb=[-1 if q in 'GC' else 1 for q in ANG[n[:2]]]; out['par'][n]=malla(P,caja(va.sd,va.cx,va.cy,sa),caja(vb.sd,vb.cx,vb.cy,sb),va.hondo,vb.hondo,sa,sb,afin=n[:2]=='GQ')
     pe=F.o['pelo'].copy(); hexa=lambda L:'#%02x%02x%02x'%tuple(int(w) for w in cv2.cvtColor(np.uint8([[np.clip(L,0,255)]]),cv2.COLOR_LAB2RGB)[0,0]); pc=pe*[.6,1,1]
     if i==11: pc=np.array([30,136,140.])
-    out['cc']=hexa(pc); out['e']=20; out.update(oj={},bo={},pi={},ce={},op={},bp={},cp={}); Pa=np.zeros((2*C,2*C,4),np.uint8); Rs={}
+    out['cc']=hexa(pc); out['e']=20; out.update(oj={},bo={},pi={},ce={},op={},bp={},cp={}); Pa=np.zeros((2*C,2*C,4),np.uint8); Rs={}; Bz=np.zeros((2*C,2*C,4),np.uint8)
     def cont(z,V): cc=cv2.findContours(z.astype(np.uint8)*255,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0]; return [[r1(((q_[0][0]+.5-C/2)/S+V.cx,V.cy-(q_[0][1]+.5-C/2)/S)) for q_ in cv2.approxPolyDP(c_,1.2,True)] for c_ in cc if cv2.contourArea(c_)>30]
     for q,v in enumerate('FQS'):
         V=VI[v]; R=Rs[v]=rasgos(V,id); y,x=(q//2)*C,(q%2)*C; out['oj'][v]=[r1(a) for a in R['oj']]; out['bo'][v]=r1(R['bo']); el=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)).astype(bool); duro=R['hin']; ce0=nd.binary_dilation(R['ce'],iterations=2); oj=nd.binary_dilation(R['mo'],structure=el)&~duro&~ce0; ce=nd.binary_dilation(R['ce'],structure=el)&~oj&~duro; bo=R['mb']
         col=V.col.astype(np.float32); qui=oj|ce|bo; sk=R['piel']&~nd.binary_dilation(qui,iterations=3); sk=nd.binary_erosion(sk,iterations=1); out['pi'][v]=hexa(V.o['piel']); sk=sk.astype(np.float32); num=np.zeros_like(col); den=np.zeros((C,C),np.float32)
         for sg,w in ((7,1.),(16,.02),(40,.0004)): num+=w*cv2.GaussianBlur(col*sk[...,None],(0,0),sg); den+=w*cv2.GaussianBlur(sk,(0,0),sg)
         re=num/np.maximum(den,1e-7)[...,None]; al=cv2.GaussianBlur(qui.astype(np.float32)*255,(0,0),1.1); Pa[y:y+C,x:x+C,:3]=np.clip(re,0,255)[...,::-1]; Pa[y:y+C,x:x+C,3]=np.where(V.sd>.8,al,0)
-        gd=lambda z:nd.binary_dilation(z,iterations=3); out['op'][v]=cont(nd.binary_dilation(oj,iterations=2)&~nd.binary_erosion(ce0,iterations=1),V); out['bp'][v]=cont(gd(bo),V); out['cp'][v]=cont(gd(ce),V) if v!='S' else []
-        if v!='S': out['ce'][v]=[[r1(a),r1(b),round(float(g),1)] for a,b,g in R['cj']]
+        gd=lambda z:nd.binary_dilation(z,iterations=3); out['op'][v]=cont(nd.binary_dilation(oj,iterations=2)&~nd.binary_erosion(ce0,iterations=1),V); out['bp'][v]=cont(gd(bo),V); out['cp'][v]=cont(gd(ce),V) if v!='S' or id[-1] in 'nm' else []
+        if v!='S' or id[-1] in 'nm': out['ce'][v]=[[r1(a),r1(b),round(float(g),1)] for a,b,g in R['cj']]
+        if i==1:   # la rejilla y el forro van por delante de los gestos
+            lb=lab(V.col); ds=np.min([np.linalg.norm((lb-V.o['piel']*[a_,b_,b_])*[.7,1.1,1.1],axis=-1) for a_,b_ in ((1,1),(1.04,.99),(.86,1.04))],0); rs=nd.binary_dilation(oj|ce|bo,iterations=1); ch=np.hypot(lb[...,1]-128,lb[...,2]-128); el_=np.zeros((C,C),bool)
+            for a_ in R['oj']: el_|=((R['U']-a_[0])/(a_[2]*1.05))**2+((R['W']-a_[1])/(a_[3]*1.05))**2<1
+            bar=(lb[...,0]>140)&(ch<13)&~el_&(V.sd>1); bar=nd.binary_opening(bar,iterations=1); bar=nd.binary_dilation(bar,iterations=2); e2=np.zeros((C,C),bool)
+            for a_ in R['oj']: e2|=((R['U']-a_[0])/(a_[2]*1.18+4))**2+((R['W']-a_[1])/(a_[3]*1.2+2))**2<1
+            reja=(bar|((ds>22)&~rs&~e2))&(V.sd>.5); reja&=nd.binary_dilation(oj|ce|bo,iterations=60); Bz[y:y+C,x:x+C,:3]=V.col[...,::-1]; Bz[y:y+C,x:x+C,3]=np.clip(cv2.GaussianBlur(reja.astype(np.float32)*255,(0,0),.7),0,255)
     Tt=None
+    if i==1: Tt=Bz; out['ez']=0; out['reja']=1
     if i in COLA: Tt=trenza(id,VI,out)
     return out,At,VI,Pa,Rs,Tt
 def trenza(id,VI,out):   # lo que cuelga va en su propia capa, detrás de la cabeza, y se balancea
@@ -157,7 +181,7 @@ if __name__=='__main__':
     D='/home/claude/t/todos/out/'; __import__('os').makedirs(D,exist_ok=True)
     def uno(id):
         d,A,V,Pa,Rs,Tt=hace(id); Image.fromarray(A).save(D+f'h{id}.webp',quality=88,method=6,exact=True,alpha_quality=92); Image.fromarray(Pa).save(D+f'g{id}.webp',quality=86,method=6,exact=False)
-        if Tt is not None: Image.fromarray(Tt).save(D+f't{id}.webp',quality=86,method=6,exact=True,alpha_quality=92)
+        if Tt is not None: Image.fromarray(Tt).save(D+f't{id}.webp',quality=86,method=6,exact=int(id[:-1])!=1,alpha_quality=92)
         json.dump(d,open(D+id+'.json','w'),separators=(',',':'),default=float); fs=[]
         for q,v in enumerate('FQS'):   # revisión: rasgos hallados
             y,x=(q//2)*C,(q%2)*C; z=A[y:y+C,x:x+C,:3].copy(); z[A[y:y+C,x:x+C,3]<128]=(60,150,90); p=Pa[y:y+C,x:x+C]; al=p[...,3:]/255.; w=(z*(1-al)+p[...,:3]*al).astype(np.uint8).copy(); T=lambda P_:tuple(int(round(t)) for t in ((P_[0]-V[v].cx)*S+C/2,(V[v].cy-P_[1])*S+C/2))

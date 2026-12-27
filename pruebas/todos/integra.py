@@ -1,7 +1,7 @@
 # junta los datos de todas las cabezas en cab/fiel.json y copia los dibujos
 import json,glob,os,shutil
 D='/home/claude/t/todos/out/'; C='/home/claude/hero-stick/next/cab/'; J=json.load(open('/home/claude/t/fiel/fiel26.json')); 
-for i in (7,14,4,9,11,107,3,8,10,5):
+for i in (1,7,14,4,9,11,107,3,8,10,5):
     for e in 'nmja':
         k=f'{i}{e}'; J[k]=json.load(open(D+k+'.json'))
         for p in 'hgt':
