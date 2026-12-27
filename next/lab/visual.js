@@ -1,0 +1,93 @@
+// Visual Lab de OkHero!: medir, comparar antes/después y ajustar los gráficos en tiempo real. Solo se carga en la prueba (/next/): la beta pública no lo descarga.
+// Solo dibuja: no lee ni escribe nada de la física, las reglas ni los controles.
+// Fases siguientes: lab.efecto({id, nombre, fase, pon(activo, valor), min, max, paso, valor}) añade su interruptor (y su deslizador) al panel, y entra solo en la comparación A/B.
+const CLAVE = 'okhero-visual-lab';
+export const PERFILES = {   // HIGH es exactamente lo que lleva hoy el juego
+  LOW: { res: 1, sombra: 512 }, MEDIUM: { res: 1.5, sombra: 1024 }, HIGH: { res: 2, sombra: 2048 }, ULTRA: { res: 3, sombra: 4096 } };
+const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };
+const media = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))] || 0; };
+
+export function montar(X) {
+  const { THREE, renderer, scene, camera, sun, almacen } = X, amb = scene.children.find(o => o.isAmbientLight), copia = o => JSON.parse(JSON.stringify(o));
+  let B = copia(ORIGINAL), puesto = null, vista = 'B', corte = .5, dprPuesto = 0, bajada = 0, efectos = [], t0 = 0, dts = [], cpu = [], gpuL = [], graba = null, margen = null, n = 0, info = {}, repite = 1, hijos = '';
+  try { const g = JSON.parse(almacen.getItem(CLAVE)); if (g) B = Object.assign(copia(ORIGINAL), g); } catch (e) {}
+  const guarda = () => { try { almacen.setItem(CLAVE, JSON.stringify(B)); } catch (e) {} };
+  renderer.info.autoReset = false;
+
+  // ---- qué hay en la escena: se busca cada medio segundo, porque los jugadores se crean en cada jugada
+  const tinta = new Set(), gente = new Set(), huecas = new Map(), bolas = new Map();
+  function busca() {
+    scene.traverse(o => { if (!o.isMesh) return; const m = [].concat(o.material)[0];
+      if (m.side === THREE.BackSide && !m.map && o.geometry.type !== 'SphereGeometry') tinta.add(m);
+      if (o.geometry.isInstancedBufferGeometry) gente.add(o);
+      if (m.colorWrite === false && !huecas.has(o)) huecas.set(o, o.geometry); });
+    for (const o of huecas.keys()) { let r = o; while (r.parent) r = r.parent; if (r !== scene) huecas.delete(o); }
+  }
+  const bola = g => { let b = bolas.get(g); if (!b) { g.boundingBox || g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), s = g.boundingBox.getSize(new THREE.Vector3()); b = new THREE.SphereGeometry(.5, 14, 10); b.scale(s.x, s.y, s.z); b.translate(c.x, c.y, c.z); bolas.set(g, b); } return b; };
+
+  // ---- poner una configuración (A = el juego de hoy, B = la tuya). Devuelve a su sitio todo lo que no toca
+  function pon(c, forzar) {
+    const k = JSON.stringify(c); if (k === puesto && !forzar) return; puesto = k;
+    sun.castShadow = c.sombras; sun.intensity = c.sol; amb.intensity = c.ambiente;
+    for (const m of tinta) m.visible = c.tinta;
+    for (const o of gente) o.material.visible = c.publico;
+    for (const [o, g] of huecas) { if (c.ligera) { if (o.castShadow) o.geometry = bola(g); else o.visible = false; } else { o.geometry = g; if (!o.castShadow) o.visible = true; } }
+    for (const e of efectos) e.pon(!!(c.ef[e.id] && c.ef[e.id].on), c.ef[e.id] ? c.ef[e.id].v : e.valor);
+  }
+  // resolución y tamaño de sombra: son del lienzo entero, así que no cambian a mitad de la pantalla partida
+  function calidad() {
+    const p = PERFILES[vista === 'A' ? 'HIGH' : B.perfil], d = Math.max(.75, Math.min(devicePixelRatio || 1, p.res) * (vista === 'A' ? 1 : 1 - bajada));
+    if (Math.abs(d - dprPuesto) > .01) { dprPuesto = d; renderer.setPixelRatio(d); }
+    const s = Math.min(p.sombra, renderer.capabilities.maxTextureSize); if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  }
+
+  // ---- dibujar: sustituye a renderer.render(scene, camera) en el bucle del juego
+  function pinta(t, dt) {
+    const h = scene.children, k = h.length + (h.length ? h[h.length - 1].uuid : ''); if (n++ % 30 === 0 || k !== hijos) { hijos = k; busca(); puesto = null; }
+    calidad(); renderer.info.reset(); const c0 = performance.now();
+    if (vista === '2') { const w = innerWidth, el = renderer.domElement, W = el.clientWidth, H = el.clientHeight, x = Math.round(W * corte); renderer.setScissorTest(true);
+      renderer.setScissor(0, 0, x, H); pon(ORIGINAL); renderer.render(scene, camera); renderer.setScissor(x, 0, W - x, H); pon(B); renderer.render(scene, camera); renderer.setScissorTest(false); }
+    else { pon(vista === 'A' ? ORIGINAL : B); for (let i = 0; i < repite; i++) renderer.render(scene, camera); }
+    const c1 = performance.now(); info = { ll: renderer.info.render.calls, tri: renderer.info.render.triangles };
+    if (t0) { const f = t - t0; if (f < 250) { dts.push(f); cpu.push(c1 - c0); if (dts.length > 120) { dts.shift(); cpu.shift(); } if (graba && !X.enPausa()) anota(f, c1 - c0); if (margen) prueba(f); } } t0 = t;
+    if (B.auto && vista !== 'A' && !margen && n % 90 === 0 && dts.length > 60) { const p = pct(dts, .9); if (p > 21 && bajada < .5) bajada += .1; else if (p < 17.5 && bajada > 0 && n % 900 === 0) bajada = Math.max(0, bajada - .1); } else if (!B.auto) bajada = 0;
+    if (n % 20 === 0) refresca();
+  }
+
+  // ---- medir en el móvil de verdad
+  const aparato = () => { let g = ''; try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); g = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) {} return { navegador: navigator.userAgent, grafica: g, pantalla: innerWidth + 'x' + innerHeight, densidad: devicePixelRatio, webgl2: renderer.capabilities.isWebGL2, webgpu: !!navigator.gpu }; };
+  function anota(f, c) { const m = X.mode(), q = graba.m[m] || (graba.m[m] = { f: [], c: [], ll: 0, tri: 0 }); q.f.push(f); q.c.push(c); q.ll = Math.max(q.ll, info.ll); q.tri = Math.max(q.tri, info.tri); graba.t += f; if (graba.t > 30000) { const R = informe(graba.m); graba = null; muestra(R); } }
+  const NOM = { menu: 'menú', ready: 'salida', run: 'carrera', duel: 'uno contra uno', play: 'jugada', ended: 'final' };
+  const informe = M => { const o = { version: X.version, perfil: B.perfil, ajustes: copia(B), ...aparato(), resolucion: renderer.domElement.width + 'x' + renderer.domElement.height, partes: {} }; for (const m in M) { const q = M[m]; if (q.f.length > 20) o.partes[NOM[m] || m] = { fotogramas: q.f.length, fps: +(1000 / media(q.f)).toFixed(1), peor5: +(1000 / pct(q.f, .95)).toFixed(1), tirones: q.f.filter(f => f > 34).length, cpuDibujo: +media(q.c).toFixed(1), llamadas: q.ll, triangulos: q.tri }; } return o; };
+  // margen: dibuja la misma escena 1, 2, 3... veces por fotograma hasta que deja de llegar. Dice cuánto efecto nuevo cabe
+  function prueba(f) { const M = margen; M.f.push(f); if (M.f.length < 45) return; const v = pct(M.f.slice(10), .5); M.r.push([repite, +(1000 / v).toFixed(1)]); M.f = []; if (!M.base) M.base = v; if (v > M.base * 1.25 || repite >= 12) { const R = { version: X.version, margen: repite >= 12 && v <= M.base * 1.25 ? '12 o más' : repite - 1, detalle: M.r, parte: NOM[X.mode()] || X.mode(), ...aparato(), resolucion: renderer.domElement.width + 'x' + renderer.domElement.height }; X.pausa(margen.pausa); margen = null; repite = 1; muestra(R); } else repite++; }
+
+  // ---- panel
+  const css = document.createElement('style'); css.textContent = `#vl{position:fixed;left:8px;right:8px;bottom:8px;max-width:430px;max-height:56vh;overflow:auto;z-index:9999;background:#14211bf2;color:#f4efdc;font:500 13px/1.35 Kanit,system-ui,sans-serif;border-radius:12px;padding:10px 12px;display:none;-webkit-user-select:text;user-select:text}#vl.ver{display:block}#vl h4{margin:10px 0 5px;font:800 13px Kanit,system-ui;color:#f3a45e}#vl .f{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}#vl button{font:600 13px Kanit,system-ui;color:#f4efdc;background:#2c4438;border:0;border-radius:8px;padding:9px 11px;min-height:38px}#vl button.on{background:#f3701e;color:#17130e}#vl label{display:grid;grid-template-columns:96px 1fr 42px;gap:8px;align-items:center;width:100%}#vl input[type=range]{width:100%}#vl .n{font-variant-numeric:tabular-nums}#vl textarea{width:100%;height:120px;background:#0d1612;color:#f4efdc;border:0;border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,monospace;box-sizing:border-box}#vlb{position:fixed;right:8px;top:44%;z-index:9998;display:none;font:800 13px Kanit,system-ui;background:#f3701e;color:#17130e;border:0;border-radius:10px;padding:10px 12px}#vlb.ver{display:block}#vlc{position:fixed;top:0;bottom:0;width:3px;background:#f3701e;z-index:9997;display:none;pointer-events:none}#vlc::before{content:"ANTES";position:absolute;right:8px;top:64px;color:#fff;font:800 12px Kanit;text-shadow:0 0 4px #000}#vlc::after{content:"AHORA";position:absolute;left:10px;top:64px;color:#fff;font:800 12px Kanit;text-shadow:0 0 4px #000}`; document.head.append(css);
+  const el = document.createElement('div'); el.id = 'vl'; const bt = document.createElement('button'); bt.id = 'vlb'; bt.textContent = 'Lab'; const ln = document.createElement('div'); ln.id = 'vlc'; document.body.append(el, bt, ln);
+  const boton = (k, v, txt, on) => `<button data-k="${k}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${txt}</button>`, desliza = (k, txt, v, a, b, s) => `<label><span>${txt}</span><input type="range" data-r="${k}" min="${a}" max="${b}" step="${s}" value="${v}" aria-label="${txt}"><span class="n">${(+v).toFixed(2)}</span></label>`;
+  function dibujaPanel() {
+    el.innerHTML = `<div class="f" style="justify-content:space-between;margin-top:0"><b style="font-size:15px">Visual Lab</b>${boton('cierra', 1, 'Ocultar')}</div><div class="n" id="vln"></div>
+    <h4>Comparar</h4><div class="f">${boton('vista', 'A', 'Antes', vista === 'A')}${boton('vista', '2', 'Pantalla partida', vista === '2')}${boton('vista', 'B', 'Ahora', vista === 'B')}</div>${vista === '2' ? desliza('corte', 'Corte', corte, .1, .9, .01) : ''}
+    <h4>Perfil gráfico</h4><div class="f">${Object.keys(PERFILES).map(p => boton('perfil', p, p, B.perfil === p)).join('')}${boton('auto', 1, 'Automático', B.auto)}</div>
+    <h4>Elementos</h4><div class="f">${boton('sombras', 1, 'Sombras', B.sombras)}${boton('tinta', 1, 'Contornos', B.tinta)}${boton('publico', 1, 'Público', B.publico)}${boton('ligera', 1, 'Quitar cabezas ocultas', B.ligera)}</div>
+    ${efectos.length ? '<h4>Efectos nuevos</h4><div class="f">' + efectos.map(e => boton('ef', e.id, e.nombre, B.ef[e.id] && B.ef[e.id].on)).join('') + '</div>' + efectos.filter(e => e.max !== undefined).map(e => desliza('ef:' + e.id, e.nombre, B.ef[e.id] ? B.ef[e.id].v : e.valor, e.min, e.max, e.paso || .01)).join('') : ''}
+    <h4>Luz</h4>${desliza('sol', 'Foco', B.sol, 0, 1.2, .01)}${desliza('ambiente', 'Ambiente', B.ambiente, 0, 1.2, .01)}
+    <h4>Medir en este aparato</h4><div class="f">${boton('graba', 1, 'Grabar 30 s jugando')}${boton('margen', 1, 'Medir margen')}${boton('copia0', 1, 'Volver al original')}</div><div id="vlr"></div>`; refresca();
+  }
+  function refresca() { const v = document.getElementById('vln'); if (!v || !el.classList.contains('ver')) return; const f = media(dts); v.textContent = `${f ? (1000 / f).toFixed(0) : '–'} FPS · peor 5 % ${dts.length ? (1000 / pct(dts, .95)).toFixed(0) : '–'} · dibujo ${media(cpu).toFixed(1)} ms · ${info.ll} llamadas · ${Math.round(info.tri / 1000)} mil triángulos · ${renderer.domElement.width}x${renderer.domElement.height}` + (graba ? ` · grabando ${Math.round(graba.t / 1000)} de 30 s` : margen ? ` · probando x${repite}` : '') + (bajada ? ` · resolución −${Math.round(bajada * 100)} %` : ''); }
+  function muestra(R) { abre(); const r = document.getElementById('vlr'), t = JSON.stringify(R, null, 1); r.innerHTML = '<textarea readonly aria-label="Resultado"></textarea><div class="f"><button data-k="copia" data-v="1">Copiar resultado</button></div>'; r.firstChild.value = t; lab.ultimo = R; }
+  const linea = () => { ln.style.display = vista === '2' ? 'block' : 'none'; ln.style.left = 'calc(' + corte * 100 + '% - 1px)'; };
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { k, v } = b.dataset;
+    if (k === 'cierra') return el.classList.remove('ver');
+    if (k === 'copia') { const a = el.querySelector('textarea'); a.select(); const ok = () => { b.textContent = 'Copiado'; }; navigator.clipboard ? navigator.clipboard.writeText(a.value).then(ok, () => document.execCommand('copy') && ok()) : document.execCommand('copy') && ok(); return; }
+    if (k === 'vista') vista = v; else if (k === 'perfil') B.perfil = v; else if (k === 'ef') { const x = efectos.find(q => q.id === v), a = B.ef[v] || (B.ef[v] = { on: false, v: x.valor }); a.on = !a.on; }
+    else if (k === 'copia0') { const ef = {}; B = Object.assign(copia(ORIGINAL), { ef }); vista = 'B'; } else if (k === 'graba') { graba = { t: 0, m: {} }; el.classList.remove('ver'); return; }
+    else if (k === 'margen') { vista = 'B'; repite = 1; margen = { f: [], r: [], pausa: X.enPausa() }; X.pausa(true); } else B[k] = !B[k];
+    guarda(); linea(); dibujaPanel(); });
+  el.addEventListener('input', e => { const k = e.target.dataset.r; if (!k) return; const v = +e.target.value; e.target.nextElementSibling.textContent = v.toFixed(2); if (k === 'corte') { corte = v; linea(); } else if (k.startsWith('ef:')) { const i = k.slice(3); (B.ef[i] || (B.ef[i] = { on: true, v })).v = v; } else B[k] = v; guarda(); });
+  bt.onclick = () => el.classList.contains('ver') ? el.classList.remove('ver') : abre();
+  const abre = () => { bt.classList.add('ver'); el.classList.add('ver'); dibujaPanel(); };
+  const lab = { pinta, abre, efecto(e) { efectos.push(e); puesto = null; }, get config() { return B; }, set config(v) { B = Object.assign(copia(ORIGINAL), v); puesto = null; }, vista(v) { vista = v; linea(); }, info: () => ({ ...info, dpr: dprPuesto, sombra: sun.shadow.mapSize.x }), graba: () => { graba = { t: 0, m: {} }; }, ultimo: null, mideMargen: () => { repite = 1; margen = { f: [], r: [], pausa: X.enPausa() }; X.pausa(true); } };
+  return lab;
+}
