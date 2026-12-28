@@ -991,7 +991,7 @@ const mats={};
 const Toon=o=>new THREE.MeshToonMaterial(Object.assign({},o));
 // Personajes: tres tonos (luz, sombra y sombra profunda), luz de contorno, brillo en las protecciones y aro de luz en el pelo.
 // tk: 0 tela · 1 pelo · 2 protecciones y patines · 3 piel
-const VG={s:{value:1},l:{value:1},f:{value:1}};   // sombreado, contorno y fuerza de la luz de borde
+const VG={s:{value:1},l:{value:1},f:{value:1},p:{value:new THREE.Vector4(1,1,1,1)},m:{value:new THREE.Vector4(10,9,0,3.2)},g:{value:1},sol:.42,amb:.6,mom:1,mv:0};   // sombreado, contorno y fuerza de la luz de borde
 const SOMBRA=sh=>{ sh.uniforms.vgS=VG.s; sh.uniforms.vgF=VG.f;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float tk; varying float vTk; varying vec3 vLoc;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTk=tk; vLoc=position;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTk; varying vec3 vLoc; uniform float vgS,vgF;').replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
@@ -1055,6 +1055,23 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,FL).rotateX(-Math.PI/2),
     
     g.fillStyle='#324e44'; for(const yy of [GY+5.4,GY+7.4,20]){ g.beginPath(); g.arc(GX*PX,yy*PX,.1*PX,0,7); g.fill(); }
   })}));
+// la pista: sombra más difusa cuanto más lejos está lo que la da, focos reflejados en el parqué, borde de la valla y luz del momento. VG.p: sombra, focos, borde · VG.m: x, z, fuerza y radio de la luz del momento
+floor.material.onBeforeCompile=sh=>{ sh.uniforms.vP=VG.p; sh.uniforms.vM=VG.m; const C=THREE.ShaderChunk;
+  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
+  sh.fragmentShader=('varying vec3 vWp; uniform vec4 vP,vM;\n'+sh.fragmentShader).replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n'+`
+#ifdef USE_SHADOWMAP
+float pistaS(sampler2D mp,vec2 sz,float bi,float ra,vec4 c0){ if(vP.x<.01) return smoothstep(.42,.58,getShadow(mp,sz,bi,ra,c0));
+  vec4 c=c0; c.xyz/=c.w; c.z+=bi; if(c.x<.01||c.x>.99||c.y<.01||c.y>.99||c.z>1.) return 1.;
+  float du=smoothstep(.42,.58,getShadow(mp,sz,bi,ra,c0)), zb=0., n=0.; for(int i=0;i<14;i++){ float k=float(i), r=sqrt(k/14.)*.0110, a=k*2.39996; float d=unpackRGBAToDepth(texture2D(mp,c.xy+vec2(cos(a),sin(a))*r)); if(d<c.z){ zb+=d; n+=1.; } } if(n<.5) return du; float le=(c.z-zb/n)*59.;
+  float w=clamp(le*.045*vP.x,.012,.20)/18., s=0., g=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*.9;
+  for(int i=0;i<20;i++){ float k=float(i), r=sqrt((k+.5)/20.)*w, a=k*2.39996+g; s+=texture2DCompare(mp,c.xy+vec2(cos(a),sin(a))*r,c.z); } s/=20.; return min(mix(s,smoothstep(.10,.90,s),smoothstep(.3,1.2,le)),mix(1.,du,1.-smoothstep(.25,.95,le))); }
+#endif
+`).replace('#include <lights_fragment_begin>',C.lights_fragment_begin.replace(/smoothstep\(\.42,\.58,getShadow\(([^;]*?)\)\) : 1\.0;/g,'pistaS($1) : 1.0;')).replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
+  { float bo=min(min(vWp.x,20.-vWp.x),vWp.z); outgoingLight*=1.-vP.z*.20*(1.-smoothstep(.0,.55,bo));
+    if(vP.y>.01){ vec3 R=normalize(vWp-cameraPosition); R.y=-R.y; vec2 p=vWp.xz+R.xz*(8.2/max(R.y,.03)), c=vec2(4.4,4.6), q=abs(fract(p/c)-.5)*c, fw=fwidth(p); float de=step(-2.,p.x)*step(p.x,22.)*step(-1.5,p.y)*step(p.y,32.), lej=1.-smoothstep(.9,2.4,max(fw.x,fw.y));
+      float on=sin(vWp.z*23.+sin(vWp.x*9.)*1.3)*.05, qx=q.x+on, ba=(1.-smoothstep(.50,1.15,qx))*(1.-smoothstep(.25,2.05,q.y)), nu=(1.-smoothstep(.55,.62+fw.x,qx))*(1.-smoothstep(.50,.95+fw.y,q.y)), fr=.26+.74*pow(1.-clamp(R.y,0.,1.),1.8); outgoingLight+=vec3(1.,.97,.87)*(ba*.15+nu*.13)*fr*de*lej*vP.y; }
+    if(vM.z>.001){ float d=length(vWp.xz-vM.xy), l=1.-smoothstep(vM.w*.55,vM.w*1.9,d); outgoingLight*=mix(1.,mix(.64,1.06,l),vM.z); } }
+  gl_FragColor = vec4( outgoingLight, diffuseColor.a );`); };
 floor.position.set(W/2,0,FL/2); floor.receiveShadow=true; scene.add(floor);
 
 // --- valla (1 m) ---
@@ -1108,14 +1125,14 @@ const HINCHA={pan:[],im:{},k:'',f:'',S:null,t0:0,sal:0,W:[1.249,1.249,1.249,1.24
         void main(){ vec2 p=position.xy+vec2(0.,.5); float w=iE.x, f=iE.z, x=p.x*w, y=(p.y-.148)*w, q=p.x/.40, h=max(0.,1.-q*q), z=(.15*sqrt(h)*(.55+.45*smoothstep(1.,.35,p.y))+.05*p.y)*w;
         float vi=step(0.,f), sa=vi*s*abs(sin(t*6.6+f)); y+=sa*.13+vi*.008*sin(t*1.7+f); x+=vi*(.018+.05*s)*sin(t*(1.1+2.2*s)+f*1.7)*max(0.,p.y-.15)*w;
         ${sh?'x+=.075; y-=.05; z=-.27;':''} u=vec2((iC.x+.5+p.x*iE.y)/8.,1.-(iC.y+1.-p.y)/8.); b=p.y; vec3 P=iP+vec3(iD.x*x-iD.y*z,y,iD.y*x+iD.x*z); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`;
-      this.mg=new THREE.ShaderMaterial({uniforms:U,vertexShader:vs(0),fragmentShader:'uniform sampler2D m; varying vec2 u; varying float b; void main(){ vec4 c=texture2D(m,u); if(c.a<.5) discard; gl_FragColor=vec4(c.rgb*(.80+.20*smoothstep(.12,.42,b)),1.); }'});
+      U.g=VG.g; this.mg=new THREE.ShaderMaterial({uniforms:U,vertexShader:vs(0),fragmentShader:'uniform sampler2D m; uniform float g; varying vec2 u; varying float b; void main(){ vec4 c=texture2D(m,u); if(c.a<.5) discard; gl_FragColor=vec4(c.rgb*(.80+.20*smoothstep(.12,.42,b))*g,1.); }'});
       this.ms=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:vs(1),fragmentShader:'uniform sampler2D m; varying vec2 u; varying float b; void main(){ float a=texture2D(m,u).a; if(a<.3) discard; gl_FragColor=vec4(.03,.06,.05,.42); }'});
       this.og=pon(g,this.mg); this.os=pon(g,this.ms); for(const o of [this.og,this.os]){ o.frustumCulled=false; o.visible=false; } this.os.renderOrder=-2; }
     // banderas: palo y tela con ondas que corren desde el palo
     { const B=G.filter(q=>q.c===53), P=[],V=[],A=[],D=[],I=[],pa=[], NX=16, NY=6; B.forEach((q,b)=>{ const e=q.w/256, x=(234-128)*e, y=(218-33)*e, ux=.209, uy=.978, a0=[q.x+q.dx*x-q.dz*.07,q.y+y,q.z+q.dz*x+q.dx*.07], b0=P.length/3; for(let j=0;j<=NY;j++) for(let i=0;i<=NX;i++){ const v=j/NY, h=.20+.92*v; P.push(a0[0]+q.dx*ux*h,a0[1]+uy*h,a0[2]+q.dz*ux*h); V.push(i/NX,v); A.push(q.dx,q.dz); D.push(q.ph); } for(let j=0;j<NY;j++) for(let i=0;i<NX;i++){ const a=b0+j*(NX+1)+i; I.push(a,a+1,a+NX+1,a+1,a+NX+2,a+NX+1); }
         const M=V3(a0[0]-q.dx*ux*.10,a0[1]-uy*.10,a0[2]-q.dz*ux*.10), Z=V3(a0[0]+q.dx*ux*1.2,a0[1]+uy*1.2,a0[2]+q.dz*ux*1.2), c=new THREE.CylinderGeometry(.017,.017,M.distanceTo(Z),6); c.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),Z.clone().sub(M).normalize()))); c.translate((M.x+Z.x)/2,(M.y+Z.y)/2,(M.z+Z.z)/2); pa.push(c); const s=new THREE.SphereGeometry(.03,8,6); s.translate(Z.x,Z.y,Z.z); pa.push(s); });
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2)); g.setAttribute('d',new THREE.Float32BufferAttribute(A,2)); g.setAttribute('f',new THREE.Float32BufferAttribute(D,1)); g.setIndex(I);
-      this.mb=new THREE.ShaderMaterial({uniforms:{t:U.t,s:U.s,m:{value:null}},side:THREE.DoubleSide,vertexShader:`attribute vec2 d; attribute float f; uniform float t,s; varying vec2 u; varying float l; void main(){ u=uv; float x=uv.x, F=x*7.2-t*(4.2+2.5*s)+f+uv.y*.9, A=.15*pow(x,.75)*(1.+.35*s), z=A*sin(F)+.05*x*sin(F*.47+1.3), L=1.46*x-.05*x*x-.03*x*sin(F*2.), y=-.17*x*x+.055*x*cos(F*.9+.6)+.03*x*sin(t*2.1+f); l=cos(F); vec3 P=position+vec3(d.x*L-d.y*z,y,d.y*L+d.x*z); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`,fragmentShader:'uniform sampler2D m; varying vec2 u; varying float l; void main(){ vec3 c=texture2D(m,u).rgb; float k=smoothstep(-.35,-.15,l)*.16+smoothstep(.45,.6,l)*.10; gl_FragColor=vec4(c*(.76+k)+vec3(.05)*smoothstep(.8,.9,l),1.); }'});
+      this.mb=new THREE.ShaderMaterial({uniforms:{t:U.t,s:U.s,m:{value:null},g:VG.g},side:THREE.DoubleSide,vertexShader:`attribute vec2 d; attribute float f; uniform float t,s; varying vec2 u; varying float l; void main(){ u=uv; float x=uv.x, F=x*7.2-t*(4.2+2.5*s)+f+uv.y*.9, A=.15*pow(x,.75)*(1.+.35*s), z=A*sin(F)+.05*x*sin(F*.47+1.3), L=1.46*x-.05*x*x-.03*x*sin(F*2.), y=-.17*x*x+.055*x*cos(F*.9+.6)+.03*x*sin(t*2.1+f); l=cos(F); vec3 P=position+vec3(d.x*L-d.y*z,y,d.y*L+d.x*z); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`,fragmentShader:'uniform sampler2D m; uniform float g; varying vec2 u; varying float l; void main(){ vec3 c=texture2D(m,u).rgb*g; float k=smoothstep(-.35,-.15,l)*.16+smoothstep(.45,.6,l)*.10; gl_FragColor=vec4(c*(.76+k)+vec3(.05)*smoothstep(.8,.9,l),1.); }'});
       pon(g,this.mb).frustumCulled=false; pon(mergeG(pa),new THREE.MeshBasicMaterial({color:'#8a6a4c'})); }
     // pancartas: tela colgada por las puntas, con caída y pliegues; el texto va pintado en ella y se dobla igual
     { const n=this.pan.length, F=this.F=Math.ceil(n/2), P=[], V=[], I=[], NX=20, NY=5; this.pan.forEach((q,i)=>{ const b0=P.length/3, c=i%2, r=Math.floor(i/2), f=i*1.7; for(let k=0;k<=NY;k++) for(let j=0;j<=NX;j++){ const s=j/NX*2-1, v=k/NY, ca=1-s*s, pl=Math.sin(s*7.4+f)*.6+Math.sin(s*12.7+f*2.)*.4, x=s*q.an/2*(1-.025*Math.sin(Math.PI*v)), y=-.105*ca*(1-v*.35)-v*q.al*(1+.05*pl)-.03*v*ca+.012*pl*(1-v), z=-.03-(.02+.055*v)*(1+pl)*.8-.05*ca*Math.sin(Math.PI*v*.8); P.push(q.x+q.dx*x-q.dz*-z,q.y+y,q.z+q.dz*x+q.dx*-z); V.push((c+(s+1)/2)/2,1-(r+v)/F); } for(let k=0;k<NY;k++) for(let j=0;j<NX;j++){ const a=b0+k*(NX+1)+j; I.push(a,a+NX+1,a+1,a+1,a+NX+1,a+NX+2); } q.f=f; });
@@ -2752,6 +2769,22 @@ function rastro(dt){
 }
 const blob=new THREE.Mesh(new THREE.CircleGeometry(.09,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#1a1a1a',transparent:true,opacity:.45,depthWrite:false}));
 scene.add(blob);
+const NCO=96, contacto=(()=>{ const g=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2), a=new THREE.InstancedBufferAttribute(new Float32Array(NCO),1); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('al',a);
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{f:{value:1}},polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,vertexShader:'attribute float al; varying float vA; varying vec2 vU; void main(){ vA=al; vU=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }',fragmentShader:'uniform float f; varying float vA; varying vec2 vU; void main(){ float d=length(vU), a=1.-smoothstep(.10,1.,d); gl_FragColor=vec4(.085,.085,.075,min(.85,a*a*vA*f)); }'});
+  const q=new THREE.InstancedMesh(g,m,NCO); q.frustumCulled=false; q.renderOrder=-1; q.count=0; scene.add(q); return q; })();
+const _cp=new THREE.Vector3(), _cx=new THREE.Vector3(), _cm=new THREE.Matrix4();
+// una huella en el suelo bajo cada pieza que lo toca o casi: patines, y también cadera, espalda y cabeza en las caídas
+function huella(o,rx,rz,al,alto,dz,pie){ if(contacto.count>=NCO||!o) return; const e=o.matrixWorld.elements; _cp.set(0,0,dz||0).applyMatrix4(o.matrixWorld); const h=_cp.y; if(h>alto) return; let c=1-Math.max(0,h)/alto; if(pie) c*=Math.max(0,Math.min(1,(Math.abs(e[5])/(Math.hypot(e[4],e[5],e[6])||1)-.62)/.28)); if(c<.02) return; const z=_cx.set(e[8],0,e[10]), l=z.length(); l>1e-4?z.divideScalar(l):z.set(0,0,1); const k=1+.5*(1-c); _cm.set(z.z*rx*k,0,z.x*rz*k,_cp.x, 0,1,0,.0035, -z.x*rx*k,0,z.z*rz*k,_cp.z, 0,0,0,1); contacto.geometry.attributes.al.array[contacto.count]=al*c*c; contacto.setMatrixAt(contacto.count++,_cm); }
+function huellas(){ contacto.count=0; const F=S.lv?[...figs.team,...figs.riv,figs.gk]:[demo];
+  for(const f of F){ if(!f||!f.root.visible||!f.root.parent) continue; const k=Math.abs(f.root.scale.y)||1, gk=f===figs.gk; for(const l of f.legs||[]) if(l.ft){ huella(l.ft,.36*k*(gk?1.25:1),.56*k,.92,.32*k,.045,1); if(l.sh) huella(l.sh,.42*k,.72*k,.62,.30*k,0); } huella(f.hip,.62*k,.55*k,.50,.46*k,0); huella(f.torso,.60*k,.60*k,.45,.42*k,0); huella(f.head,.40*k,.40*k,.45,.34*k,0); }
+  if(S.lv&&ballMesh.visible){ const h=Math.max(0,ballMesh.position.y-.06), c=Math.max(0,1-h/.5); if(c>0&&contacto.count<NCO){ const r=.17+.12*(1-c); _cm.makeScale(r,1,r).setPosition(ballMesh.position.x,.0036,ballMesh.position.z); contacto.geometry.attributes.al.array[contacto.count]=.95*c; contacto.setMatrixAt(contacto.count++,_cm); } }
+  if(S.lv) for(const x of [P1,P2]) if(contacto.count<NCO){ _cm.makeScale(.34,1,.34).setPosition(x,.0036,GY); contacto.geometry.attributes.al.array[contacto.count]=.55; contacto.setMatrixAt(contacto.count++,_cm); }
+  contacto.instanceMatrix.needsUpdate=true; contacto.geometry.attributes.al.needsUpdate=true; }
+// luz del momento: en el uno contra uno y en el gol, el foco se cierra sobre la jugada
+VG.luz=()=>{ const v=VG.mv*VG.mom; sun.intensity=VG.sol*(1+.20*v); const a=VG.luzA||(VG.luzA=scene.children.find(o=>o.isAmbientLight)); a.intensity=VG.amb*(1-.11*v); VG.m.value.z=v; const q=1-.36*v; if(VG.lejos&&Math.abs(VG.g.value-q)>.002){ VG.g.value=q; for(const [k,c0] of VG.lejos) k.color.copy(c0).multiplyScalar(q); } };
+// lo que rodea la pista: piezas grandes, sin contar el suelo
+function alrededor(){ VG.lejos=new Map(); scene.children.forEach(r=>{ if(r===floor||r===contacto) return; r.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||!o.geometry||o.geometry.isInstancedBufferGeometry) return; const k=o.material; if(Array.isArray(k)||!k.color||k.transparent||k.isShaderMaterial||VG.lejos.has(k)) return; o.geometry.boundingSphere||o.geometry.computeBoundingSphere(); if(o.geometry.boundingSphere.radius>3) VG.lejos.set(k,k.color.clone()); }); }); }
+function momento(dt){ if(!VG.lejos&&!S.lv&&!figs.team.length) alrededor(); const gol=mode==='ended'&&S.result&&S.result.goal, t=!S.lv||TUT?0:gol?1:mode==='duel'?.8:0; VG.mv+=(t-VG.mv)*(1-Math.exp(-dt*3.2)); if(S.lv&&S.team[0]){ const p=figs.team[0]&&figs.team[0].root.position, x=mode==='duel'?S.team[0].x*.5+GX*.5:p?p.x:GX, z=mode==='duel'?S.team[0].y*.5+GY*.5:p?p.z:GY, m=VG.m.value, k=VG.mv<.02?1:1-Math.exp(-dt*5); m.x+=(x-m.x)*k; m.y+=(z-m.y)*k; m.w=mode==='duel'?2.6+Math.abs(S.team[0].y-GY)*.5:3; } VG.luz(); }
 // puntos de trayectoria y diana
 const NDOT=90, dots=new THREE.InstancedMesh(new THREE.SphereGeometry(.04,8,6),new THREE.MeshBasicMaterial({color:'#efe8cb'}),NDOT);
 dots.frustumCulled=false; scene.add(dots);
@@ -3483,7 +3516,7 @@ function sync(dt){
     if(FIS&&VB.fis) ballMesh.quaternion.set(VB.qx,VB.qy,VB.qz,VB.qw); else { ballMesh.rotation.x+=b.vy*dt/.06; ballMesh.rotation.z-=b.vx*dt/.06; }
     if(FIS) blob.position.set(VB.x,.004,VB.y); else blob.position.set(b.x,.004,b.y); const s=1+b.z*.8; blob.scale.set(s,1,s); blob.material.opacity=.45/(1+b.z*1.5);
   } else { ballMesh.visible=blob.visible=false; }
-  HINCHA.mira(dt); PROT.mira(dt); rastro(dt*(S.lv?S.ts||1:1)); mueveRed(dt*(S.lv?S.ts||1:1));
+  huellas(); momento(dt); HINCHA.mira(dt); PROT.mira(dt); rastro(dt*(S.lv?S.ts||1:1)); mueveRed(dt*(S.lv?S.ts||1:1));
 }
 // --- gestos: deslizar a los lados = esquivar o amagar; hacia arriba = tirar ---
 // red interior: cada nudo es un muelle unido a sus vecinos. La bola la empuja, se hincha y ondea hasta quedarse quieta
@@ -3838,7 +3871,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='126', VN='0.4.0-v2', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='127', VN='0.4.0-v3', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -3977,7 +4010,7 @@ checkVer(true); document.addEventListener('visibilitychange',()=>{ if(!document.
 // Sin conexión: el service worker guarda página, motor 3D y fuentes. El menú avisa cuando ya se puede jugar sin cobertura.
 if(ENSAYO){ const X={THREE,scene,almacen,geo:{W,L,GX,GY,PW,GD,BR,CB,NET,TUBE,RCO,NP,P1,P2,MAT,rest,rebound,anchoP,fondoR},pon:f=>{ FIS=f; FISp=null; },quita:()=>{ FIS=null; FISp=null; },S:()=>S,mode:()=>mode,partes:()=>FIS&&FIS.gkJolt&&FIS.sticks?gkParts().concat(palosJ(0).filter(q=>q[0][2]>-9)):gkParts(),ritmo:v=>{ BIO.ritmo=v; },caidas:v=>{ CAI=v; },cuerpo:{get on(){ return BIO.on; },viol:()=>BIO.viol,n:()=>BIO.n,fig:()=>{ const q=[...figs.team,demo].find(f=>f&&f.root.visible&&BIO.ids.has(f.hid)); return q||null; },pon:v=>{ if(v===BIO.on) return; BIO.on=v; BIO.viol=BIO.n=0; try{ almacen.setItem('stickhero-cuerpo',v?'nuevo':'actual'); }catch(e){} if(demo){ scene.remove(demo.root); demo=null; } if(S.lv){ buildFigures(); sync(.001); } }}};
   import(new URL('next/jolt/laboratorio.js?v=118',document.baseURI).href).then(m=>m.montar(X)).then(l=>{ l.X=X; LAB=l; for(const id of ['ovMenu','ovPause']){ const s=$(id).firstElementChild, b=document.createElement('button'); b.className='btn'; b.textContent='Laboratorio de físicas'; b.dataset.lab='1'; b.onclick=()=>l.abre(); const c=id==='ovMenu'?s.querySelector('.copy'):null; c?c.before(b):s.append(b); } }).catch(e=>console.warn('laboratorio:',e)); }
-if(ENSAYO) import(new URL('next/lab/visual.js?v='+VER,document.baseURI).href).then(m=>{ VLAB=m.montar({THREE,renderer,scene,camera,sun,almacen,version:VN+' ('+VER+')',VG,mode:()=>mode,enPausa:()=>paused,pausa:v=>{ paused=v; }}); for(const id of ['ovMenu','ovPause']){ const s=$(id).firstElementChild, b=document.createElement('button'); b.className='btn'; b.textContent='Visual Lab'; b.onclick=()=>VLAB.abre(); const c=id==='ovMenu'?s.querySelector('.copy'):null; c?c.before(b):s.append(b); } }).catch(e=>console.warn('visual lab:',e));
+if(ENSAYO) import(new URL('next/lab/visual.js?v='+VER,document.baseURI).href).then(m=>{ VLAB=m.montar({THREE,renderer,scene,camera,sun,almacen,version:VN+' ('+VER+')',VG,contacto:v=>{ contacto.visible=v>0; contacto.material.uniforms.f.value=v; },mode:()=>mode,enPausa:()=>paused,pausa:v=>{ paused=v; }}); for(const id of ['ovMenu','ovPause']){ const s=$(id).firstElementChild, b=document.createElement('button'); b.className='btn'; b.textContent='Visual Lab'; b.onclick=()=>VLAB.abre(); const c=id==='ovMenu'?s.querySelector('.copy'):null; c?c.before(b):s.append(b); } }).catch(e=>console.warn('visual lab:',e));
 if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el juego ya abierto y entra entre jugada y jugada. Si no puede, sigue el motor original
   const K='okhero-fisica-'+VER, lee=()=>{ try{ return +almacen.getItem(K)||0; }catch(e){ return 0; } }, pon=n=>{ try{ almacen.setItem(K,String(n)); }catch(e){} }, n=lee();
   if(n>=3) return console.warn('Jolt: apagado, el juego se ha cerrado tres veces seguidas al arrancarlo'); pon(n+1); let M=null, C=null, bien=false; const ok=()=>{ if(!bien){ bien=true; pon(0); } }; addEventListener('pagehide',ok); document.addEventListener('visibilitychange',()=>{ if(document.hidden) ok(); });
@@ -3988,7 +4021,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.4.0-v2 (126)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.4.0-v3 (127)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
