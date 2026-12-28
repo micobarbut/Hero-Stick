@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **132**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **133**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo».
 
