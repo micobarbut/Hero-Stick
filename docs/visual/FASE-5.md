@@ -34,3 +34,12 @@ Seis interruptores nuevos: reflejo, losas, valla, haces, grada y portería. "Ant
 
 ## Archivos
 `next/index.html`, `next/lab/visual.js`. Dependencias añadidas: ninguna.
+
+# 0.5.1 (139)
+
+- **Stick en el suelo.** Se colocaba respecto al jugador y giraba con él: hasta 145 cm de un fotograma a otro, en 9 finales. Ahora queda fijo en la pista.
+- **Visual Lab.** «Medir margen» dejaba el resultado fuera de la pantalla. Lo sustituye «Medir a fondo»: siempre en HIGH, apaga los efectos de uno en uno y da los milisegundos de cada uno, arriba del panel.
+- **Reflejo.** 5 lecturas en vez de 9. Si se apaga por ir lento, vuelve a probar al cambiar de resolución.
+- **iPhone de Xavi en ULTRA (1320x2388, 0.5.0):** 39 FPS en el uno contra uno, 41 en jugada, 49 en el final. En HIGH, sin medir.
+
+Pruebas: 300 partidas automáticas sin errores.
