@@ -1,9 +1,9 @@
 // Visual Lab de OkHero!: medir, comparar antes/después y ajustar los gráficos en tiempo real. Solo se carga en la prueba (/next/): la beta pública no lo descarga.
 // Solo dibuja: no lee ni escribe nada de la física, las reglas ni los controles.
 // Fases siguientes: lab.efecto({id, nombre, fase, pon(activo, valor), min, max, paso, valor}) añade su interruptor (y su deslizador) al panel, y entra solo en la comparación A/B.
-const CLAVE = 'okhero-visual-lab-8';
+const CLAVE = 'okhero-visual-lab-9';
 const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };   // el juego antes de la mejora (0.3.10)
-const NUEVO = { ...ORIGINAL, auto: true, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 }, contacto: { on: true, v: 1 }, suave: { on: true, v: 1 }, focos: { on: true, v: 1 }, momento: { on: true, v: 1 }, agarre: { on: true, v: 1 }, aparta: { on: true, v: 1 }, freno: { on: true, v: 1 }, estirada: { on: true, v: 1 }, giro: { on: true, v: 1 }, patin: { on: true, v: 1 }, pala: { on: true, v: 1 }, manos: { on: true, v: 1 }, reflejo: { on: true, v: 1 }, losas: { on: true, v: 1 }, valla: { on: true, v: 1 }, haces: { on: true, v: 1 }, grada: { on: true, v: 1 }, metal: { on: true, v: 1 } } };   // lo que lleva ahora
+const NUEVO = { ...ORIGINAL, auto: true, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 }, contacto: { on: true, v: 1 }, suave: { on: true, v: 1 }, focos: { on: true, v: 1 }, momento: { on: true, v: 1 }, agarre: { on: true, v: 1 }, aparta: { on: true, v: 1 }, freno: { on: true, v: 1 }, estirada: { on: true, v: 1 }, giro: { on: true, v: 1 }, patin: { on: true, v: 1 }, pala: { on: true, v: 1 }, manos: { on: true, v: 1 }, reflejo: { on: true, v: 1 }, losas: { on: true, v: 1 }, valla: { on: true, v: 1 }, haces: { on: true, v: 1 }, grada: { on: true, v: 1 }, metal: { on: true, v: 1 }, brillo: { on: true, v: 1 }, color: { on: true, v: 1 }, vineta: { on: true, v: 1 } } };   // lo que lleva ahora
 const media = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))] || 0; };
 
 export function montar(X) {
@@ -43,10 +43,10 @@ export function montar(X) {
   function pinta(t, dt) {
     const h = scene.children, k = h.length + (h.length ? h[h.length - 1].uuid : ''); if (n++ % 30 === 0 || k !== hijos) { hijos = k; busca(); puesto = null; }
     calidad(); renderer.info.reset(); const c0 = performance.now();
-    if (margen) { pon(margen.c); for (let i = 0; i < repite; i++) renderer.render(scene, camera); }
+    if (margen) { pon(margen.c); for (let i = 0; i < repite; i++) X.POST.pinta(); }
     else if (vista === '2') { const w = innerWidth, el = renderer.domElement, W = el.clientWidth, H = el.clientHeight, x = Math.round(W * corte); renderer.setScissorTest(true);
-      renderer.setScissor(0, 0, x, H); pon(ORIGINAL); renderer.render(scene, camera); renderer.setScissor(x, 0, W - x, H); pon(B); renderer.render(scene, camera); renderer.setScissorTest(false); }
-    else { pon(vista === 'A' ? ORIGINAL : B); renderer.render(scene, camera); }
+      renderer.setScissor(0, 0, x, H); pon(ORIGINAL); X.POST.pinta(); renderer.setScissor(x, 0, W - x, H); pon(B); X.POST.pinta(); renderer.setScissorTest(false); }
+    else { pon(vista === 'A' ? ORIGINAL : B); X.POST.pinta(); }
     const c1 = performance.now(); info = { ll: renderer.info.render.calls, tri: renderer.info.render.triangles };
     if (t0) { const f = t - t0; if (f < 250) { dts.push(f); cpu.push(c1 - c0); if (dts.length > 120) { dts.shift(); cpu.shift(); } if (graba && !X.enPausa()) anota(f, c1 - c0); } if (margen) prueba(Math.min(f, 1000), c1 - c0); } t0 = t;
     if (n % 20 === 0) refresca();
@@ -59,7 +59,7 @@ export function montar(X) {
   const informe = M => { const o = { version: X.version, perfil: perfil(B), automatico: B.auto, cambios: X.GRAF.log, ajustes: copia(B), ...aparato(), resolucion: renderer.domElement.width + 'x' + renderer.domElement.height, partes: {} }; for (const m in M) { const q = M[m]; if (q.f.length > 20) o.partes[NOM[m] || m] = { fotogramas: q.f.length, fps: +(1000 / media(q.f)).toFixed(1), peor5: +(1000 / pct(q.f, .95)).toFixed(1), tirones: q.f.filter(f => f > 34).length, cpuDibujo: +media(q.c).toFixed(1), llamadas: q.ll, triangulos: q.tri }; } return o; };
   // medir a fondo: con la jugada en pausa dibuja la misma escena varias veces por fotograma, para salir del tope de 60, y apaga los efectos de uno en uno. Siempre en HIGH, que es lo que lleva el juego
   const todo = p => ({ ...copia(NUEVO), auto: false, perfil: p || 'HIGH' }), sin = (...L) => { const q = todo(); for (const k of L) q.ef[k].on = false; return q; }, FASE5 = ['reflejo', 'losas', 'valla', 'haces', 'grada', 'metal'];
-  const PASOS = () => [['todo', todo()], ['MEDIUM', todo('MEDIUM')], ['LOW', todo('LOW')], ['MIN', todo('MIN')], ['sin reflejo', sin('reflejo')], ['sin sombra difusa', sin('suave')], ['sin la fase 5', sin(...FASE5)], ['como en la 0.3.10', copia(ORIGINAL)], ['ULTRA', todo('ULTRA')]];
+  const PASOS = () => [['todo', todo()], ['MEDIUM', todo('MEDIUM')], ['LOW', todo('LOW')], ['MIN', todo('MIN')], ['sin reflejo', sin('reflejo')], ['sin sombra difusa', sin('suave')], ['sin posprocesado', sin('brillo', 'color', 'vineta')], ['sin la fase 5', sin(...FASE5)], ['como en la 0.3.10', copia(ORIGINAL)], ['ULTRA', todo('ULTRA')]];
   function mide() { if (margen) return; const P = PASOS(); margen = { P, i: 0, c: P[0][1], f: [], u: [], n: 0, cal: true, r: [], t: 0 }; repite = 1; reanuda = !X.enPausa(); X.pausa(true); puesto = null; abre(); el.scrollTop = 0; aviso(); }
   function aviso() { const r = document.getElementById('vlr'); if (r && margen) r.innerHTML = `<b style="font-size:15px;color:#f3a45e">Midiendo ${margen.i + 1} de ${margen.P.length}. No toques la pantalla.</b>`; }
   function prueba(f, u) { const M = margen; M.t += f; if (++M.n <= 10) return; M.f.push(f); M.u.push(u);
@@ -114,6 +114,8 @@ export function montar(X) {
   lab.efecto({ id: 'haces', nombre: 'Haces de luz', fase: 5, valor: 1, min: 0, max: 2.5, pon(on, v) { X.VG.h.value = on ? v : 0; X.VG.haz.visible = on; } });
   lab.efecto({ id: 'grada', nombre: 'Luz de la grada', fase: 5, valor: 1, min: 0, max: 1.6, pon(on, v) { E.w = on ? v : 0; } });
   lab.efecto({ id: 'metal', nombre: 'Portería de metal', fase: 5, valor: 1, min: 0, max: 1.8, pon(on, v) { X.VG.po.value = on ? v : 0; } });
+  // posprocesado
+  for (const [id, nombre, max] of [['brillo', 'Resplandor', 2.5], ['color', 'Color según el momento', 2], ['vineta', 'Viñeta', 3]]) lab.efecto({ id, nombre, fase: 6, valor: 1, min: 0, max, pon(on, v) { X.POST.f[id] = on ? v : 0; } });
   // movimiento: se nota al jugar. En la pantalla partida las dos mitades llevan el mismo, porque la postura se calcula una vez por fotograma
   for (const [id, nombre] of [['agarre', 'Dos manos en el stick'], ['aparta', 'Stick fuera de la pierna'], ['freno', 'Frenada'], ['estirada', 'Zancada a la bola'], ['giro', 'Giro anticipado'], ['patin', 'Patinaje con impulso'], ['pala', 'Bola en la pala'], ['manos', 'Agarre']]) lab.efecto({ id, nombre, fase: 4, valor: 1, pon(on) { if (X.ANI) X.ANI[id === 'pala' ? 'contacto' : id] = on; } });
   return lab;

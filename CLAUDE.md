@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **141**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **142**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo».
 
@@ -45,3 +45,8 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - Resolución, tamaño de sombras, sombra difusa, reflejo y haces se deciden solo en `GRAF` (perfiles HIGH, MEDIUM, LOW y MIN, con ajuste automático). No llamar a `setPixelRatio` ni cambiar `sun.shadow.mapSize` o `renderer.shadowMap.autoUpdate` en otro sitio.
 - Todo efecto nuevo que cueste rendimiento lleva su interruptor en `GRAF.P`, apagado en LOW y MIN.
 - Si se toca `GRAF.mide`, pasar `visual/graf_sim.js`: 18 móviles simulados, todos bien. No comparar nunca tiempos del menú con tiempos de una jugada.
+
+## Posprocesado: `POST`
+
+- El juego se dibuja con `POST.pinta()`, no con `renderer.render(scene,camera)`: él decide si hay posprocesado según `GRAF`.
+- El canal alfa de la imagen es la máscara del resplandor. Un material opaco tiene que escribir alfa 1; si algo nuevo emite luz, pásalo por `LUCE()`.
