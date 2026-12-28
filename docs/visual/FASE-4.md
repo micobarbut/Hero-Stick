@@ -94,6 +94,7 @@ Pruebas: 900 partidas en tres tandas y 300 más con el último ajuste, sin error
 - **Entre las piernas.** La pala estaba 25 cm a un lado del hueco y con el talón levantado: en Sénior, el raso al centro era gol el 100 % de las veces con cualquier fuerza. Ahora: flojo y medio 0 %, muy fuerte 44 % (27 tiros por fuerza). El motor de choques no cambia.
 - **Efecto en la dificultad.** En Sénior, parado y sin fintar, casi solo se marca así o ajustando al palo. Con finta, los rasos al centro y al primer lado entran entre el 31 y el 63 % (16 tiros por punto).
 - **Fondo.** Cada equipo hace un mismo gesto a la vez; en un robo, el jugador se une al de los suyos cuando pasa al fondo.
+- **Reacción en Sénior.** Con el hueco cerrado, la media de gol en Sénior bajaba del 23 al 17 %. El portero reacciona 0,08 más tarde (`react`, solo en jugada; penaltis y faltas igual que antes) y vuelve al 22 %; la categoría anterior está en el 29 %. 336 tiros sin finta y 336 con finta.
 - **Corona del portero.** El aro rodea el casco también por delante; con porteros zurdos salía boca abajo.
 
 Pruebas: 900 partidas en tres tandas, sin errores. Sin medir en un móvil. Tras el cambio de la corona, 300 partidas más, limpias.

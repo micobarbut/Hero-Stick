@@ -684,7 +684,7 @@ function makeLevel(n,endless,c){
   // dk velocidad de los defensas · dl su velocidad lateral · rob alcance del robo · pk y sk velocidad y tiro de tu equipo (por edad)
   const lv={n,endless,fd,pen,c,sc,u,dk:mix(.5,1)*(.6+.4*e),dl:mix(.5,1)*e,rob:mix(.64,.9)*(.35+.65*e),pk:.72+.28*t,sk:.74+.26*t,name:endless?_('Contra {0}',n+1):lvInfo(c,n).name,cat:CATEG[c].name,
     // q lectura y reflejos del portero · react lo que tarda en reaccionar · spd desplazamiento · bite probabilidad de picar en el amago
-    gk:{q:clamp(mix(.05,.9)+(fd||pen?mix(.08,.14):0),0,.97),react:mix(.4,.1),spd:mix(1.7,4.9),read:15+6*u,bite:mix(.97,.36)},defs:[]};
+    gk:{q:clamp(mix(.05,.9)+(fd||pen?mix(.08,.14):0),0,.97),react:mix(.4,.1)+(c>6&&!fd&&!pen?.08:0),spd:mix(1.7,4.9),read:15+6*u,bite:mix(.97,.36)},defs:[]};
   let play=fd?FDM(c):JUG[K];
   if(endless){ const L=CAL[c].map(k=>JUG[k]).filter(j=>j&&!j.ch); play=L[n<3?n:Math.floor(r()*L.length)]; }   // racha: jugadas al azar, cada vez más rápidas
   lv.diff=clamp(.72*u+.28*n/11,0,1)*(endless?1:.85); lv.rec=(endless?.40:.30*e)*clamp((u-.33)/.6,0,1); lv.mates=[]; if(!pen){ lv.defs=play.d||[]; lv.mates=play.m||[]; if(!play.m) lv.rec*=.4; lv.ob=play.ob; lv.chut=play.ch; lv.ini=play.ini; }
