@@ -88,3 +88,11 @@ Pruebas: 900 partidas en tres tandas, sin errores, un único protagonista visibl
 - **Hoyo:** al bajar de la pista, `sueloDe` devolvía los patines a la superficie y las piernas giraban sin control. Con `f.pozo` el suelo baja con el cuerpo.
 
 Pruebas: 900 partidas en tres tandas y 300 más con el último ajuste, sin errores, con todos visibles y nadie tapando al protagonista. `visual/agarre_fin.py` mide la palma sobre el stick en todos los finales. Sin medir en un móvil.
+
+# Portero y gestos del fondo · 0.4.4 (137)
+
+- **Entre las piernas.** La pala estaba 25 cm a un lado del hueco y con el talón levantado: en Sénior, el raso al centro era gol el 100 % de las veces con cualquier fuerza. Ahora: flojo y medio 0 %, muy fuerte 44 % (27 tiros por fuerza). El motor de choques no cambia.
+- **Efecto en la dificultad.** En Sénior, parado y sin fintar, casi solo se marca así o ajustando al palo. Con finta, los rasos al centro y al primer lado entran entre el 31 y el 63 % (16 tiros por punto).
+- **Fondo.** Cada equipo hace un mismo gesto a la vez; en un robo, el jugador se une al de los suyos cuando pasa al fondo.
+
+Pruebas: 900 partidas en tres tandas, sin errores. Sin medir en un móvil.
