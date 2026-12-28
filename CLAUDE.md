@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **145**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **146**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo».
 
@@ -60,3 +60,9 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - En el gol no hay estallido ni destello: la red frena la bola. Se hincha, ondea y luego sale el confeti.
 - El reflejo de la pista va a 0,50 (`GRAF.P`).
 - La red exterior solo se mueve con una bola muy fuerte (`RED.f`). Si se tocan sus muelles, pasar `visual/red_ext.py`: a fuerza 0,70 no se mueve y nunca pasa de unos 25 cm.
+
+## Cámaras: `DIR`
+
+- Solo antes de la jugada (`mode==='ready'`) y después del final. Nunca mientras se juega: lo aceptó así Xavi.
+- La repetición sobrescribe las posturas y las devuelve al acabar con `rotation` (tres ángulos), no con `quaternion`: si no, el jugador celebra de espaldas. Comprobarlo con `visual/de_cara.py`.
+- `DIR.suelta()` vacía lo grabado en `limpia()`: no guardar figuras entre jugadas.
