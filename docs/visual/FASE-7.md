@@ -30,3 +30,13 @@ Impactos, humo y confeti, en todos. Líneas animadas y fotograma de impacto, sol
 
 ## Archivos
 `next/index.html`, `next/lab/visual.js`. Dependencias añadidas: ninguna.
+
+# 0.7.1 (144) · tras probarlo Xavi
+
+- **Gol:** fuera el estallido, el destello y el fotograma de impacto; la red frena la bola, no hay choque. Ahora la red se hincha un 45 % más y ondea, la estela se apaga al entrar, se desprende pelusilla y el confeti sale 0,28 s después.
+- **Líneas de velocidad:** quitadas, también las fijas que ya había en el uno contra uno.
+- **Temblor de cámara:** quitado, también el que ya había en choques y celebraciones.
+- **Reflejo en la pista:** 0,50 en HIGH y MEDIUM.
+- El fotograma de impacto queda solo para el palo fuerte.
+
+Pruebas: 300 partidas sin errores y memoria de 0 a 12 estable.
