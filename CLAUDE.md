@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **146**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **147**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo».
 
@@ -66,3 +66,9 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - Solo antes de la jugada (`mode==='ready'`) y después del final. Nunca mientras se juega: lo aceptó así Xavi.
 - La repetición sobrescribe las posturas y las devuelve al acabar con `rotation` (tres ángulos), no con `quaternion`: si no, el jugador celebra de espaldas. Comprobarlo con `visual/de_cara.py`.
 - `DIR.suelta()` vacía lo grabado en `limpia()`: no guardar figuras entre jugadas.
+
+## Capa: tela simulada
+
+- `ponCapa()` es una tela con peso, aire y choque con el cuerpo. El «Ok!» sale del logotipo oficial, sobre círculo verde, y va solo por fuera; el forro es liso para que nunca se lea en espejo.
+- La capa siempre tira hacia los pies, en cualquier postura: no quitar ese tope, o tapa la cabeza y el logo se lee del revés.
+- Los zurdos tienen `root.scale.x<0`: si se tocan los puntos de los hombros, comprobar también un zurdo.
