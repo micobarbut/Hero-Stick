@@ -85,5 +85,6 @@ Pruebas: 900 partidas en tres tandas, sin errores, un único protagonista visibl
 - **Nadie desaparece.** Los planos siguen separados, pero en cada corte `coloca()` reparte a los demás detrás del protagonista, a unos 3 m o más, o fuera de campo, y siguen con su gesto. Si el jugador marca pegado al portero o detrás de la portería, lo celebra en pista abierta.
 - **Bandera blanca** cosida al stick: se coloca y gira con el palo, también en zurdos.
 - **Rescatadas, rehechas:** caballito (la mano no agarraba el stick: lo apartaba `aparta`; excepción `f.monta`), cantante, selfie, helicóptero, robot, derrite y hoyo; siesta, gallina, tortuga y derrite del portero.
+- **Hoyo:** al bajar de la pista, `sueloDe` devolvía los patines a la superficie y las piernas giraban sin control. Con `f.pozo` el suelo baja con el cuerpo.
 
-Pruebas: 900 partidas en tres tandas sin errores, con todos visibles y nadie tapando al protagonista. `visual/agarre_fin.py` mide la palma sobre el stick en todos los finales. Sin medir en un móvil.
+Pruebas: 900 partidas en tres tandas y 300 más con el último ajuste, sin errores, con todos visibles y nadie tapando al protagonista. `visual/agarre_fin.py` mide la palma sobre el stick en todos los finales. Sin medir en un móvil.
