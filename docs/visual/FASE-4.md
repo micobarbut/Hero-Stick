@@ -68,3 +68,5 @@ Ajustes finales de la v6:
 - La medición espera ahora al motor de físicas: antes daba dos resultados distintos según si había cargado.
 
 Limitación: si la bola llega muy lejos, unos 90 cm, la pala tarda unos fotogramas en alcanzarla.
+
+Publicada en `/next/` como **0.4.1 (134)**, fusionada sobre la 0.4.0 (133) con la liberación de memoria. En la misma versión, `fieles`, `inkCache` y `bolasS` dejan de retener jugadores retirados. 900 partidas automáticas en tres tandas, sin errores ni posturas rotas.
