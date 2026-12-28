@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **136**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **137**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo».
 
@@ -26,3 +26,9 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - Las animaciones salen con `alAzar()`: azar puro, sin repetir la misma dos veces seguidas. No volver a la baraja.
 - Hay 22 celebraciones y 13 derrotas de jugador, 8 y 8 de portero. No quitar ninguna sin permiso de Xavi: si una falla con los cuerpos nuevos, se arregla.
 - Las que se desplazan tienen su hueco en `SITIO`; si se añade otra, darle el suyo.
+- Al fondo, cada equipo hace un único gesto y a la vez (`S.anim.eq`: atacantes y defensas). El portero va por su cuenta.
+
+## Portero: la pala tapa entre las piernas
+
+- En las posturas de espera (`cuclillas`, `media`, `rodilla`) la pala va plana en el suelo, delante del hueco. Si se cambia una postura, pasar `visual/entrepiernas.py`: raso al centro, flojo o medio, 0 % de gol.
+- Un raso muy fuerte (`SALTA`, relativo a cada categoría) bota en la pala y pasa por encima (`saltaStick()`); entra algo menos de la mitad de las veces en Sénior.
