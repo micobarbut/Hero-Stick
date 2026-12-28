@@ -1885,7 +1885,7 @@ const EDAD=c=>c<3?'n':c<5?'m':c<7?'j':'a', cabDe=(id,c)=>{ if(c===5&&CAB3[id+'15
 // a igual edad, la cabeza de las chicas (sin contar coleta ni moño) mide lo mismo que la de los chicos
 for(const [k,v] of Object.entries({'107m':1.06,'3m':1.11,'8m':1.13,'10m':1.05,'5m':1.06,'3j':1.09,'8j':1.05,'5j':1.03,'107a':1.03,'3a':1.09,'8a':1.06,'10a':1.18,'5a':1.03})) RASGOS[k].s*=v;
 const NINO=id=>!!CAB3[id+'n'], CUERPO_N=[{hd:1.64,leg:.845,tor:1,arm:.895,sho:.87,wst:.95,thk:.87,y:1},{hd:1.58,leg:.86,tor:1,arm:.905,sho:.885,wst:.95,thk:.875,y:.86},{hd:1.47,leg:.885,tor:1,arm:.92,sho:.905,wst:.95,thk:.89,y:.7}];
-const espejo=(g,e=0)=>once('esp'+e+g.uuid,()=>{ const o=g.clone(); for(const k of ['position','normal']){ const a=o.attributes[k]; if(a) for(let i=0;i<a.count;i++) a.array[i*3+e]*=-1; } const s=o.attributes.skinIndex; if(s){ const M=[0,1,2,5,6,3,4,9,10,7,8,12,11,14,13,15]; for(let i=0;i<s.array.length;i++) s.array[i]=M[s.array[i]]; }
+const espejo=(g,e=0)=>once('esp'+e+g.uuid,()=>{ const o=g.clone(); o.espDe=g; for(const k of ['position','normal']){ const a=o.attributes[k]; if(a) for(let i=0;i<a.count;i++) a.array[i*3+e]*=-1; } const s=o.attributes.skinIndex; if(s){ const M=[0,1,2,5,6,3,4,9,10,7,8,12,11,14,13,15]; for(let i=0;i<s.array.length;i++) s.array[i]=M[s.array[i]]; }
   if(o.index){ const a=o.index.array; for(let i=0;i<a.length;i+=3){ const t=a[i]; a[i]=a[i+1]; a[i+1]=t; } } else for(const k in o.attributes){ const b=o.attributes[k], n=b.itemSize, a=b.array; for(let i=0;i<b.count;i+=3) for(let j=0;j<n;j++){ const t=a[i*n+j]; a[i*n+j]=a[(i+1)*n+j]; a[(i+1)*n+j]=t; } } return o; });
 const fielGeo=(id,p,cap)=>once('fiel'+(cap||'')+id+p,()=>{ const esc=FIEL[id].e||50, b=atob(FIEL[id][cap||'par'][p]), n=b.length/2, V=new Float32Array(n); for(let i=0;i<n;i++){ let v=b.charCodeAt(i*2)|b.charCodeAt(i*2+1)<<8; if(v>32767) v-=65536; V[i]=v/esc; } const c=n/6, P=new Float32Array(c*4), D=new Float32Array(c*2), X=new Float32Array(c*3), I=[]; for(let i=0;i<c;i++){ for(let k=0;k<4;k++) P[i*4+k]=V[i*6+k]; D[i*2]=V[i*6+4]; D[i*2+1]=V[i*6+5]; X[i*3]=V[i*6]/1000; X[i*3+1]=V[i*6+1]/1000; }
   const N=Math.round(Math.sqrt(c))-1; for(let i=0;i<N;i++) for(let j=0;j<N;j++){ const a=i*(N+1)+j; I.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(X,3)); g.setAttribute('pab',new THREE.BufferAttribute(P,4)); g.setAttribute('dab',new THREE.BufferAttribute(D,2)); g.setIndex(I); g.boundingSphere=new THREE.Sphere(V3(0,.03,0),.4); return g; });
@@ -2829,17 +2829,28 @@ const ring=new THREE.Mesh(new THREE.RingGeometry(.22,.3,28),new THREE.MeshBasicM
 ring.renderOrder=5; ring.visible=false; scene.add(ring);
 
 let figs={team:[],riv:[],gk:null};
+// Memoria: cada jugador trae mallas, telas y caras propias, y cada jugada cambia de rivales (en la racha, además, de categoría cada dos goles).
+// Al montar una jugada se suelta todo lo que ya no está en la escena; si no, el móvil se queda sin memoria y cierra la página.
+const SUELTA=/^(pieza|portero|shirt|short|esp|fiel|cas|rejG\d|cola|pelo|cab3p?\d)/;
+function recursos(v,g,t,n=0){ if(!v||typeof v!=='object'||n>3||v.isObject3D||ArrayBuffer.isView(v)||v instanceof Element) return; if(v.isBufferGeometry) g.push(v); else if(v.isTexture) t.push(v); else if(v.isMaterial){ if(v.map) t.push(v.map); } else for(const k in v) recursos(v[k],g,t,n+1); }
+function liberaMemoria(){
+  const vivo=new Set(), caras=new Set([demo,...figs.team,...figs.riv,figs.gk].map(f=>f&&f.fid));
+  scene.traverse(o=>{ for(let g=o.geometry;g;g=g.espDe) vivo.add(g); for(const m of [].concat(o.material||[])) if(m.map) vivo.add(m.map); });
+  for(const k in fiTx){ const i=k.lastIndexOf('/'), id=k.slice(0,i); if(caras.has(id)) continue; fiTx[k].dispose(); delete fiTx[k]; const q=id+'/'+k.slice(i+1); delete memo['fielM'+q]; delete memo['casM'+q]; }
+  for(const k in memo){ if(!SUELTA.test(k)||/^(fielM|casM)/.test(k)) continue; const id=(/^(?:fiel(?:tp)?|cas|rejG)(\d+[nmja])/.exec(k)||[])[1]; if(id&&caras.has(id)) continue;
+    const g=[], t=[]; recursos(memo[k],g,t); if(!g.length&&!t.length||g.some(x=>vivo.has(x))||t.some(x=>vivo.has(x))) continue; g.forEach(x=>x.dispose()); t.forEach(x=>x.dispose()); if(!/^cab3/.test(k)) delete memo[k]; }   // cab3: solo la copia de la tarjeta gráfica; la malla se calcula una vez al abrir
+}
 function buildFigures(){
   revisaHero(catAct());
   if(CAI) CAI.limpia();
   for(const f of [...figs.team,...figs.riv,figs.gk]) sueltaFig(f);
   figs={team:[],riv:[],gk:null};
-  if(!S.lv) return;
+  if(!S.lv) return liberaMemoria();
   const k0=(endless?streak:lvIdx)+S.lv.c*2, RT=rivalsFor(Math.max(1,S.riv.length),k0,S.lv.c), RM=ROSTER.filter(q=>q!==heroId&&LOOKS[q].n!==myNum()&&!RT.includes(q)&&hayEdad(q,S.lv.c));   // compañeros: ni el héroe ni nadie con su dorsal ni un rival de esta jugada
   figs.team=S.team.map((p,j)=>makeHero(p.hid=j?RM[(k0+j-1)%RM.length]:heroId,S.lv.c,0,p.mz));
   { const R=RT, R0=rivalsFor(S.riv.length,(endless?streak:lvIdx)+S.lv.c*2,S.lv.c); figs.riv=S.riv.map((d,i)=>makeHero(R[i%R.length],S.lv.c,1,manoR('r'+i,S.lv.c))); }
   figs.gk=makeKeeper();
-  const sc=S.lv.sc||1; for(const f of [...figs.team,...figs.riv]) f.root.scale.set(sc*f.mz,sc,sc); figs.gk.root.scale.set(.86*sc*figs.gk.mz,.86*sc,.86*sc); preparaCaras();
+  const sc=S.lv.sc||1; for(const f of [...figs.team,...figs.riv]) f.root.scale.set(sc*f.mz,sc,sc); figs.gk.root.scale.set(.86*sc*figs.gk.mz,.86*sc,.86*sc); liberaMemoria(); preparaCaras();
 }
 let demo=null, fontOk=!document.fonts; if(document.fonts) document.fonts.load('italic 800 66px Kanit').then(()=>fontOk=true,()=>fontOk=true);
 let kitGiro=0, kitVe=0; const demoId=()=>manoH()+'/'+heroId+'/'+myNum()+'/'+kitSig()+(CLUBS[kit.e]?nomUsu():'');
@@ -3908,7 +3919,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='130', VN='0.4.0-v6', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='132', VN='0.4.0-v7', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4058,7 +4069,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.4.0-v6 (130)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.4.0-v7 (132)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
