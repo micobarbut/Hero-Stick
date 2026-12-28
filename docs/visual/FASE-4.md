@@ -48,3 +48,16 @@ Lo que falló: patinaba sin impulso y con el cuerpo rígido, la bola se movía s
 - **Visual Lab:** tres interruptores más: «Patinaje con impulso», «Bola en la pala» y «Agarre».
 
 900 partidas automáticas sin errores. Sin medir en un móvil. Limitación: al armar el chut la pala se separa de la bola a propósito unos fotogramas.
+
+# Segunda revisión tras probarla en el iPhone · 0.4.0-v6 (130)
+
+Lo que falló: jugadores bloqueados sin celebrar, saltos en la portada y movimientos poco fluidos y acelerados.
+
+- **Jugadores bloqueados.** Error de la v4: la persecución de la bola y la expresión de la cara usaban la misma propiedad (`f.gx`). Una guardaba un número y la otra un texto; el cálculo del cuerpo se rompía y el validador repetía la última postura buena hasta el final. No dependía de quién estuviera cerca. Ahora son propiedades distintas y, si una postura sale rota, `limpiaF` borra la memoria del jugador. Posturas rotas: 4302 en 70 partidas antes, 0 en 900 ahora. La beta pública 0.3.10 no tiene este error.
+- **Gestos que se acababan antes que la escena.** El puño, los dos saltos, la pesca, la caída en tabla, la rodilla y «la culpa es del stick» siguen vivos hasta el final. Compañeros y rivales respiran también al celebrar o lamentarse.
+- **Portada.** El agarre abierto de la v5 no se alcanzaba y el cuerpo se corregía en cada fotograma. En la portada las manos se separan lo que da el brazo. Fotograma a fotograma, menos de 0,4 cm en las 8 categorías (antes, 2 a 4 cm). También corregido un salto antiguo de la mano izquierda.
+- **Fluidez.** El cuerpo, el codo y el agarre se mueven con inercia; el codo no duda entre dos posturas; el pie no salta al pasar bajo la cadera ni al llegar al límite de apertura.
+- **Ritmo.** Cadencia de patinada alrededor de un 30 % más baja y arranque menos acelerado. La velocidad de juego no cambia.
+
+Pruebas: 900 partidas automáticas sin errores, con recuento de posturas rotas incorporado a la prueba. Sin medir en un móvil.
+Limitación: al recibir un rechace, el stick cambia de lado en pocas décimas y el codo aún se mueve rápido.

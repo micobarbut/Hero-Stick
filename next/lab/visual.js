@@ -1,7 +1,7 @@
 // Visual Lab de OkHero!: medir, comparar antes/después y ajustar los gráficos en tiempo real. Solo se carga en la prueba (/next/): la beta pública no lo descarga.
 // Solo dibuja: no lee ni escribe nada de la física, las reglas ni los controles.
 // Fases siguientes: lab.efecto({id, nombre, fase, pon(activo, valor), min, max, paso, valor}) añade su interruptor (y su deslizador) al panel, y entra solo en la comparación A/B.
-const CLAVE = 'okhero-visual-lab-5';
+const CLAVE = 'okhero-visual-lab-6';
 export const PERFILES = {   // HIGH es exactamente lo que lleva hoy el juego
   LOW: { res: 1, sombra: 512 }, MEDIUM: { res: 1.5, sombra: 1024 }, HIGH: { res: 2, sombra: 2048 }, ULTRA: { res: 3, sombra: 4096 } };
 const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };   // el juego antes de la mejora (0.3.10)
