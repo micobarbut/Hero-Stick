@@ -37,3 +37,14 @@ Cinco interruptores nuevos. Se comparan con las vistas "Antes" y "Ahora"; en la 
 ## Limitaciones
 - En un cambio de sentido de 180° los patines aún resbalan unos fotogramas: el recorrido lo marca el dedo y cambia de golpe.
 - En algunas caídas de adultos un pie se hunde 4 cm un instante, igual que antes.
+
+# Revisión tras probarla en el iPhone · 0.4.0-v5 (129)
+
+Lo que falló: patinaba sin impulso y con el cuerpo rígido, la bola se movía sin tocar la pala y las manos no agarraban como en hockey patines.
+
+- **Patinaje** (`patinaje`, `cadencia`, `PASO2`): empuje hacia fuera y atrás, traslado de peso, giro de tronco y hombros, brazos que acompañan. El ritmo va casi a tiempo real aunque la jugada vaya a cámara lenta, y al arrancar la primera pierna ya empuja. Los de 7 años dan pasos más cortos y rápidos. También en compañeros.
+- **Bola en la pala** (`pegada`, `acercaBola`): la pala se coloca tocando la bola con su forma real; al cambiar de lado, la bola rueda por la punta. Si faltan centímetros, se mueve el dibujo de la bola (hasta 17 cm), nunca la física.
+- **Agarre** (`manos`): patinando, la mano de abajo al 40 % del stick y la de arriba en la punta, con el stick más vertical. En la finta el stick se abre y las manos se juntan al 14 %.
+- **Visual Lab:** tres interruptores más: «Patinaje con impulso», «Bola en la pala» y «Agarre».
+
+900 partidas automáticas sin errores. Sin medir en un móvil. Limitación: al armar el chut la pala se separa de la bola a propósito unos fotogramas.
