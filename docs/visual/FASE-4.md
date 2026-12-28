@@ -60,4 +60,11 @@ Lo que falló: jugadores bloqueados sin celebrar, saltos en la portada y movimie
 - **Ritmo.** Cadencia de patinada alrededor de un 30 % más baja y arranque menos acelerado. La velocidad de juego no cambia.
 
 Pruebas: 900 partidas automáticas sin errores, con recuento de posturas rotas incorporado a la prueba. Sin medir en un móvil.
-Limitación: al recibir un rechace, el stick cambia de lado en pocas décimas y el codo aún se mueve rápido.
+
+Ajustes finales de la v6:
+
+- **Recepción y cambio de lado.** La mano de arriba acelera y frena (`MANOW`), la pala se anticipa a la bola y sale hacia ella progresivamente, y ninguna mano se pega a su hombro. Tirones de codo en juego: 409 (v5), 167 ahora; de mano, 115 y 43. El tirón máximo de codo en el rechace baja de 22 a menos de 13 cm.
+- **Agarre.** Vuelve a la separación de la v5 (mediana 0,38-0,40 del stick), sin su temblor. Solo se juntan más si la pala se despegaría de la pista.
+- La medición espera ahora al motor de físicas: antes daba dos resultados distintos según si había cargado.
+
+Limitación: si la bola llega muy lejos, unos 90 cm, la pala tarda unos fotogramas en alcanzarla.
