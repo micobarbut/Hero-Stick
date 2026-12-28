@@ -40,3 +40,11 @@ Impactos, humo y confeti, en todos. Líneas animadas y fotograma de impacto, sol
 - El fotograma de impacto queda solo para el palo fuerte.
 
 Pruebas: 300 partidas sin errores y memoria de 0 a 12 estable.
+
+# 0.7.2 (145) · las dos redes
+
+- Una bola muy fuerte mueve también la red exterior (`redFuerte`, `mueveExt`): la interior la empuja, se comba hacia fuera y vuelve ondeando. Sigue sujeta a los palos, el larguero, el aro y la base.
+- «Muy fuerte» se mide sobre el tope de cada categoría. Fuerza 0,70: no se mueve. 0,85: unos 10 cm. 1: entre 19 y 25 cm.
+- Solo es dibujo: la bola y el gol no cambian. Se comprueba con `visual/red_ext.py`.
+
+Pruebas: 300 partidas de la 0.7.1 y 300 de la 0.7.2 sin errores. La primera tanda de la 0.7.1 se cortó porque el ordenador de pruebas se quedó sin memoria; repetida, el navegador se mantuvo estable en unos 2 GB.
