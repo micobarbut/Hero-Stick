@@ -70,3 +70,12 @@ Ajustes finales de la v6:
 Limitación: si la bola llega muy lejos, unos 90 cm, la pala tarda unos fotogramas en alcanzarla.
 
 Publicada en `/next/` como **0.4.1 (134)**, fusionada sobre la 0.4.0 (133) con la liberación de memoria. En la misma versión, `fieles`, `inkCache` y `bolasS` dejan de retener jugadores retirados. 900 partidas automáticas en tres tandas, sin errores ni posturas rotas.
+
+# Finales · 0.4.2 (135)
+
+- **Planos separados.** Jugador solo y después portero solo (o el defensa que roba la bola). También en los fallos, donde antes salía primero el portero. En la caída y en el instante de la parada se ve la acción; luego se corta.
+- **Azar.** Cada figura saca la suya al azar. Antes, compañeros y defensas la heredaban de un mismo número.
+- **Rescatadas 12** que se quitaron el 24-12 (0.1, pruebas v58 y v60) al rehacer los cuerpos: selfie, caballito, cantante, helicóptero, robot, derrite y hoyo (jugador); siesta, gallina, tortuga, bandera y derrite (portero). Adaptadas a los brazos y cuellos actuales.
+- Los defensas eligen entre 16 celebraciones y 7 derrotas (antes 8 y 5). En el plano individual ya no tropiezan con la valla.
+
+Pruebas: 900 partidas en tres tandas, sin errores, un único protagonista visible en cada plano y las 51 animaciones vistas. Racha de 0 a 12 en tres categorías: 71 texturas como máximo. Sin medir en un móvil.
