@@ -24,3 +24,19 @@ ULTRA (densidad 3, sombras de 4096) solo se elige en el Visual Lab. Ningún perf
 
 ## Pruebas
 15 móviles simulados con el código del juego, tres pasadas, todas correctas. Cambios de perfil en marcha sin el Visual Lab, 300 partidas y memoria de 0 a 12. **Sin probar en un Android real.**
+
+# 0.5.3 (141) · tras medir en un Android real
+
+**Vivo V50 Lite de Xavi (Android 16, Firefox 132), 0.5.2, en carrera:** HIGH 100,8 ms · MEDIUM 52,5 · LOW 25,8 · como en la 0.3.10 39,6 · procesador 27 ms con 386 llamadas.
+
+- **Fallo corregido.** El ajuste comparó un tiempo del menú con uno de jugada, creyó que bajar no servía y volvió a HIGH (10 FPS). Además descartaba los fotogramas de más de 100 ms. Ahora no mezcla menú y jugada, puede bajar varios escalones de golpe y no vuelve arriba en la sesión. El ahorro de batería se reconoce por sus fotogramas idénticos de 33,3 ms.
+- **Perfil MIN.** Densidad 1, sin sombras proyectadas (solo las de contacto, más fuertes) y sin contorno a más de 6,5 m.
+- **LOW** rehace las sombras en fotogramas alternos.
+- **Valla:** 27 piezas soldadas en 2, en todos los perfiles.
+
+| | LOW en 0.5.2 | MIN |
+|---|---|---|
+| Piezas, carrera adulta | 308 | 162 |
+| Piezas, uno contra uno | 222 | 111 |
+
+Coste gráfico en el ordenador de pruebas: HIGH 100 %, LOW 33 %, MIN 25 %. Pruebas: 18 móviles simulados, 300 partidas en MIN, memoria de 0 a 12 y finales vistos en MIN. MIN, sin medir en el Vivo.

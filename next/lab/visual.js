@@ -59,7 +59,7 @@ export function montar(X) {
   const informe = M => { const o = { version: X.version, perfil: perfil(B), automatico: B.auto, cambios: X.GRAF.log, ajustes: copia(B), ...aparato(), resolucion: renderer.domElement.width + 'x' + renderer.domElement.height, partes: {} }; for (const m in M) { const q = M[m]; if (q.f.length > 20) o.partes[NOM[m] || m] = { fotogramas: q.f.length, fps: +(1000 / media(q.f)).toFixed(1), peor5: +(1000 / pct(q.f, .95)).toFixed(1), tirones: q.f.filter(f => f > 34).length, cpuDibujo: +media(q.c).toFixed(1), llamadas: q.ll, triangulos: q.tri }; } return o; };
   // medir a fondo: con la jugada en pausa dibuja la misma escena varias veces por fotograma, para salir del tope de 60, y apaga los efectos de uno en uno. Siempre en HIGH, que es lo que lleva el juego
   const todo = p => ({ ...copia(NUEVO), auto: false, perfil: p || 'HIGH' }), sin = (...L) => { const q = todo(); for (const k of L) q.ef[k].on = false; return q; }, FASE5 = ['reflejo', 'losas', 'valla', 'haces', 'grada', 'metal'];
-  const PASOS = () => [['todo', todo()], ['MEDIUM', todo('MEDIUM')], ['LOW', todo('LOW')], ['sin reflejo', sin('reflejo')], ['sin sombra difusa', sin('suave')], ['sin la fase 5', sin(...FASE5)], ['como en la 0.3.10', copia(ORIGINAL)], ['ULTRA', todo('ULTRA')]];
+  const PASOS = () => [['todo', todo()], ['MEDIUM', todo('MEDIUM')], ['LOW', todo('LOW')], ['MIN', todo('MIN')], ['sin reflejo', sin('reflejo')], ['sin sombra difusa', sin('suave')], ['sin la fase 5', sin(...FASE5)], ['como en la 0.3.10', copia(ORIGINAL)], ['ULTRA', todo('ULTRA')]];
   function mide() { if (margen) return; const P = PASOS(); margen = { P, i: 0, c: P[0][1], f: [], u: [], n: 0, cal: true, r: [], t: 0 }; repite = 1; reanuda = !X.enPausa(); X.pausa(true); puesto = null; abre(); el.scrollTop = 0; aviso(); }
   function aviso() { const r = document.getElementById('vlr'); if (r && margen) r.innerHTML = `<b style="font-size:15px;color:#f3a45e">Midiendo ${margen.i + 1} de ${margen.P.length}. No toques la pantalla.</b>`; }
   function prueba(f, u) { const M = margen; M.t += f; if (++M.n <= 10) return; M.f.push(f); M.u.push(u);
@@ -67,7 +67,7 @@ export function montar(X) {
     if (M.f.length < 40 && !(M.f.length > 12 && M.f.reduce((a, b) => a + b, 0) > 5000)) return;
     M.r.push([M.P[M.i][0], +(media(M.f) / repite).toFixed(2), +(media(M.u) / repite).toFixed(2), info.ll / repite | 0]); M.f = []; M.u = []; M.n = 0;
     if (++M.i < M.P.length) { M.c = M.P[M.i][1]; return aviso(); }
-    const t = M.r[0][1], R = { version: X.version, prueba: 'a fondo', perfilDelJuego: X.GRAF.nombre, cambios: X.GRAF.log, parte: NOM[X.mode()] || X.mode(), veces: repite, tope: repite >= 24 && t * 24 < 32, msPorDibujo: Object.fromEntries(M.r.map(r => [r[0], r[1]])), cpuMs: M.r[0][2], llamadas: M.r[0][3], fpsPosibles: Math.round(1000 / t), ...aparato(), segundos: Math.round(M.t / 1000) };
+    const t = M.r[0][1], R = { version: X.version, prueba: 'a fondo', perfilDelJuego: X.GRAF.nombre, cambios: X.GRAF.log, parte: NOM[X.mode()] || X.mode(), veces: repite, tope: repite >= 24 && t * 24 < 32, msPorDibujo: Object.fromEntries(M.r.map(r => [r[0], r[1]])), cpuMs: Object.fromEntries(M.r.slice(0, 4).map(r => [r[0], r[2]])), llamadas: Object.fromEntries(M.r.slice(0, 4).map(r => [r[0], r[3]])), fpsPosibles: Math.round(1000 / t), ...aparato(), segundos: Math.round(M.t / 1000) };
     margen = null; repite = 1; puesto = null; muestra(R); }
 
   // ---- panel
@@ -102,7 +102,7 @@ export function montar(X) {
   lab.efecto({ id: 'sombreado', nombre: 'Sombreado por material', fase: 2, valor: 1, min: 0, max: 2, pon(on, v) { X.VG.s.value = on ? 1 : 0; X.VG.f.value = v; } });
   lab.efecto({ id: 'linea', nombre: 'Contorno variable', fase: 2, valor: 1, min: 0, max: 1.6, pon(on, v) { X.VG.l.value = on ? v : 0; } });
   const P = X.VG.p.value;
-  lab.efecto({ id: 'contacto', nombre: 'Sombra de contacto', fase: 3, valor: 1, min: 0, max: 1.5, pon(on, v) { X.contacto(on ? v : 0); P.z = on ? v : 0; } });
+  lab.efecto({ id: 'contacto', nombre: 'Sombra de contacto', fase: 3, valor: 1, min: 0, max: 1.5, pon(on, v) { X.contacto(on ? v * (X.GRAF.k.contacto || 1) : 0); P.z = on ? v : 0; } });
   lab.efecto({ id: 'suave', nombre: 'Sombra difusa', fase: 3, valor: 1, min: 0, max: 2, pon(on, v) { P.x = on ? v : 0; } });
   lab.efecto({ id: 'focos', nombre: 'Focos en la pista', fase: 3, valor: 1, min: 0, max: 2, pon(on, v) { P.y = on ? v : 0; } });
   lab.efecto({ id: 'momento', nombre: 'Luz del momento', fase: 3, valor: 1, min: 0, max: 1.6, pon(on, v) { X.VG.mom = on ? v : 0; } });
