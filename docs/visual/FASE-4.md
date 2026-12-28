@@ -79,3 +79,11 @@ Publicada en `/next/` como **0.4.1 (134)**, fusionada sobre la 0.4.0 (133) con l
 - Los defensas eligen entre 16 celebraciones y 7 derrotas (antes 8 y 5). En el plano individual ya no tropiezan con la valla.
 
 Pruebas: 900 partidas en tres tandas, sin errores, un único protagonista visible en cada plano y las 51 animaciones vistas. Racha de 0 a 12 en tres categorías: 71 texturas como máximo. Sin medir en un móvil.
+
+# Finales · 0.4.3 (136)
+
+- **Nadie desaparece.** Los planos siguen separados, pero en cada corte `coloca()` reparte a los demás detrás del protagonista, a unos 3 m o más, o fuera de campo, y siguen con su gesto. Si el jugador marca pegado al portero o detrás de la portería, lo celebra en pista abierta.
+- **Bandera blanca** cosida al stick: se coloca y gira con el palo, también en zurdos.
+- **Rescatadas, rehechas:** caballito (la mano no agarraba el stick: lo apartaba `aparta`; excepción `f.monta`), cantante, selfie, helicóptero, robot, derrite y hoyo; siesta, gallina, tortuga y derrite del portero.
+
+Pruebas: 900 partidas en tres tandas sin errores, con todos visibles y nadie tapando al protagonista. `visual/agarre_fin.py` mide la palma sobre el stick en todos los finales. Sin medir en un móvil.
