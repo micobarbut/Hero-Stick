@@ -1,0 +1,39 @@
+# Fase 4 · Anatomía y animación
+
+Versión 0.4.0-v4 (128), rama `feature/visual-engine-upgrade`.
+
+## Qué cambia
+- **Dos manos en el stick** (`agarre`): en el regate y la finta ninguna mano se suelta. El cuerpo se dobla lo necesario para que lleguen las dos.
+- **Stick fuera de la pierna** (`aparta`): si el stick va a atravesar muslo, rodilla o espinilla, se aparta hacia delante lo justo.
+- **Frenada** (`frena`): cadera atrás y patines cruzados a la marcha. A los 7 años, en cuña. Solo es la postura: la distancia de parada y el control no cambian.
+- **Bola que se escapa** (`zancadaBola`): el stick va cerca del cuerpo mientras la bola está lejos y, al llegar, se adelanta la pierna de ese lado.
+- **Giro anticipado** (`adonde`): el cuerpo se orienta hacia donde irá en un cuarto de segundo, según el recorrido marcado.
+
+## Medidas, antes y ahora
+Tres series de 11 movimientos en 5 edades, 25.725 posturas cada una:
+
+| | antes | ahora |
+|---|---|---|
+| stick dentro de la pierna | 383 | 5 (dos o tres seguidos, unos 4 cm) |
+| codo por encima de 150° | 169 | 115 (máximo de 162° a 156°) |
+| tirones de codo en juego | 926 | 734 |
+| tirones de rodilla en juego | 2106 | 1888 |
+
+Esas tres series son de la compilación anterior al último ajuste del stick; la final se midió después con una serie: 3 posturas con roce frente a 115.
+
+- Celebraciones y derrotas, 7 y 16-17 años: de 1588 posturas con el stick dentro de la pierna a 6; con el último ajuste, las 11 derrotas en 12, 16-17 y 25 años quedan en 0.
+- Patines a más de 30° de la marcha, en zigzag: 14/12/10/15/21 % a 9/5/9/14/11 % (de menor a mayor edad). Detrás de la portería: 2/8/4/12/3 % a 1/3/3/5/1 %.
+- Con los cinco efectos apagados, las medidas son idénticas a las de la 0.4.0-v3.
+
+## Visual Lab
+Cinco interruptores nuevos. Se comparan con las vistas "Antes" y "Ahora"; en la pantalla partida las dos mitades llevan el mismo movimiento.
+
+## Pruebas
+900 partidas automáticas sin errores. Sin medir en un móvil. En el ordenador de pruebas el cálculo de posturas sube hasta unos 0,8 ms por fotograma en zigzag y no cambia en los finales.
+
+## Archivos
+`next/index.html` y `next/lab/visual.js`. Dependencias añadidas: ninguna.
+
+## Limitaciones
+- En un cambio de sentido de 180° los patines aún resbalan unos fotogramas: el recorrido lo marca el dedo y cambia de golpe.
+- En algunas caídas de adultos un pie se hunde 4 cm un instante, igual que antes.
