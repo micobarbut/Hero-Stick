@@ -1,17 +1,16 @@
 // Visual Lab de OkHero!: medir, comparar antes/después y ajustar los gráficos en tiempo real. Solo se carga en la prueba (/next/): la beta pública no lo descarga.
 // Solo dibuja: no lee ni escribe nada de la física, las reglas ni los controles.
 // Fases siguientes: lab.efecto({id, nombre, fase, pon(activo, valor), min, max, paso, valor}) añade su interruptor (y su deslizador) al panel, y entra solo en la comparación A/B.
-const CLAVE = 'okhero-visual-lab-7';
-export const PERFILES = {   // HIGH es exactamente lo que lleva hoy el juego
-  LOW: { res: 1, sombra: 512 }, MEDIUM: { res: 1.5, sombra: 1024 }, HIGH: { res: 2, sombra: 2048 }, ULTRA: { res: 3, sombra: 4096 } };
+const CLAVE = 'okhero-visual-lab-8';
 const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };   // el juego antes de la mejora (0.3.10)
-const NUEVO = { ...ORIGINAL, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 }, contacto: { on: true, v: 1 }, suave: { on: true, v: 1 }, focos: { on: true, v: 1 }, momento: { on: true, v: 1 }, agarre: { on: true, v: 1 }, aparta: { on: true, v: 1 }, freno: { on: true, v: 1 }, estirada: { on: true, v: 1 }, giro: { on: true, v: 1 }, patin: { on: true, v: 1 }, pala: { on: true, v: 1 }, manos: { on: true, v: 1 }, reflejo: { on: true, v: 1 }, losas: { on: true, v: 1 }, valla: { on: true, v: 1 }, haces: { on: true, v: 1 }, grada: { on: true, v: 1 }, metal: { on: true, v: 1 } } };   // lo que lleva ahora
+const NUEVO = { ...ORIGINAL, auto: true, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 }, contacto: { on: true, v: 1 }, suave: { on: true, v: 1 }, focos: { on: true, v: 1 }, momento: { on: true, v: 1 }, agarre: { on: true, v: 1 }, aparta: { on: true, v: 1 }, freno: { on: true, v: 1 }, estirada: { on: true, v: 1 }, giro: { on: true, v: 1 }, patin: { on: true, v: 1 }, pala: { on: true, v: 1 }, manos: { on: true, v: 1 }, reflejo: { on: true, v: 1 }, losas: { on: true, v: 1 }, valla: { on: true, v: 1 }, haces: { on: true, v: 1 }, grada: { on: true, v: 1 }, metal: { on: true, v: 1 } } };   // lo que lleva ahora
 const media = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))] || 0; };
 
 export function montar(X) {
   const { THREE, renderer, scene, camera, sun, almacen } = X, amb = scene.children.find(o => o.isAmbientLight), copia = o => JSON.parse(JSON.stringify(o));
-  let B = copia(NUEVO), puesto = null, vista = 'B', corte = .5, dprPuesto = 0, bajada = 0, efectos = [], t0 = 0, dts = [], cpu = [], gpuL = [], graba = null, margen = null, n = 0, info = {}, repite = 1, reanuda = false, hijos = '';
+  let B = copia(NUEVO), puesto = null, vista = 'B', corte = .5, dprPuesto = 0, efectos = [], t0 = 0, dts = [], cpu = [], gpuL = [], graba = null, margen = null, n = 0, info = {}, repite = 1, reanuda = false, hijos = '';
   try { const g = JSON.parse(almacen.getItem(CLAVE)); if (g) B = Object.assign(copia(NUEVO), g); } catch (e) {}
+  const PERFILES = X.GRAF.P, perfil = q => q.auto ? X.GRAF.nombre : q.perfil;   // los perfiles son los del juego (GRAF): aquí solo se eligen
   const guarda = () => { try { almacen.setItem(CLAVE, JSON.stringify(B)); } catch (e) {} };
   renderer.info.autoReset = false;
 
@@ -27,19 +26,17 @@ export function montar(X) {
 
   // ---- poner una configuración (A = el juego de hoy, B = la tuya). Devuelve a su sitio todo lo que no toca
   function pon(c, forzar) {
-    const k = JSON.stringify(c); if (k === puesto && !forzar) return; puesto = k;
+    const pf = perfil(c), Q = PERFILES[pf], k = pf + JSON.stringify(c); X.GRAF.lab = pf; if (k === puesto && !forzar) return; puesto = k;
     sun.castShadow = c.sombras; X.VG.sol = c.sol; X.VG.amb = c.ambiente;
     for (const m of tinta) m.visible = c.tinta;
     for (const o of gente) o.material.visible = c.publico;
     for (const [o, g] of huecas) { if (c.ligera) { if (o.castShadow) o.geometry = o.userData.g1; else o.visible = false; } else { o.geometry = g; if (!o.castShadow) o.visible = true; } }
-    for (const e of efectos) e.pon(!!(c.ef[e.id] && c.ef[e.id].on), c.ef[e.id] ? c.ef[e.id].v : e.valor);
+    for (const e of efectos) e.pon(!!(c.ef[e.id] && c.ef[e.id].on) && Q[e.id] !== 0, c.ef[e.id] ? c.ef[e.id].v : e.valor);
     X.VG.luz();
   }
   // resolución y tamaño de sombra: son del lienzo entero, así que no cambian a mitad de la pantalla partida
   function calidad() {
-    const p = PERFILES[margen ? margen.c.perfil : vista === 'A' ? 'HIGH' : B.perfil], d = Math.max(.75, Math.min(devicePixelRatio || 1, p.res) * (vista === 'A' || margen ? 1 : 1 - bajada));
-    if (Math.abs(d - dprPuesto) > .01) { dprPuesto = d; renderer.setPixelRatio(d); }
-    const s = Math.min(p.sombra, renderer.capabilities.maxTextureSize); if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    X.GRAF.lab = margen ? margen.c.perfil : vista === 'A' ? 'HIGH' : perfil(B); X.GRAF.aplica(); dprPuesto = renderer.getPixelRatio();
   }
 
   // ---- dibujar: sustituye a renderer.render(scene, camera) en el bucle del juego
@@ -52,7 +49,6 @@ export function montar(X) {
     else { pon(vista === 'A' ? ORIGINAL : B); renderer.render(scene, camera); }
     const c1 = performance.now(); info = { ll: renderer.info.render.calls, tri: renderer.info.render.triangles };
     if (t0) { const f = t - t0; if (f < 250) { dts.push(f); cpu.push(c1 - c0); if (dts.length > 120) { dts.shift(); cpu.shift(); } if (graba && !X.enPausa()) anota(f, c1 - c0); } if (margen) prueba(Math.min(f, 1000), c1 - c0); } t0 = t;
-    if (B.auto && vista !== 'A' && !margen && n % 90 === 0 && dts.length > 60) { const p = pct(dts, .9); if (p > 21 && bajada < .5) bajada += .1; else if (p < 17.5 && bajada > 0 && n % 900 === 0) bajada = Math.max(0, bajada - .1); } else if (!B.auto) bajada = 0;
     if (n % 20 === 0) refresca();
   }
 
@@ -60,19 +56,19 @@ export function montar(X) {
   const aparato = () => { let g = ''; try { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); g = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) {} return { navegador: navigator.userAgent, grafica: g, pantalla: innerWidth + 'x' + innerHeight, densidad: devicePixelRatio, webgl2: renderer.capabilities.isWebGL2, webgpu: !!navigator.gpu }; };
   function anota(f, c) { const m = X.mode(), q = graba.m[m] || (graba.m[m] = { f: [], c: [], ll: 0, tri: 0 }); q.f.push(f); q.c.push(c); q.ll = Math.max(q.ll, info.ll); q.tri = Math.max(q.tri, info.tri); graba.t += f; if (graba.t > 30000) { const R = informe(graba.m); graba = null; muestra(R); } }
   const NOM = { menu: 'menú', ready: 'salida', run: 'carrera', duel: 'uno contra uno', play: 'jugada', ended: 'final' };
-  const informe = M => { const o = { version: X.version, perfil: B.perfil, ajustes: copia(B), ...aparato(), resolucion: renderer.domElement.width + 'x' + renderer.domElement.height, reflejoApagado: X.REF.lento, partes: {} }; for (const m in M) { const q = M[m]; if (q.f.length > 20) o.partes[NOM[m] || m] = { fotogramas: q.f.length, fps: +(1000 / media(q.f)).toFixed(1), peor5: +(1000 / pct(q.f, .95)).toFixed(1), tirones: q.f.filter(f => f > 34).length, cpuDibujo: +media(q.c).toFixed(1), llamadas: q.ll, triangulos: q.tri }; } return o; };
+  const informe = M => { const o = { version: X.version, perfil: perfil(B), automatico: B.auto, cambios: X.GRAF.log, ajustes: copia(B), ...aparato(), resolucion: renderer.domElement.width + 'x' + renderer.domElement.height, partes: {} }; for (const m in M) { const q = M[m]; if (q.f.length > 20) o.partes[NOM[m] || m] = { fotogramas: q.f.length, fps: +(1000 / media(q.f)).toFixed(1), peor5: +(1000 / pct(q.f, .95)).toFixed(1), tirones: q.f.filter(f => f > 34).length, cpuDibujo: +media(q.c).toFixed(1), llamadas: q.ll, triangulos: q.tri }; } return o; };
   // medir a fondo: con la jugada en pausa dibuja la misma escena varias veces por fotograma, para salir del tope de 60, y apaga los efectos de uno en uno. Siempre en HIGH, que es lo que lleva el juego
-  const sin = (...L) => { const q = copia(NUEVO); for (const k of L) q.ef[k].on = false; return q; }, FASE5 = ['reflejo', 'losas', 'valla', 'haces', 'grada', 'metal'];
-  const PASOS = () => [['todo', copia(NUEVO)], ['sin reflejo', sin('reflejo')], ['sin losas', sin('losas')], ['sin haces', sin('haces')], ['sin valla, grada ni metal', sin('valla', 'grada', 'metal')], ['sin sombra difusa', sin('suave')], ['sin la fase 5', sin(...FASE5)], ['como en la 0.3.10', copia(ORIGINAL)], ['ULTRA', { ...copia(NUEVO), perfil: 'ULTRA' }]];
-  function mide() { if (margen) return; const P = PASOS(); margen = { P, i: 0, c: P[0][1], f: [], u: [], n: 0, cal: true, r: [], t: 0 }; repite = 1; reanuda = !X.enPausa(); X.pausa(true); X.REF.fijo = true; puesto = null; abre(); el.scrollTop = 0; aviso(); }
+  const todo = p => ({ ...copia(NUEVO), auto: false, perfil: p || 'HIGH' }), sin = (...L) => { const q = todo(); for (const k of L) q.ef[k].on = false; return q; }, FASE5 = ['reflejo', 'losas', 'valla', 'haces', 'grada', 'metal'];
+  const PASOS = () => [['todo', todo()], ['MEDIUM', todo('MEDIUM')], ['LOW', todo('LOW')], ['sin reflejo', sin('reflejo')], ['sin sombra difusa', sin('suave')], ['sin la fase 5', sin(...FASE5)], ['como en la 0.3.10', copia(ORIGINAL)], ['ULTRA', todo('ULTRA')]];
+  function mide() { if (margen) return; const P = PASOS(); margen = { P, i: 0, c: P[0][1], f: [], u: [], n: 0, cal: true, r: [], t: 0 }; repite = 1; reanuda = !X.enPausa(); X.pausa(true); puesto = null; abre(); el.scrollTop = 0; aviso(); }
   function aviso() { const r = document.getElementById('vlr'); if (r && margen) r.innerHTML = `<b style="font-size:15px;color:#f3a45e">Midiendo ${margen.i + 1} de ${margen.P.length}. No toques la pantalla.</b>`; }
   function prueba(f, u) { const M = margen; M.t += f; if (++M.n <= 10) return; M.f.push(f); M.u.push(u);
     if (M.cal) { if (M.f.length < 14) return; if (media(M.f) < 32 && repite < 24) { repite = Math.min(24, repite < 4 ? repite + 1 : Math.ceil(repite * 1.35)); M.f = []; M.u = []; M.n = 0; return; } M.cal = false; M.f = []; M.u = []; M.n = 0; return; }   // primero, cuántas veces hay que dibujarla para llenar el fotograma
     if (M.f.length < 40 && !(M.f.length > 12 && M.f.reduce((a, b) => a + b, 0) > 5000)) return;
     M.r.push([M.P[M.i][0], +(media(M.f) / repite).toFixed(2), +(media(M.u) / repite).toFixed(2), info.ll / repite | 0]); M.f = []; M.u = []; M.n = 0;
     if (++M.i < M.P.length) { M.c = M.P[M.i][1]; return aviso(); }
-    const t = M.r[0][1], R = { version: X.version, prueba: 'a fondo', parte: NOM[X.mode()] || X.mode(), veces: repite, tope: repite >= 24 && t * 24 < 32, msPorDibujo: Object.fromEntries(M.r.map(r => [r[0], r[1]])), cpuMs: M.r[0][2], llamadas: M.r[0][3], fpsPosibles: Math.round(1000 / t), ...aparato(), segundos: Math.round(M.t / 1000) };
-    margen = null; repite = 1; puesto = null; X.REF.fijo = false; muestra(R); }
+    const t = M.r[0][1], R = { version: X.version, prueba: 'a fondo', perfilDelJuego: X.GRAF.nombre, cambios: X.GRAF.log, parte: NOM[X.mode()] || X.mode(), veces: repite, tope: repite >= 24 && t * 24 < 32, msPorDibujo: Object.fromEntries(M.r.map(r => [r[0], r[1]])), cpuMs: M.r[0][2], llamadas: M.r[0][3], fpsPosibles: Math.round(1000 / t), ...aparato(), segundos: Math.round(M.t / 1000) };
+    margen = null; repite = 1; puesto = null; muestra(R); }
 
   // ---- panel
   const css = document.createElement('style'); css.textContent = `#vl{position:fixed;left:8px;right:8px;bottom:8px;max-width:430px;max-height:56vh;overflow:auto;z-index:9999;background:#14211bf2;color:#f4efdc;font:500 13px/1.35 Kanit,system-ui,sans-serif;border-radius:12px;padding:10px 12px;display:none;-webkit-user-select:text;user-select:text}#vl.ver{display:block}#vl h4{margin:10px 0 5px;font:800 13px Kanit,system-ui;color:#f3a45e}#vl .f{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}#vl button{font:600 13px Kanit,system-ui;color:#f4efdc;background:#2c4438;border:0;border-radius:8px;padding:9px 11px;min-height:38px}#vl button.on{background:#f3701e;color:#17130e}#vl label{display:grid;grid-template-columns:96px 1fr 42px;gap:8px;align-items:center;width:100%}#vl input[type=range]{width:100%}#vl .n{font-variant-numeric:tabular-nums}#vl textarea{width:100%;height:120px;background:#0d1612;color:#f4efdc;border:0;border-radius:8px;padding:8px;font:12px/1.35 ui-monospace,monospace;box-sizing:border-box}#vlb{position:fixed;right:8px;top:44%;z-index:9998;display:none;font:800 13px Kanit,system-ui;background:#f3701e;color:#17130e;border:0;border-radius:10px;padding:10px 12px}#vlb.ver{display:block}#vlc{position:fixed;top:0;bottom:0;width:3px;background:#f3701e;z-index:9997;display:none;pointer-events:none}#vlc::before{content:"ANTES";position:absolute;right:8px;top:64px;color:#fff;font:800 12px Kanit;text-shadow:0 0 4px #000}#vlc::after{content:"AHORA";position:absolute;left:10px;top:64px;color:#fff;font:800 12px Kanit;text-shadow:0 0 4px #000}`; document.head.append(css);
@@ -82,19 +78,19 @@ export function montar(X) {
     el.innerHTML = `<div class="f" style="justify-content:space-between;margin-top:0"><b style="font-size:15px">Visual Lab</b>${boton('cierra', 1, 'Ocultar')}</div><div class="n" id="vln"></div><div id="vlr"></div>
     <div class="f">${boton('margen', 1, 'Medir a fondo (30 s, solo)')}${boton('graba', 1, 'Grabar 30 s jugando')}</div>
     <h4>Comparar</h4><div class="f">${boton('vista', 'A', 'Antes', vista === 'A')}${boton('vista', '2', 'Pantalla partida', vista === '2')}${boton('vista', 'B', 'Ahora', vista === 'B')}</div>${vista === '2' ? desliza('corte', 'Corte', corte, .1, .9, .01) : ''}
-    <h4>Perfil gráfico</h4><div class="f">${Object.keys(PERFILES).map(p => boton('perfil', p, p, B.perfil === p)).join('')}${boton('auto', 1, 'Automático', B.auto)}</div>
+    <h4>Perfil gráfico</h4><div class="f">${Object.keys(PERFILES).map(p => boton('perfil', p, p, !B.auto && B.perfil === p)).join('')}${boton('auto', 1, 'Automático' + (B.auto ? ': ' + X.GRAF.nombre : ''), B.auto)}</div>
     <h4>Elementos</h4><div class="f">${boton('sombras', 1, 'Sombras', B.sombras)}${boton('tinta', 1, 'Contornos', B.tinta)}${boton('publico', 1, 'Público', B.publico)}${boton('ligera', 1, 'Quitar cabezas ocultas', B.ligera)}</div>
     ${efectos.length ? '<h4>Efectos nuevos</h4><div class="f">' + efectos.map(e => boton('ef', e.id, e.nombre, B.ef[e.id] && B.ef[e.id].on)).join('') + '</div>' + efectos.filter(e => e.max !== undefined).map(e => desliza('ef:' + e.id, e.nombre, B.ef[e.id] ? B.ef[e.id].v : e.valor, e.min, e.max, e.paso || .01)).join('') : ''}
     <h4>Luz</h4>${desliza('sol', 'Foco', B.sol, 0, 1.2, .01)}${desliza('ambiente', 'Ambiente', B.ambiente, 0, 1.2, .01)}
     <div class="f">${boton('copia0', 1, 'Restablecer')}</div>`; refresca();
   }
-  function refresca() { const v = document.getElementById('vln'); if (!v || !el.classList.contains('ver')) return; const f = media(dts); v.textContent = `${f ? (1000 / f).toFixed(0) : '–'} FPS · peor 5 % ${dts.length ? (1000 / pct(dts, .95)).toFixed(0) : '–'} · dibujo ${media(cpu).toFixed(1)} ms · ${info.ll} llamadas · ${Math.round(info.tri / 1000)} mil triángulos · ${renderer.domElement.width}x${renderer.domElement.height}` + (graba ? ` · grabando ${Math.round(graba.t / 1000)} de 30 s` : margen ? ` · x${repite}` : '') + (X.REF.lento && !margen ? ' · reflejo apagado: iba lento' : '') + (bajada ? ` · resolución −${Math.round(bajada * 100)} %` : ''); }
+  function refresca() { const v = document.getElementById('vln'); if (!v || !el.classList.contains('ver')) return; const f = media(dts); v.textContent = `${f ? (1000 / f).toFixed(0) : '–'} FPS · peor 5 % ${dts.length ? (1000 / pct(dts, .95)).toFixed(0) : '–'} · dibujo ${media(cpu).toFixed(1)} ms · ${info.ll} llamadas · ${Math.round(info.tri / 1000)} mil triángulos · ${renderer.domElement.width}x${renderer.domElement.height}` + (graba ? ` · grabando ${Math.round(graba.t / 1000)} de 30 s` : margen ? ` · x${repite}` : '') + ` · ${X.GRAF.lab}`; }
   function muestra(R) { abre(); const r = document.getElementById('vlr'), t = JSON.stringify(R, null, 1); r.innerHTML = '<b style="color:#f3a45e">Resultado. Cópialo y pégalo en el chat:</b><textarea readonly aria-label="Resultado"></textarea><div class="f"><button data-k="copia" data-v="1">Copiar resultado</button></div>'; r.querySelector('textarea').value = t; el.scrollTop = 0; lab.ultimo = R; }
   const linea = () => { ln.style.display = vista === '2' ? 'block' : 'none'; ln.style.left = 'calc(' + corte * 100 + '% - 1px)'; };
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { k, v } = b.dataset;
     if (margen) return; if (k === 'cierra') return cierra();
     if (k === 'copia') { const a = el.querySelector('textarea'); a.select(); const ok = () => { b.textContent = 'Copiado'; }; navigator.clipboard ? navigator.clipboard.writeText(a.value).then(ok, () => document.execCommand('copy') && ok()) : document.execCommand('copy') && ok(); return; }
-    if (k === 'vista') vista = v; else if (k === 'perfil') B.perfil = v; else if (k === 'ef') { const x = efectos.find(q => q.id === v), a = B.ef[v] || (B.ef[v] = { on: false, v: x.valor }); a.on = !a.on; }
+    if (k === 'vista') vista = v; else if (k === 'perfil') { B.perfil = v; B.auto = false; } else if (k === 'auto') B.auto = true; else if (k === 'ef') { const x = efectos.find(q => q.id === v), a = B.ef[v] || (B.ef[v] = { on: false, v: x.valor }); a.on = !a.on; }
     else if (k === 'copia0') { B = copia(NUEVO); vista = 'B'; } else if (k === 'graba') { graba = { t: 0, m: {} }; el.classList.remove('ver'); return; }
     else if (k === 'margen') return mide(); else B[k] = !B[k];
     guarda(); linea(); dibujaPanel(); });
@@ -102,7 +98,7 @@ export function montar(X) {
   bt.onclick = () => { if (margen) return; el.classList.contains('ver') ? cierra() : abre(); };
   const cierra = () => { el.classList.remove('ver'); if (reanuda) { reanuda = false; X.pausa(false); } };   // la jugada espera en pausa hasta que se cierra el panel
   const abre = () => { bt.classList.add('ver'); el.classList.add('ver'); dibujaPanel(); };
-  const lab = { pinta, abre, efecto(e) { efectos.push(e); puesto = null; }, get config() { return B; }, set config(v) { B = Object.assign(copia(NUEVO), v); puesto = null; }, vista(v) { vista = v; linea(); }, info: () => ({ ...info, dpr: dprPuesto, sombra: sun.shadow.mapSize.x }), graba: () => { graba = { t: 0, m: {} }; }, ultimo: null, mide };
+  const lab = { get libre() { return B.auto && vista === 'B' && !margen; }, pinta, abre, efecto(e) { efectos.push(e); puesto = null; }, get config() { return B; }, set config(v) { B = Object.assign(copia(NUEVO), v); puesto = null; }, vista(v) { vista = v; linea(); }, info: () => ({ ...info, dpr: dprPuesto, sombra: sun.shadow.mapSize.x }), graba: () => { graba = { t: 0, m: {} }; }, ultimo: null, mide };
   lab.efecto({ id: 'sombreado', nombre: 'Sombreado por material', fase: 2, valor: 1, min: 0, max: 2, pon(on, v) { X.VG.s.value = on ? 1 : 0; X.VG.f.value = v; } });
   lab.efecto({ id: 'linea', nombre: 'Contorno variable', fase: 2, valor: 1, min: 0, max: 1.6, pon(on, v) { X.VG.l.value = on ? v : 0; } });
   const P = X.VG.p.value;
