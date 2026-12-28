@@ -1,11 +1,11 @@
 // Visual Lab de OkHero!: medir, comparar antes/después y ajustar los gráficos en tiempo real. Solo se carga en la prueba (/next/): la beta pública no lo descarga.
 // Solo dibuja: no lee ni escribe nada de la física, las reglas ni los controles.
 // Fases siguientes: lab.efecto({id, nombre, fase, pon(activo, valor), min, max, paso, valor}) añade su interruptor (y su deslizador) al panel, y entra solo en la comparación A/B.
-const CLAVE = 'okhero-visual-lab-6';
+const CLAVE = 'okhero-visual-lab-7';
 export const PERFILES = {   // HIGH es exactamente lo que lleva hoy el juego
   LOW: { res: 1, sombra: 512 }, MEDIUM: { res: 1.5, sombra: 1024 }, HIGH: { res: 2, sombra: 2048 }, ULTRA: { res: 3, sombra: 4096 } };
 const ORIGINAL = { perfil: 'HIGH', auto: false, sombras: true, tinta: true, publico: true, ligera: false, sol: .42, ambiente: .6, ef: {} };   // el juego antes de la mejora (0.3.10)
-const NUEVO = { ...ORIGINAL, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 }, contacto: { on: true, v: 1 }, suave: { on: true, v: 1 }, focos: { on: true, v: 1 }, momento: { on: true, v: 1 }, agarre: { on: true, v: 1 }, aparta: { on: true, v: 1 }, freno: { on: true, v: 1 }, estirada: { on: true, v: 1 }, giro: { on: true, v: 1 }, patin: { on: true, v: 1 }, pala: { on: true, v: 1 }, manos: { on: true, v: 1 } } };   // lo que lleva ahora
+const NUEVO = { ...ORIGINAL, ligera: true, ef: { sombreado: { on: true, v: 1 }, linea: { on: true, v: 1 }, contacto: { on: true, v: 1 }, suave: { on: true, v: 1 }, focos: { on: true, v: 1 }, momento: { on: true, v: 1 }, agarre: { on: true, v: 1 }, aparta: { on: true, v: 1 }, freno: { on: true, v: 1 }, estirada: { on: true, v: 1 }, giro: { on: true, v: 1 }, patin: { on: true, v: 1 }, pala: { on: true, v: 1 }, manos: { on: true, v: 1 }, reflejo: { on: true, v: 1 }, losas: { on: true, v: 1 }, valla: { on: true, v: 1 }, haces: { on: true, v: 1 }, grada: { on: true, v: 1 }, metal: { on: true, v: 1 } } };   // lo que lleva ahora
 const media = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), pct = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * p))] || 0; };
 
 export function montar(X) {
@@ -97,6 +97,14 @@ export function montar(X) {
   lab.efecto({ id: 'suave', nombre: 'Sombra difusa', fase: 3, valor: 1, min: 0, max: 2, pon(on, v) { P.x = on ? v : 0; } });
   lab.efecto({ id: 'focos', nombre: 'Focos en la pista', fase: 3, valor: 1, min: 0, max: 2, pon(on, v) { P.y = on ? v : 0; } });
   lab.efecto({ id: 'momento', nombre: 'Luz del momento', fase: 3, valor: 1, min: 0, max: 1.6, pon(on, v) { X.VG.mom = on ? v : 0; } });
+  // escenario
+  const E = X.VG.e.value;
+  lab.efecto({ id: 'reflejo', nombre: 'Reflejo en la pista', fase: 5, valor: 1, min: 0, max: 1.8, pon(on, v) { E.x = on ? v : 0; } });
+  lab.efecto({ id: 'losas', nombre: 'Losas y marcas', fase: 5, valor: 1, min: 0, max: 2, pon(on, v) { E.y = on ? v : 0; } });
+  lab.efecto({ id: 'valla', nombre: 'Valla acabada', fase: 5, valor: 1, pon(on) { const v = on ? 1 : 0; if (E.z !== v) { E.z = v; X.VG.valla(); } for (const m of X.VG.zoc) m.visible = on; } });
+  lab.efecto({ id: 'haces', nombre: 'Haces de luz', fase: 5, valor: 1, min: 0, max: 2.5, pon(on, v) { X.VG.h.value = on ? v : 0; X.VG.haz.visible = on; } });
+  lab.efecto({ id: 'grada', nombre: 'Luz de la grada', fase: 5, valor: 1, min: 0, max: 1.6, pon(on, v) { E.w = on ? v : 0; } });
+  lab.efecto({ id: 'metal', nombre: 'Portería de metal', fase: 5, valor: 1, min: 0, max: 1.8, pon(on, v) { X.VG.po.value = on ? v : 0; } });
   // movimiento: se nota al jugar. En la pantalla partida las dos mitades llevan el mismo, porque la postura se calcula una vez por fotograma
   for (const [id, nombre] of [['agarre', 'Dos manos en el stick'], ['aparta', 'Stick fuera de la pierna'], ['freno', 'Frenada'], ['estirada', 'Zancada a la bola'], ['giro', 'Giro anticipado'], ['patin', 'Patinaje con impulso'], ['pala', 'Bola en la pala'], ['manos', 'Agarre']]) lab.efecto({ id, nombre, fase: 4, valor: 1, pon(on) { if (X.ANI) X.ANI[id === 'pala' ? 'contacto' : id] = on; } });
   return lab;
