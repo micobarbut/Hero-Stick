@@ -24,3 +24,6 @@ Grabar cuesta 0,006 ms por fotograma en el ordenador de pruebas y unos 4 MB como
 
 ## Archivos
 `next/index.html`, `next/lab/visual.js`. Dependencias añadidas: ninguna.
+
+## 0.9.0 (148) · aprobada con un cambio
+La entrada enseña al jugador de cuerpo entero, con stick y bola, en cualquier edad y forma de pantalla. Elige el lado en el que no lo tape nadie.

@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **147**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **148**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo».
 
@@ -32,6 +32,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 ## Portero: la pala tapa entre las piernas
 
 - En las posturas de espera (`cuclillas`, `media`, `rodilla`) la pala va plana en el suelo, delante del hueco. Si se cambia una postura, pasar `visual/entrepiernas.py`: raso al centro, flojo o medio, 0 % de gol.
+- Coge el stick por el mango (`MANGO`, en `gkFinal()`): la pala no se mueve de su sitio y el tronco se inclina para que el guante siga bajo. Si se toca, pasar también rasos a los dos lados: con la mano alta entraba el 66 % por el lado del stick en los pequeños.
 - Un raso muy fuerte (`SALTA`, relativo a cada categoría) bota en la pala y pasa por encima (`saltaStick()`); entra algo menos de la mitad de las veces en Sénior.
 
 ## Escenario y reflejo de la pista
@@ -44,7 +45,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 
 - Resolución, tamaño de sombras, sombra difusa, reflejo y haces se deciden solo en `GRAF` (perfiles HIGH, MEDIUM, LOW y MIN, con ajuste automático). No llamar a `setPixelRatio` ni cambiar `sun.shadow.mapSize` o `renderer.shadowMap.autoUpdate` en otro sitio.
 - Todo efecto nuevo que cueste rendimiento lleva su interruptor en `GRAF.P`, apagado en LOW y MIN.
-- Si se toca `GRAF.mide`, pasar `visual/graf_sim.js`: 18 móviles simulados, todos bien. No comparar nunca tiempos del menú con tiempos de una jugada.
+- Si se toca `GRAF.mide`, pasar `visual/graf_sim.js`: 21 móviles simulados, todos bien (`node visual/graf_sim.js <html>`). Un congelón suelto al montar jugadores no cuenta como lentitud. No comparar nunca tiempos del menú con tiempos de una jugada.
 
 ## Posprocesado: `POST`
 
@@ -65,6 +66,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 
 - Solo antes de la jugada (`mode==='ready'`) y después del final. Nunca mientras se juega: lo aceptó así Xavi.
 - La repetición sobrescribe las posturas y las devuelve al acabar con `rotation` (tres ángulos), no con `quaternion`: si no, el jugador celebra de espaldas. Comprobarlo con `visual/de_cara.py`.
+- En la entrada a pista el jugador sale siempre de cuerpo entero, con stick y bola: la distancia sale de `DIR.caja()`, no de un número fijo.
 - `DIR.suelta()` vacía lo grabado en `limpia()`: no guardar figuras entre jugadas.
 
 ## Capa: tela simulada

@@ -40,3 +40,13 @@ ULTRA (densidad 3, sombras de 4096) solo se elige en el Visual Lab. Ningún perf
 | Piezas, uno contra uno | 222 | 111 |
 
 Coste gráfico en el ordenador de pruebas: HIGH 100 %, LOW 33 %, MIN 25 %. Pruebas: 18 móviles simulados, 300 partidas en MIN, memoria de 0 a 12 y finales vistos en MIN. MIN, sin medir en el Vivo.
+
+# 0.9.0 (148) · tirones y perfil
+
+**iPhone de Xavi, 0.8.1, en un final:** HIGH 2,55 ms · MEDIUM 1,40 · LOW 1,28 · ULTRA 5,83 · procesador 0,54 ms. No es comparable con los 12–13 ms de la 0.5.1, que eran en un uno contra uno.
+
+- **Fallo corregido.** El juego estaba en MEDIUM en ese iPhone sin necesidad. Al elegir nivel se congela para montar jugadores, y dos o tres congelones seguidos parecían lentitud. Ahora cada fotograma pesa como mucho 2,2 veces el normal de su grupo.
+- Para volver a subir bastan unos 12 s fluidos (antes 27) y tiene dos intentos por versión (antes uno).
+- **Montaje de jugadores:** el pantalón base se pinta una vez por equipación y talla y solo se añade el dorsal, idéntico punto por punto. La cadera se calcula con Newton, 2,4 veces más rápido y con 0,001 mm de diferencia. Mediana en 30 niveles, en el ordenador de pruebas: de 138 a unos 95 ms. El primer nivel de la sesión sigue en unos 500 ms.
+
+Pruebas: 21 móviles simulados, 300 partidas, memoria de 0 a 12 y chuts rasos. Sin medir en un móvil.
