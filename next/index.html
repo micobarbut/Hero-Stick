@@ -3362,7 +3362,7 @@ function saltaTut(){ if(!TUT) return; for(const k of TUT.lista) aprende(k); cons
 const pasoTut=()=>{ const p=LEC[TUT.k].p; let c=null; while(TUT.n<p.length&&p[TUT.n].h()) TUT.n++; const q=p[TUT.n]; if(q&&(!q.si||q.si())) c=q; TUT.act=c; const x=c?c.t:TUT.txt; if(x!==TUT.txt){ TUT.txt=x; $('tutT').textContent=_(x); } $('tutM').textContent=c&&c.lee?_('Toca para seguir'):''; return c; };
 function tickLec(dt){ const T=TUT, L=LEC[T.k]; if(T.fin){ T.fin.t+=dt; if(T.fin.t>(T.fin.ok?1.25:1.2)){ if(T.fin.ok){ aprende(T.k); siguienteLec(); } else escena(); return 0; } return dt*(T.fin.ok?.75:.25); }
   T.t+=dt; if(L.ok&&L.ok()){ finLec(true); return dt; } const c=pasoTut(); if(T.fin) return dt; return c?dt*(c.k?c.k():0):dt; }
-function finLec(gol){ const T=TUT, L=LEC[T.k]; if(T.fin) return; const ok=L.gol?gol||(T.fallos>1&&S.kicks.length>0&&T.n>=L.p.length):L.ok?L.ok():gol; T.fin={ok,t:0}; T.act=null; S.tap=null; if(!ok) T.fallos++; $('tut').classList.add(ok?'bien':'mal'); T.txt=ok?'¡Bien hecho!':'Otra vez: tú puedes.'; $('tutT').textContent=_(T.txt); sfx(ok?'exito':'pierde'); vibra(ok?[20,40,20]:20); }
+function finLec(gol){ const T=TUT, L=LEC[T.k]; if(T.fin) return; const ok=L.gol?gol||(T.fallos>1&&S.kicks.length>0&&T.n>=L.p.length)||T.fallos>2:L.ok?L.ok():gol; T.fin={ok,t:0}; T.act=null; S.tap=null; if(!ok) T.fallos++; $('tut').classList.add(ok?'bien':'mal'); T.txt=ok?'¡Bien hecho!':'Otra vez: tú puedes.'; $('tutT').textContent=_(T.txt); sfx(ok?'exito':'pierde'); vibra(ok?[20,40,20]:20); }
 // la mano que enseña el gesto
 function dibujaMano(){ { const c=TUT&&!TUT.fin&&!paused&&TUT.act, j=c&&c.v&&c.v(), q=j&&sitioMate(j); if(q){ const [col]=estadoPase(j), x=q.fuera?q.ex:q.x, y=q.fuera?q.ey:q.pie-2, u=(performance.now()/1000)%1; for(const k of [u,(u+.5)%1]){ const r=clamp(q.h*.33,17,44)*(1+1.5*k); g2.globalAlpha=1-k; for(const [w,s] of [[9,'#1a1a1a'],[5,col]]){ g2.lineWidth=w; g2.strokeStyle=s; g2.beginPath(); g2.ellipse(x,y,r,r*.4,0,0,7); g2.stroke(); } } g2.globalAlpha=1; } }
   const c=TUT&&!TUT.fin&&!paused&&TUT.act, m=c&&c.m&&c.m(); if(!m||sw||S.drag||S.tap) return; const [k,x0,y0]=m, t=(performance.now()/1000)%1.5/1.5, e=u=>u*u*(3-2*u); let x=x0,y=y0,al=1,P=[];
@@ -4157,7 +4157,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='149', VN='0.9.1', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='150', VN='0.9.2', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4237,6 +4237,11 @@ const POST={nat:renderer.getContext().getContextAttributes().antialias,f:{brillo
     if(f.brillo>0){ this.saca.uniforms.m.value=this.rt.texture; this.saca.uniforms.p.value.set(1/w,1/h); this.paso(this.saca,B[0]); bo(B[0],B[1],1.6,0); bo(B[1],B[2],0,1.2); bo(B[2],B[3],1.6,0); bo(B[3],B[4],0,1.4); }
     g.m.value=this.rt.texture; g.a.value=f.brillo>0?B[2].texture:null; g.b.value=f.brillo>0?B[4].texture:null; g.g.value.set(1+(C.ex-1)*f.color,C.co*f.color,1+(C.sa-1)*f.color,C.te*f.color); g.h.value.set(C.vi*f.vineta,C.br*f.brillo,f.color,0); { const I=this.im; g.i.value.set(I&&I.t<.10?.92*I.k:0,I&&I.t<.05?0:1); } this.paso(this.fin,null); } };
 function loop(t){ const dt=Math.min(.033,(t-lt)/1000); if(!paused&&!window.cargado&&(!VLAB||VLAB.libre)) GRAF.mide(t-lt,mode==='run'||mode==='duel'||mode==='play',mode==='menu'||mode==='ready'||mode==='intro'||mode==='ended'); lt=t; if(!paused){ const q=dt*(BIO.ritmo||1); if(!DIR.repite(q)){ update(q); sync(q); DIR.graba(q); } emoTick(q); } sonidos(dt); updCam(dt); DIR.tick(paused?0:dt); POST.animo(dt); if(LAB) LAB.fotograma(t,dt); if(VLAB) VLAB.pinta(t,dt); else POST.pinta(); draw2d(); if(window.cargado&&(cabezas.ok||t-lt0>9000)&&(demo||S.lv||t-lt0>4000)){ cargado(); window.cargado=null; } requestAnimationFrame(loop); }
+// el móvil puede quitarle la tarjeta gráfica al juego (al cambiar de app, con poca memoria). Se para la jugada y, al recuperarla, se repintan las caras, que son lo único cuyo dibujo no se guarda.
+// Si no vuelve en 4 s con el juego a la vista, se recarga la página; dos veces por sesión como mucho
+{ let t=0; const el=renderer.domElement, mira=()=>{ clearInterval(t); let n=0; t=setInterval(()=>{ if(!renderer.getContext().isContextLost()) return clearInterval(t); if(document.hidden||++n<8) return; clearInterval(t); let k=9; try{ k=+sessionStorage.getItem('okhero-sin3d')||0; sessionStorage.setItem('okhero-sin3d',k+1); }catch(e){} if(k<2) location.reload(); },500); };
+  el.addEventListener('webglcontextlost',()=>{ if(TUT) paused=true; else pause(); mira(); });
+  el.addEventListener('webglcontextrestored',()=>{ clearInterval(t); REF.vale=false; POST.quita(); for(const o of [...Object.values(fiTx),...Object.values(cabMats)]) if(o.pinta) o.pinta(); if(TUT) paused=false; }); }
 new ResizeObserver(resize).observe(stage);
 applyLang(); resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); novTrasCarga(); requestAnimationFrame(loop);
 document.querySelectorAll('.yr').forEach(e=>e.textContent=Math.max(2026,new Date().getFullYear()));
@@ -4244,6 +4249,7 @@ document.querySelectorAll('.yr').forEach(e=>e.textContent=Math.max(2026,new Date
 // Al abrir el juego o volver a él desde otra app, si hay versión nueva y estás en el inicio, se actualiza sola.
 // Si estás jugando no se interrumpe: al volver al inicio aparece el botón. Si la recarga no la trae todavía, queda el botón y no se repite.
 let newV='';
+if(ENSAYO&&/github\.io$/.test(location.hostname)){ const mira=async()=>{ try{ const x=await (await fetch(location.pathname+'version.json?t='+Date.now(),{cache:'no-store'})).json(); if(+x.v>+VER){ newV=String(x.v); $('upd').style.display='flex'; } }catch(e){} }; mira(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) mira(); }); }
 function update2(){ if(!newV) return; try{sessionStorage.setItem('okhero-upd',newV)}catch(e){} $('upd').lastElementChild.textContent=_('Actualizando…'); location.replace(location.pathname+'?v='+newV); }
 async function checkVer(auto){
   if(!ONLINE||PRUEBA) return; let v=''; try{ const q=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!q.ok) return; v=String((await q.json()).v); }catch(e){ return; }
@@ -4335,7 +4341,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.1 (149)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.2 (150)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
