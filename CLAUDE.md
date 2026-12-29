@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **152**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **153**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y dejar `CLUBS={}` (CP Tordera, en espera hasta que avise Xavi).
@@ -85,3 +85,10 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - El trabajo pesado entre fotogramas tiene que poner `cargaT=performance.now()` al acabar, o parecerá que se ha salido de la app.
 - Después de salir, el audio no se despierta: se cierra y se abre otro con el primer toque (`SND.viejo`).
 - La vibración pasa por `fuerte()`: mínimo 32 ms. El móvil no deja elegir la fuerza.
+
+## Idiomas: seis
+
+- `es`, `ca`, `en`, `pt`, `gl` y `eu`. Cada entrada de `TXT` lleva **cinco** traducciones, en el orden `ca, en, pt, gl, eu`; las de gallego y euskera están en el bloque `GE`, justo antes de `_()`.
+- Un texto nuevo va también en `GE` o en su propio bloque con las cinco. Además de `TXT` hay textos en las frases de carga, `sin3D()`, `FRASES` (pancartas) y `NOV` (novedades y ayuda).
+- En euskera, no pegar terminaciones a `{0}` ni al nombre del jugador: cambian con cada palabra. Usar la forma «Igo: {0}».
+- Comprobarlo con `visual/pantallas.py` (seis idiomas, cinco tamaños): en 320 px es donde rebosa.
