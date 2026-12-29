@@ -14,7 +14,7 @@ def fila(R,Y,ys):
 def hace(f,cel,es,ct=0):
     im=np.asarray(Image.open(C+f+'.webp').convert('RGBA'))[...,3]; S,ys_=sil(im,cel['S'],(0,512),es); B,yb=sil(im,cel['B'],(512,512),es)
     t=[ys_(min(S)),ys_(max(S)),yb(min(B)),yb(max(B))]; y1=max(t[0],t[2])+5; y0=min(t[1],t[3])-5; ys=np.linspace(y0,y1,57); a=fila(S,ys_,ys); b=fila(B,yb,ys)
-    if ct: y1=max(t[0],t[2])-5; ys=np.linspace(y0,y1,57); a=fila(S,ys_,ys); b=fila(B,yb,ys)
+    if ct: y1=max(t[0],t[2])+26; ys=np.linspace(y0,y1,57); a=fila(S,ys_,ys); b=fila(B,yb,ys)
     return [round(y0),round(y1),*([round(t[0]-5),round(t[2]-5)] if ct else []),*[int(round(v)) for r in zip(*a,*b) for v in r]]
 for id,d in J.items():
     if d.get('h3'): continue

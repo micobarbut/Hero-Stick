@@ -14,7 +14,7 @@ class V:
             v=(L,R)[F_]; w=sg*gaussian_filter1d(maximum_filter1d(sg*v,41),14); b=np.clip((-62-g)/40,0,1); v[:]=v+(w-v)*b
         s.g,s.c,s.h=g,(L+R)/2,(R-L)/2+4
     def x(s,f,Y): return np.interp(Y,s.g,s.c)+np.interp(Y,s.g,s.h)*np.sin(f)
-def par(A,B,qd,LA,LB,N,rad=55):
+def par(A,B,qd,LA,LB,N,rad=55,cara=True):
     Q=np.radians(qd); y1=max(A.y1,B.y1)+5; y0=min(A.y0,B.y0)-5; al=np.linspace(-np.pi/2,np.pi/2,N)
     def mapa(al,Y):
         n=al/(np.pi/2); kl=np.clip((-n-.15)/.85,0,1)**2; kr=np.clip((n-.15)/.85,0,1)**2; return A.x(np.clip(al-Q/2*(1-kl),-np.pi/2,np.pi/2),Y),B.x(np.clip(al+Q/2*(1-kr),-np.pi/2,np.pi/2),Y)
@@ -28,7 +28,7 @@ def par(A,B,qd,LA,LB,N,rad=55):
         a,b=mapa(fa,(ay+by)/2); i=np.argmin(np.abs((a-ax)+(b-bx))); m=(ay+by)/2; K.append(((a[i]+b[i])/2,m)); D.append((ax-a[i],ay-m,bx-b[i],by-m))
     K=np.array(K); D=np.array(D); G=lambda X,Z:np.exp(-(((X[:,None,0]-Z[None,:,0])/rad)**2+((X[:,None,1]-Z[None,:,1])/rad)**2)); W=np.linalg.solve(G(K,K)+1e-3*np.eye(len(K)),D)
     M=np.stack([(P[...,0]+P[...,2])/2,P[...,1]],-1).reshape(-1,2); E=(G(M,K)@W).reshape(N,N,4); P+=E*np.cos(al)[None,:,None]**.5
-    z=72*np.cos(al)[None,:]*np.sin(np.pi*np.linspace(0,1,N))[:,None]**.5; return np.concatenate([P,z[...,None],z[...,None]],-1)
+    z=(72 if cara else 0)*np.cos(al)[None,:]*np.sin(np.pi*np.linspace(0,1,N))[:,None]**.5; return np.concatenate([P,z[...,None],z[...,None]],-1)
 def cod(P,e): return base64.b64encode(np.clip(np.round(P.reshape(-1,6)*e),-32767,32767).astype('<i2').tobytes()).decode()
 for id in IDS:
     d=J[id]; e=d.get('e',50); N=33; oj,bo=d['oj'],d['bo']; mi=lambda L:[(-x,y) for x,y in L]; p2=lambda v:[(o[0],o[1]) for o in oj[v]]+[(bo[v][0],bo[v][1])]
@@ -41,7 +41,7 @@ for id in IDS:
                 global par; Lx=[]; return par0(A,B,q)
         return {'FQ':cod(z(F,Q,40,(LF,LQ)),e),'GQ':cod(z(FG,Q,40,(LG,LQ)),e),'QS':cod(z(Q,S,50,qs),e)}
     def par0(A,B,qd): 
-        k=((A.x(0,-60),-60),); g=par.__globals__; return par(A,B,qd,[(0,900)],[(0,900)],N)
+        k=((A.x(0,-60),-60),); g=par.__globals__; return par(A,B,qd,[(0,900)],[(0,900)],N,cara=False)
     d['par'].update(cap('h'+id,d['cel'],1.6,True))
     if 'ct' in d: d['tp'].update(cap('t'+id,d['tc'],1.05,False))
 json.dump(J,open(sys.argv[2],'w'),separators=(',',':'))
