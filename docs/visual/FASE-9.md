@@ -50,3 +50,15 @@ Coste gráfico en el ordenador de pruebas: HIGH 100 %, LOW 33 %, MIN 25 %. Prueb
 - **Montaje de jugadores:** el pantalón base se pinta una vez por equipación y talla y solo se añade el dorsal, idéntico punto por punto. La cadera se calcula con Newton, 2,4 veces más rápido y con 0,001 mm de diferencia. Mediana en 30 niveles, en el ordenador de pruebas: de 138 a unos 95 ms. El primer nivel de la sesión sigue en unos 500 ms.
 
 Pruebas: 21 móviles simulados, 300 partidas, memoria de 0 a 12 y chuts rasos. Sin medir en un móvil.
+
+# 0.9.1 (149) · abaratar HIGH
+
+**iPhone de Xavi, 0.9.0, en carrera:** HIGH 15,66 ms · MEDIUM 8,90 · LOW 5,56 · ULTRA 24,18 · 442 llamadas. HIGH no cabe con margen en 16,6 ms. El ajuste subió a HIGH, vio 19,7 ms y volvió a MEDIUM: correcto. La lectura anterior («HIGH va sobrado») era errónea, porque salía de un final.
+
+Cambios, sin diferencia visible:
+1. Sombras: 5 lecturas del mapa; las otras 16 solo junto a un borde.
+2. Sombra difusa de la pista: primero el anillo exterior; el resto, solo donde hay sombra.
+3. Reflejo: uno de cada dos fotogramas, con su propia matriz. Al cortar de plano, siempre.
+4. Bordes suavizados una sola vez (antes, en la imagen intermedia y en el lienzo) y sin guardar la profundidad.
+
+En el ordenador de pruebas, sin tarjeta gráfica: HIGH entre un 10 y un 14 % menos; llamadas, de 361 a 304 con compañeros. Con la misma semilla, la imagen difiere menos que dos pasadas de la misma versión. Falta la medida en el iPhone: «Medir a fondo» incluye ahora resolución, tamaño de sombras, reflejo y bordes por separado.
