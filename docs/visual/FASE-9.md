@@ -62,3 +62,5 @@ Cambios, sin diferencia visible:
 4. Bordes suavizados una sola vez (antes, en la imagen intermedia y en el lienzo) y sin guardar la profundidad.
 
 En el ordenador de pruebas, sin tarjeta gráfica: HIGH entre un 10 y un 14 % menos; llamadas, de 361 a 304 con compañeros. Con la misma semilla, la imagen difiere menos que dos pasadas de la misma versión. Falta la medida en el iPhone: «Medir a fondo» incluye ahora resolución, tamaño de sombras, reflejo y bordes por separado.
+
+**Resultado en el iPhone, 0.9.1, en carrera:** HIGH 12,76 ms (la segunda pasada, 12,76) · MEDIUM 7,41 · LOW 6,33 · 361 llamadas. El juego se mantiene en HIGH. Fase cerrada. La medida en uno contra uno (2,13 ms con 18 repeticiones) no es comparable: probablemente la tarjeta gráfica acelera con tanta carga.
