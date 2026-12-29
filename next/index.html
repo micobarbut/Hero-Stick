@@ -3481,11 +3481,13 @@ function finSon(goal,msg){ if(goal) sfx('red'); else if(robo()) sfx('robo'); if(
 // cada animación suena cuando la cámara llega a ella
 function animSon(){ const g=S.result.goal, t=finS(), a=S.anim; if(S.caida&&!S.caida.s&&t>=S.caida.ti){ S.caida.s=1; sfx('caida',.8,0); vibra([50,30,25]); } if(S.son<1&&t>=(g?.35:TINI)){ S.son=1; sfx((g?FEST[a.h]:PENA[a.p])[0]); } if(S.son<2&&t>=TG){ S.son=2; SND.calla(); sfx((S.rk?FEST[a.q]:g?DERROTA[a.d]:GANA[a.g])[0]); }
   if(t>.8&&!S.tip){ S.tip=1; $('read').textContent=_('Toca para seguir'); } }
+// el gol cuenta en cuanto entra: si se cierra el juego durante la celebración, ya está guardado y enviado
+function apunta(st){ if(S.apunt) return; S.apunt=1; if(endless){ streak++; bestStreak=Math.max(bestStreak,streak); } else { const k=bk(curCat,lvIdx); best[k]=Math.max(best[k]||0,st.filter(Boolean).length); } saveBest(); }
 function finish(goal,msg){
   if(TUT) return finLec(goal);
   if(mode==='ended') return; S.pase=null; S.tap=null; S.ro=null; S.pez=null; S.gk.cada=null; if(FIS&&(mode==='run'||mode==='duel')){ const b=S.ball, v=hyp(b.vx,b.vy); if(v>6){ b.vx*=6/v; b.vy*=6/v; } }   // al perderla sale rodando, no disparada por el último regate
   if(goal) VFX.gol(S.ball); mode='ended'; endT=goal?5.1:S.kicks.length?4.8:3.4; S.result={goal,msg}; S.fin=0; S.anim={h:alAzar('h',FEST.length),p:alAzar('p',PENA.length),g:alAzar('g',GANA.length),d:alAzar('d',DERROTA.length),q:RFEST[alAzar('q',RFEST.length)],tb:[FTB[alAzar('tf',4)],PTB[alAzar('tp',4)]],eq:[[alAzar('mf',AFEST.length),alAzar('mp',APENA.length)],[alAzar('rf',AFEST.length),alAzar('rp',APENA.length)]].map(e=>[AFEST[e[0]],APENA[e[1]]]),r:Math.floor(Math.random()*120)}; S.caida=null; S.rk=null; S.fase=0; if(!goal) alSuelo(); if(robo()){ const b=S.frontal&&S.riv.includes(S.frontal)?S.frontal:S.riv.reduce((a,q)=>hyp(q.x-S.ball.x,q.y-S.ball.y)<hyp(a.x-S.ball.x,a.y-S.ball.y)?q:a); S.rk=b; }
-  { const a=S.anim, onda=goal&&FEST[a.h][0]==='onda'; TINI=goal?0:S.caida?S.caida.T:S.kicks.length?.75:.3; TG=TINI+(DURA[(goal?FEST[a.h]:PENA[a.p])[0]]||(goal?2.9:2.6)); endT=TG+(onda?0:DURA[(S.rk?FEST[a.q]:goal?DERROTA[a.d]:GANA[a.g])[0]]||2.6); if(onda) TG=99; } S.son=0; S.redT=goal?1.15:0; S.redS=Math.sign(S.ball.x-GX)||1; if(goal) endT+=1.15; finSon(goal,msg); S.gk.stance=goal?'derrota':'gana'; S.gk.down=0; S.gk.hand=null; $('banner').style.display='none'; vignette(false); $('read').textContent=''; if(goal) renderGoals(stars(true));
+  { const a=S.anim, onda=goal&&FEST[a.h][0]==='onda'; TINI=goal?0:S.caida?S.caida.T:S.kicks.length?.75:.3; TG=TINI+(DURA[(goal?FEST[a.h]:PENA[a.p])[0]]||(goal?2.9:2.6)); endT=TG+(onda?0:DURA[(S.rk?FEST[a.q]:goal?DERROTA[a.d]:GANA[a.g])[0]]||2.6); if(onda) TG=99; } S.son=0; S.redT=goal?1.15:0; S.redS=Math.sign(S.ball.x-GX)||1; if(goal) endT+=1.15; finSon(goal,msg); S.gk.stance=goal?'derrota':'gana'; S.gk.down=0; S.gk.hand=null; $('banner').style.display='none'; vignette(false); $('read').textContent=''; if(goal){ const st=stars(true); renderGoals(st); apunta(st); }
   const big=$('big'); big.firstElementChild.textContent=goal?_('¡Gol!'):_(msg); big.classList.toggle('f',!goal); big.style.display='grid';
 }
 // ---------- choques ----------
@@ -3508,17 +3510,15 @@ function alSuelo(){ if(!duo()) return; const c=S.team[0], [hx,hy]=cuerpoH(), sc=
 function showResult(){
   SND.calla(); $('read').textContent=''; S.flash=0;
   $('big').style.display='none';
-  const {goal,msg}=S.result, st=stars(goal), n=st.filter(Boolean).length, key=endless?'racha':bk(curCat,lvIdx);
+  const {goal,msg}=S.result, st=stars(goal), n=st.filter(Boolean).length, key=endless?'racha':bk(curCat,lvIdx); if(goal) apunta(st);
   if(goal) stat(key).goles++; else { const f=stat(key).fallos; f[msg]=(f[msg]||0)+1; }
   saveStats(); renderGoals(st); if(goal){ sfx('exito'); const yo=S; st.filter(Boolean).forEach((x,i)=>setTimeout(()=>{ if(S===yo&&!endless){ sfx('estrella',i,0); vibra(12); } },1250+i*230)); } else sfx('pierde');
   if(endless){
-    if(goal){ streak++; bestStreak=Math.max(bestStreak,streak); saveBest(); }
     $('rTitle').textContent=goal?_('¡Gol!'):_('Fin de la racha');
     $('rMsg').textContent=goal?_('Llevas {0} seguidos. El siguiente contraataque es más difícil.',goals(streak)):_('{0}. Racha: {1}. Tu récord: {2}.',_(msg).replace(/^¡|!$/g,''),streak,bestStreak);
     $('rStars').innerHTML=''; $('bNext').textContent=_('Siguiente contra'); $('bNext').style.display=goal?'block':'none';
     $('bAgain').textContent=goal?_('Plantarse aquí'):_('Empezar otra racha');
   } else {
-    if(goal){ best[bk(curCat,lvIdx)]=Math.max(best[bk(curCat,lvIdx)]||0,n); saveBest(); }
     const lastLv=lvIdx===LEVELS.length-1, up=goal&&lastLv&&curCat<7; if(up){ const yo=S; setTimeout(()=>{ if(S===yo) sfx('sube'); },2100); }
     $('rTitle').textContent=goal?_('¡Gol!'):_('Jugada perdida');
     $('rMsg').textContent=up?_('¡{0} superada! Subes a {1} ({2}): más altos, más rápidos y con un portero mejor.',_(CATEG[curCat].name),_(CATEG[curCat+1].name),_(CATEG[curCat+1].ages))
@@ -3929,7 +3929,7 @@ const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xx
 let me=null; try{me=JSON.parse(almacen.getItem('stickhero-player'))}catch(e){}
 if(!me||!me.id||!me.secret) me={id:uuid(),secret:uuid(),name:''};
 const saveMe=()=>{try{almacen.setItem('stickhero-player',JSON.stringify(me))}catch(e){}}; saveMe();
-const rpc=(fn,body)=>fetch(SB.u+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.k,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{ if(!r.ok) throw new Error('rpc '+r.status); const t=await r.text(); return t?JSON.parse(t):null; });
+const rpc=(fn,body)=>{ const C=window.AbortController?new AbortController():null, T=C&&setTimeout(()=>C.abort(),12000); return fetch(SB.u+'/rest/v1/rpc/'+fn,{method:'POST',signal:C?C.signal:undefined,headers:{apikey:SB.k,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{ if(!r.ok) throw new Error('rpc '+r.status); const t=await r.text(); return t?JSON.parse(t):null; }).finally(()=>clearTimeout(T)); };
 const auth=()=>({p_id:me.id,p_secret:me.secret});
 const note=t=>{ $('meNote').textContent=t; };
 let syncP=null, syncAgain=false;
@@ -4006,7 +4006,8 @@ function drawRank(){
 }
 async function openRank(){
   show('ovRank'); drawRank(); if(!ONLINE){ $('rkNote').textContent=_('El ranking solo funciona en la versión publicada del juego.'); return; } $('rkNote').textContent=_('Actualizando…');
-  try{ await push(); rkData=await rpc('hs_ranking',{p_id:me.id}); try{almacen.setItem('stickhero-ranking',JSON.stringify(rkData))}catch(e){} $('rkNote').textContent=me.name?'':_('Elige un nombre para aparecer aquí.'); drawRank(); }
+  const pide=async()=>{ rkData=await rpc('hs_ranking',{p_id:me.id}); try{almacen.setItem('stickhero-ranking',JSON.stringify(rkData))}catch(e){} $('rkNote').textContent=me.name?'':_('Elige un nombre para aparecer aquí.'); drawRank(); };
+  try{ let ya=false; const envio=push().then(()=>{ ya=true; }); await Promise.race([envio,new Promise(r=>setTimeout(r,2500))]); const tarde=!ya; await pide(); if(tarde) envio.then(()=>{ if($('ovRank').classList.contains('show')) return pide(); }).catch(()=>{}); }
   catch(e){ $('rkNote').textContent=rkData?_('Sin conexión: es la última clasificación guardada.'):_('Sin conexión: no se puede cargar la clasificación.'); }
 }
 $('bRank').onclick=openRank; $('bBackRk').onclick=()=>menu();
@@ -4175,7 +4176,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='155', VN='0.9.7', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='156', VN='0.9.8', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4359,7 +4360,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.7 (155)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.8 (156)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

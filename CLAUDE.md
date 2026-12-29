@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **155**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **156**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y dejar `CLUBS={}` (CP Tordera, en espera hasta que avise Xavi).
@@ -98,3 +98,8 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 
 - Si un vídeo dice «gameplay», todas las tomas de juego usan las cámaras del propio juego (`updCam` y `DIR`): se puede ampliar el encuadre, pero no poner otra cámara. Lo pidió Xavi el 29 dic 2026.
 - Al grabar sin tarjeta gráfica, `GRAF` baja solo a MIN y desaparecen el reflejo, los haces y la sombra difusa: hay que forzar HIGH (`GRAF.i=0; GRAF.aplica()`), no usar `GRAF.lab`, que no los enciende.
+
+## Progreso y ranking
+
+- El gol se apunta en `finish()` con `apunta()`, no en la pantalla de resultado: si se cierra el juego durante la celebración, la racha y las estrellas ya están guardadas y enviadas.
+- `rpc()` corta a los 12 s. El ranking no espera al envío más de 2,5 s y se vuelve a pedir cuando el envío termina: si no, enseñaba para siempre la última lista guardada.
