@@ -3280,7 +3280,9 @@ const SND=(()=>{
   const loop=(n,f,q,w)=>{ const s=C.createBufferSource(), b=C.createBiquadFilter(), g=C.createGain(); s.buffer=N; s.loop=true; b.type=w||'bandpass'; b.frequency.value=f; b.Q.value=q; g.gain.value=0; s.connect(b); b.connect(g); g.connect(M); s.start(); L[n]={b,g}; };
   const api={
     F, mk, get C(){ return C; },
-    abre(){ if(!C){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; mk(new A()); loop('rue',1500,1.1); loop('bol',240,1.6); }catch(e){ C=null; return; } } if(C.state!=='running'&&!document.hidden) C.resume().catch(()=>{}); },
+    // al salir de la app el audio puede quedarse mudo para siempre aunque diga que funciona (iPhone). «viejo» lo marca, y el primer toque a la vuelta lo cierra y abre otro
+    viejo:false, corta(){ if(!C) return; api.viejo=true; C.suspend().catch(()=>{}); },
+    abre(){ if(document.hidden) return; if(C&&(api.viejo||C.state==='closed')){ api.viejo=false; const v=C; C=null; last={}; v.onstatechange=null; try{ v.close().catch(()=>{}); }catch(e){} } if(!C){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return; try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; mk(new A()); loop('rue',1500,1.1); loop('bol',240,1.6); C.onstatechange=()=>{ if(C&&C.state==='interrupted') sale(); }; }catch(e){ C=null; return; } } if(C.state!=='running'&&!document.hidden) C.resume().catch(()=>{}); },
     on:()=>son&&C&&C.state==='running',
     play(n,p,gap=.05){ if(!api.on()||!F[n]) return; const t=C.currentTime; if(t-(last[n]===undefined?-9:last[n])<gap) return; last[n]=t; F[n](t+.005,p); },
     calla(todo){ if(!C) return; if(todo){ const u=Q; u.gain.setTargetAtTime(0,C.currentTime,.08); setTimeout(()=>u.disconnect(),500); Q=C.createGain(); Q.connect(M); } const o=J; o.gain.setTargetAtTime(0,C.currentTime,.03); setTimeout(()=>o.disconnect(),250); J=C.createGain(); J.connect(M); },   // corta la música de la animación
@@ -3290,10 +3292,11 @@ const SND=(()=>{
 const sfx=(n,p,g)=>SND.play(n,p,g);
 // Android: vibración normal. iPhone: Safari no la admite; el interruptor del sistema da un toque en las versiones que aún lo permiten
 let hapt=null; const ios=/iP(hone|ad|od)/.test(navigator.userAgent);
-function vibra(p){ if(!vib) return; if(navigator.vibrate){ try{ navigator.vibrate(p); }catch(e){} return; }
+// el móvil no deja elegir la fuerza, solo la duración: por debajo de unos 30 ms casi no se nota. Un toque corto no corta uno largo de verdad (gol, choque) a medias; el latido al apuntar sí se corta, para que se note el chut
+let vibF=0, vibD=0; const fuerte=p=>[].concat(p).map((d,i)=>i%2?Math.max(45,d):Math.min(320,Math.max(32,Math.round(d*1.7+14))));
+function vibra(p){ if(!vib) return; if(navigator.vibrate){ const q=fuerte(p), d=q.reduce((a,b)=>a+b,0), m=q.reduce((a,b,i)=>i%2?a:a+b,0), t=performance.now(); if(t<vibF&&vibD>=150&&m<vibD) return; vibF=t+d; vibD=m; try{ navigator.vibrate(q); }catch(e){} return; }
   if(ios){ try{ if(!hapt){ hapt=document.createElement('label'); hapt.setAttribute('aria-hidden','true'); hapt.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; const i=document.createElement('input'); i.type='checkbox'; i.tabIndex=-1; i.setAttribute('switch',''); hapt.append(i); document.body.append(hapt); } hapt.click(); }catch(e){} } }
 for(const e of ['pointerdown','pointerup','touchend','keydown']) addEventListener(e,()=>SND.abre(),{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{ if(SND.C){ if(document.hidden) SND.C.suspend().catch(()=>{}); else SND.C.resume().catch(()=>{}); } });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b||b.disabled||(hapt&&hapt.contains(e.target))) return; sfx(b.classList.contains('ib')?'atras':'toque'); vibra(8); });
 function ajustes(){ document.querySelectorAll('[data-aj]').forEach(b=>{ const s=b.dataset.aj==='son', v=s?son:vib; b.textContent=s?(v?_('Sonido: sí'):_('Sonido: no')):(v?_('Vibración: sí'):_('Vibración: no')); b.classList.toggle('on',v); b.setAttribute('aria-pressed',v); if(!s) b.style.display=navigator.vibrate?'':'none'; }); }
 document.querySelectorAll('[data-aj]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.aj==='son'){ son=!son; try{almacen.setItem('stickhero-son',son?'1':'0')}catch(e){} SND.vol(); } else { vib=!vib; try{almacen.setItem('stickhero-vib',vib?'1':'0')}catch(e){} vibra(30); } ajustes(); }));
@@ -3373,7 +3376,7 @@ function dibujaMano(){ { const c=TUT&&!TUT.fin&&!paused&&TUT.act, j=c&&c.v&&c.v(
   g2.fillStyle='#1a1a1a'; g2.beginPath(); g2.arc(x,y,22,0,7); g2.fill(); g2.fillStyle='#f3701e'; g2.beginPath(); g2.arc(x,y,18,0,7); g2.fill(); g2.fillStyle='rgba(239,232,203,.55)'; g2.beginPath(); g2.arc(x-5,y-6,6,0,7); g2.fill(); g2.globalAlpha=1; }
 function load(i){
   if(FISlista) FISlista();
-  limpia(); if(!(atrezo&&atrezo.aura)) setTimeout(()=>{ cargaHojas(); aura(); relamp(); piedras(); bolaE(); salpica(); pantE(); restos(); quemado(); anillosE(); renderer.compile(scene,camera); },60); SND.calla(1); estela.p.length=0; lvIdx=i; const c=endless?Math.min(7,Math.floor(streak/2)):curCat, lv=makeLevel(endless?streak:i,endless,c); if(TUT) preparaLec(lv);
+  limpia(); if(!(atrezo&&atrezo.aura)) setTimeout(()=>{ cargaHojas(); aura(); relamp(); piedras(); bolaE(); salpica(); pantE(); restos(); quemado(); anillosE(); renderer.compile(scene,camera); cargaT=performance.now(); },60); SND.calla(1); estela.p.length=0; lvIdx=i; const c=endless?Math.min(7,Math.floor(streak/2)):curCat, lv=makeLevel(endless?streak:i,endless,c); if(TUT) preparaLec(lv);
   const CH=lv.chut, tiro=!!(lv.pen||CH||(lv.fd&&directo)), cl=CH?hyp(CH[0],CH[1]):1, sx=CH?GX+CH[1]*(1+.55/cl):lv.fd||lv.pen?GX:LANES[1], sy=CH?GY+CH[0]*(1+.55/cl):lv.pen?GY+5.4+.55:lv.fd?GY+7.4+.5:21; if(tiro){ lv.defs=[]; lv.mates=[]; }
   const mates=lv.mates.map((m,j)=>({x:m.r==='fd'?m.x:m.r==='bloq'?m.x:m.x,y:m.r==='fd'?m.dy:sy+m.dy,lane:m.x,dy:m.dy,r:m.r,vx:0,vy:0,id:j+1,mz:manoR('c'+j,c)}));
   S={lv,tiro,team:[{x:sx,y:sy,n:7,id:0,mz:manoH(),vx:0,vy:0,r:'ab',lane:sx,dy:0}].concat(mates),np:0,nalto:0,npic:0,toca:new Set([0]),riv:lv.defs.map(d=>d.mk===undefined?d:{...d,x:mates[d.mk].x+(sx-mates[d.mk].x)*.2,y:Math.min(mates[d.mk].y-.75,mates[d.mk].y+(sy-mates[d.mk].y)*.2-.4)}).map(d=>({m:d.mk===undefined?null:mates[d.mk],k:d.k,x:d.x+(d.o||0),y:d.y,o:d.o||0,mid:d.x,v:d.v||1,lunge:0,lx:0,gone:false})),ph:Math.random()*6.3,
@@ -3382,7 +3385,7 @@ function load(i){
     lane:1,tx:sx,ts:ritmo(lv),feints:0,bit:false,bites:0,fdWait:lv.fd||lv.pen||!!CH,kicks:[],shot:null,saved:false,goalX:null,result:null,playT:0,loose:false,looseT:0,ctrl:false,buf:null,rebs:0,crono:0,golZ:0,nd:0};
   placeBall(); gkIdeal(true); S.gk.stance='cuclillas'; gkFace(0,true); gkPose(0,true);
   buildFigures();
-  figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
+  cargaT=performance.now(); figs.team.forEach((f,j)=>{f.lx=S.team[j].x;f.ly=S.team[j].y});
   figs.riv.forEach((f,j)=>{f.lx=S.riv[j].x;f.ly=S.riv[j].y});
   if(figs.gk) poseKeeper();
   $('hTitle').textContent=_(lv.name); $('hSub').textContent=endless?_('{0}, racha infinita',_(lv.cat)):_('{0}, nivel {1}',_(lv.cat),i+1);
@@ -4008,7 +4011,9 @@ function show(id){ OVS.forEach(o=>$(o).classList.toggle('show',o===id)); $('hud'
 let paused=false;
 function pause(){ if(paused||!['ready','run','duel','play'].includes(mode)) return; paused=true; S.drag=null; S.tap=null; sw=null; aim=null; showAim(); show('ovPause'); }
 function resume(){ if(TUT) return escena(); paused=false; show(null); if(mode==='run') enterDuel(); }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+// Salir de la app: en iPhone no siempre llega el mismo aviso, así que valen todos. Si no llega ninguno, a la vuelta se nota por el hueco sin fotogramas (loop)
+let cargaT=0; function sale(){ pause(); SND.corta(); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) sale(); }); for(const e of ['pagehide','blur']) addEventListener(e,sale); document.addEventListener('freeze',sale);
 const nextLv=()=>{ const i=LEVELS.findIndex((l,k)=>!(best[bk(curCat,k)]>0)); return i<0?LEVELS.length-1:i; };
 function leave(){ dejaTut(); limpia(); SND.calla(1); mode='menu'; paused=false; endless=false; S={}; buildFigures(); aim=null; showAim(); renderGoals(); $('kicks').textContent=''; snapCam=true; vignette(false); $('big').style.display='none'; if(!unlocked(curCat)) curCat=0; }
 function menu(){
@@ -4157,7 +4162,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='150', VN='0.9.2', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='151', VN='0.9.3', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4236,7 +4241,7 @@ const POST={nat:renderer.getContext().getContextAttributes().antialias,f:{brillo
     const B=this.b, bl=this.borra.uniforms, C=this.c, g=this.fin.uniforms, bo=(a,b,x,y)=>{ bl.m.value=a.texture; bl.p.value.set(x/a.width,y/a.height); this.paso(this.borra,b); };
     if(f.brillo>0){ this.saca.uniforms.m.value=this.rt.texture; this.saca.uniforms.p.value.set(1/w,1/h); this.paso(this.saca,B[0]); bo(B[0],B[1],1.6,0); bo(B[1],B[2],0,1.2); bo(B[2],B[3],1.6,0); bo(B[3],B[4],0,1.4); }
     g.m.value=this.rt.texture; g.a.value=f.brillo>0?B[2].texture:null; g.b.value=f.brillo>0?B[4].texture:null; g.g.value.set(1+(C.ex-1)*f.color,C.co*f.color,1+(C.sa-1)*f.color,C.te*f.color); g.h.value.set(C.vi*f.vineta,C.br*f.brillo,f.color,0); { const I=this.im; g.i.value.set(I&&I.t<.10?.92*I.k:0,I&&I.t<.05?0:1); } this.paso(this.fin,null); } };
-function loop(t){ const dt=Math.min(.033,(t-lt)/1000); if(!paused&&!window.cargado&&(!VLAB||VLAB.libre)) GRAF.mide(t-lt,mode==='run'||mode==='duel'||mode==='play',mode==='menu'||mode==='ready'||mode==='intro'||mode==='ended'); lt=t; if(!paused){ const q=dt*(BIO.ritmo||1); if(!DIR.repite(q)){ update(q); sync(q); DIR.graba(q); } emoTick(q); } sonidos(dt); updCam(dt); DIR.tick(paused?0:dt); POST.animo(dt); if(LAB) LAB.fotograma(t,dt); if(VLAB) VLAB.pinta(t,dt); else POST.pinta(); draw2d(); if(window.cargado&&(cabezas.ok||t-lt0>9000)&&(demo||S.lv||t-lt0>4000)){ cargado(); window.cargado=null; } requestAnimationFrame(loop); }
+function loop(t){ if(t-Math.max(lt,cargaT)>1200&&S.lv) sale(); const dt=Math.min(.033,(t-lt)/1000); if(!paused&&!window.cargado&&(!VLAB||VLAB.libre)) GRAF.mide(t-lt,mode==='run'||mode==='duel'||mode==='play',mode==='menu'||mode==='ready'||mode==='intro'||mode==='ended'); lt=t; if(!paused){ const q=dt*(BIO.ritmo||1); if(!DIR.repite(q)){ update(q); sync(q); DIR.graba(q); } emoTick(q); } sonidos(dt); updCam(dt); DIR.tick(paused?0:dt); POST.animo(dt); if(LAB) LAB.fotograma(t,dt); if(VLAB) VLAB.pinta(t,dt); else POST.pinta(); draw2d(); if(window.cargado&&(cabezas.ok||t-lt0>9000)&&(demo||S.lv||t-lt0>4000)){ cargado(); window.cargado=null; } cargaT=performance.now(); requestAnimationFrame(loop); }
 // el móvil puede quitarle la tarjeta gráfica al juego (al cambiar de app, con poca memoria). Se para la jugada y, al recuperarla, se repintan las caras, que son lo único cuyo dibujo no se guarda.
 // Si no vuelve en 4 s con el juego a la vista, se recarga la página; dos veces por sesión como mucho
 { let t=0; const el=renderer.domElement, mira=()=>{ clearInterval(t); let n=0; t=setInterval(()=>{ if(!renderer.getContext().isContextLost()) return clearInterval(t); if(document.hidden||++n<8) return; clearInterval(t); let k=9; try{ k=+sessionStorage.getItem('okhero-sin3d')||0; sessionStorage.setItem('okhero-sin3d',k+1); }catch(e){} if(k<2) location.reload(); },500); };
@@ -4341,7 +4346,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.2 (150)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.3 (151)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

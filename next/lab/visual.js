@@ -63,12 +63,12 @@ export function montar(X) {
     return [['todo', todo()], ['MEDIUM', todo('MEDIUM')], ['LOW', todo('LOW')], ['MIN', todo('MIN')], ['resolucion 1.75', todo('r175')], ['sombras 1024', todo('s1024')], ['reflejo en cada fotograma', todo('refl1')], ['bordes a la mitad', todo('bordes2')], ['sin reflejo', sin('reflejo')], ['sin sombra difusa', sin('suave')], ['sin posprocesado', sin('brillo', 'color', 'vineta')], ['sin la fase 5', sin(...FASE5)], ['como en la 0.3.10', copia(ORIGINAL)], ['todo otra vez', todo()]]; };
   function mide() { if (margen) return; const P = PASOS(); margen = { P, i: 0, c: P[0][1], f: [], u: [], n: 0, cal: true, r: [], t: 0 }; repite = 1; reanuda = !X.enPausa(); X.pausa(true); puesto = null; abre(); el.scrollTop = 0; aviso(); }
   function aviso() { const r = document.getElementById('vlr'); if (r && margen) r.innerHTML = `<b style="font-size:15px;color:#f3a45e">Midiendo ${margen.i + 1} de ${margen.P.length}. No toques la pantalla.</b>`; }
-  function prueba(f, u) { const M = margen; M.t += f; if (++M.n <= 10) return; M.f.push(f); M.u.push(u);
-    if (M.cal) { if (M.f.length < 14) return; if (media(M.f) < 32 && repite < 24) { repite = Math.min(24, repite < 4 ? repite + 1 : Math.ceil(repite * 1.35)); M.f = []; M.u = []; M.n = 0; return; } M.cal = false; M.f = []; M.u = []; M.n = 0; return; }   // primero, cuántas veces hay que dibujarla para llenar el fotograma
-    if (M.f.length < 40 && !(M.f.length > 12 && M.f.reduce((a, b) => a + b, 0) > 5000)) return;
+  function prueba(f, u) { const M = margen; M.t += f; if (++M.n <= 6) return; M.f.push(f); M.u.push(u);
+    if (M.cal) { if (M.f.length < 8) return; if (media(M.f) < 75 && repite < 40) { repite = Math.min(40, repite < 4 ? repite + 1 : Math.ceil(repite * 1.35)); M.f = []; M.u = []; M.n = 0; return; } M.cal = false; M.f = []; M.u = []; M.n = 0; return; }   // primero, cuántas veces hay que dibujarla para llenar el fotograma
+    if (M.f.length < 28 && !(M.f.length > 12 && M.f.reduce((a, b) => a + b, 0) > 5000)) return;
     M.r.push([M.P[M.i][0], +(media(M.f) / repite).toFixed(2), +(media(M.u) / repite).toFixed(2), info.ll / repite | 0]); M.f = []; M.u = []; M.n = 0;
     if (++M.i < M.P.length) { M.c = M.P[M.i][1]; return aviso(); }
-    const t = M.r[0][1], R = { version: X.version, prueba: 'a fondo', perfilDelJuego: X.GRAF.nombre, cambios: X.GRAF.log, parte: NOM[X.mode()] || X.mode(), veces: repite, tope: repite >= 24 && t * 24 < 32, msPorDibujo: Object.fromEntries(M.r.map(r => [r[0], r[1]])), cpuMs: Object.fromEntries(M.r.slice(0, 4).map(r => [r[0], r[2]])), llamadas: Object.fromEntries(M.r.slice(0, 4).map(r => [r[0], r[3]])), fpsPosibles: Math.round(1000 / t), ...aparato(), segundos: Math.round(M.t / 1000) };
+    const t = M.r[0][1], R = { version: X.version, prueba: 'a fondo', perfilDelJuego: X.GRAF.nombre, cambios: X.GRAF.log, parte: NOM[X.mode()] || X.mode(), veces: repite, tope: repite >= 40 && t * 40 < 60, msPorDibujo: Object.fromEntries(M.r.map(r => [r[0], r[1]])), cpuMs: Object.fromEntries(M.r.slice(0, 4).map(r => [r[0], r[2]])), llamadas: Object.fromEntries(M.r.slice(0, 4).map(r => [r[0], r[3]])), fpsPosibles: Math.round(1000 / t), ...aparato(), segundos: Math.round(M.t / 1000) };
     margen = null; repite = 1; puesto = null; muestra(R); }
 
   // ---- panel
@@ -77,7 +77,7 @@ export function montar(X) {
   const boton = (k, v, txt, on) => `<button data-k="${k}" data-v="${v}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${txt}</button>`, desliza = (k, txt, v, a, b, s) => `<label><span>${txt}</span><input type="range" data-r="${k}" min="${a}" max="${b}" step="${s}" value="${v}" aria-label="${txt}"><span class="n">${(+v).toFixed(2)}</span></label>`;
   function dibujaPanel() {
     el.innerHTML = `<div class="f" style="justify-content:space-between;margin-top:0"><b style="font-size:15px">Visual Lab</b>${boton('cierra', 1, 'Ocultar')}</div><div class="n" id="vln"></div><div id="vlr"></div>
-    <div class="f">${boton('margen', 1, 'Medir a fondo (30 s, solo)')}${boton('graba', 1, 'Grabar 30 s jugando')}</div>
+    <div class="f">${boton('margen', 1, 'Medir a fondo (1 min, solo)')}${boton('graba', 1, 'Grabar 30 s jugando')}</div>
     <h4>Comparar</h4><div class="f">${boton('vista', 'A', 'Antes', vista === 'A')}${boton('vista', '2', 'Pantalla partida', vista === '2')}${boton('vista', 'B', 'Ahora', vista === 'B')}</div>${vista === '2' ? desliza('corte', 'Corte', corte, .1, .9, .01) : ''}
     <h4>Perfil gráfico</h4><div class="f">${Object.keys(PERFILES).filter(p => /^[A-Z]/.test(p)).map(p => boton('perfil', p, p, !B.auto && B.perfil === p)).join('')}${boton('auto', 1, 'Automático' + (B.auto ? ': ' + X.GRAF.nombre : ''), B.auto)}</div>
     <h4>Elementos</h4><div class="f">${boton('sombras', 1, 'Sombras', B.sombras)}${boton('tinta', 1, 'Contornos', B.tinta)}${boton('publico', 1, 'Público', B.publico)}${boton('ligera', 1, 'Quitar cabezas ocultas', B.ligera)}</div>
