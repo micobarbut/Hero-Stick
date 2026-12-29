@@ -992,10 +992,12 @@ function updKicks(){ $('kicks').textContent=endless?_('Racha {0}',streak):''; }
 // 3D
 // =====================================================================
 const stage=$('stage'), c2d=$('c2d'), g2=c2d.getContext('2d');
-let renderer; try{ renderer=new THREE.WebGLRenderer({antialias:true}); }catch(e){ sin3D(); throw new Error('sin3D'); }
+let renderer; try{ let pf=0; try{ pf=JSON.parse(localStorage.getItem('stickhero-calidad')||'{}').i|0; }catch(e){}
+  // HIGH y MEDIUM suavizan los bordes en la imagen de POST: que el lienzo lo repita solo gasta memoria. LOW y MIN dibujan directamente y sí lo llevan
+  renderer=new THREE.WebGLRenderer({antialias:pf>1||!window.WebGL2RenderingContext}); }catch(e){ sin3D(); throw new Error('sin3D'); }
 // ---------- calidad gráfica: cuatro perfiles y ajuste automático. Único sitio que decide resolución, sombras y efectos caros ----------
 // res densidad máxima · sombra tamaño del mapa · suave sombra difusa · reflejo fuerza (0,50, a gusto de Xavi) · haces, encendidos o no · ref resolución del reflejo · post posprocesado · fx fotograma de impacto en el palo · cada, cada cuántos fotogramas se rehacen las sombras (0: sin sombras proyectadas, solo las de contacto, algo más fuertes) · linea: metros a partir de los que un jugador se dibuja sin contorno. ULTRA solo se elige en el Visual Lab
-const GRAF={P:{HIGH:{res:2,sombra:2048,suave:1,reflejo:.5,haces:1,ref:.42,post:1,fx:1},MEDIUM:{res:1.5,sombra:1024,suave:0,reflejo:.5,haces:1,ref:.34,post:1,fx:1},LOW:{res:1.15,sombra:512,suave:0,reflejo:0,haces:0,ref:.34,cada:2},MIN:{res:1,sombra:64,suave:0,reflejo:0,haces:0,grada:0,ref:.34,cada:0,contacto:1.45,linea:6.5},ULTRA:{res:3,sombra:4096,suave:1,reflejo:.5,haces:1,ref:.42,post:1,fx:1}},
+const GRAF={P:{HIGH:{res:2,sombra:2048,suave:1,reflejo:.5,haces:1,ref:.42,refc:2,post:1,fx:1},MEDIUM:{res:1.5,sombra:1024,suave:0,reflejo:.5,haces:1,ref:.34,refc:2,post:1,fx:1},LOW:{res:1.15,sombra:512,suave:0,reflejo:0,haces:0,ref:.34,cada:2},MIN:{res:1,sombra:64,suave:0,reflejo:0,haces:0,grada:0,ref:.34,cada:0,contacto:1.45,linea:6.5},ULTRA:{res:3,sombra:4096,suave:1,reflejo:.5,haces:1,ref:.42,refc:2,post:1,fx:1}},
   L:['HIGH','MEDIUM','LOW','MIN'],i:0,no:0,a:[],t:0,espera:900,pide:-1,prisa:false,tope:0,ini:0,bien:0,subio:false,jug:null,ns:0,log:[],
   get nombre(){ return this.L[this.i]; }, get k(){ return this.P[this.lab||this.L[this.i]]; },
   lee(){ try{ const q=JSON.parse(almacen.getItem('stickhero-calidad')||'{}'); if(q.i>0&&q.i<4) this.i=q.i; if(q.no===VER){ this.no=q.n||1; if(this.no>1) this.subio=2; } }catch(e){} this.aplica(); },
@@ -1031,15 +1033,15 @@ sun.shadow.camera.updateProjectionMatrix(); scene.add(sun); scene.add(sun.target
 const solD=new THREE.Vector3(-5,15,12), solR=new THREE.Vector3(12,0,5).normalize(), solU=new THREE.Vector3().crossVectors(solD,solR).normalize(), solP=new THREE.Vector3(), solV=new THREE.Vector3();
 function sigueSol(){ camera.getWorldDirection(solV); const p=camera.position, k=solV.y<-.05?Math.min(11,p.y/-solV.y):11; solP.copy(p).addScaledVector(solV,Math.max(k,5)); solP.y=0; const paso=18/2048, a=solP.dot(solR), b=solP.dot(solU); solP.addScaledVector(solR,Math.round(a/paso)*paso-a).addScaledVector(solU,Math.round(b/paso)*paso-b); sun.target.position.copy(solP); sun.position.copy(solP).add(solD); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); }
 // reflejo en la pista: la escena vista por debajo del suelo, a poca resolución y sin contornos. Se pinta justo antes que cada fotograma; con la fuerza a cero (VG.e.x) no cuesta nada
-const REF={tono:[new THREE.Color('#d6d3ba'),new THREE.Color('#bdbfa6')],cam:new THREE.PerspectiveCamera(),rt:null,oculta:[],paredes:[],claro:[],en:false,
-  pinta(){ if(this.en||VG.e.value.x<.01||!sun.shadow.map||camera.position.y<.05){ if(!this.en) VG.R.value=null; return; } const D=renderer.getDrawingBufferSize(this.v||(this.v=new THREE.Vector2())), w=Math.max(64,Math.min(560,Math.round(D.x*GRAF.k.ref))), h=Math.round(w*D.y/D.x);
+const REF={nf:0,vale:false,cp:new THREE.Vector3(),tono:[new THREE.Color('#d6d3ba'),new THREE.Color('#bdbfa6')],cam:new THREE.PerspectiveCamera(),rt:null,oculta:[],paredes:[],claro:[],en:false,
+  pinta(){ if(this.en||VG.e.value.x<.01||!sun.shadow.map||camera.position.y<.05){ if(!this.en){ VG.R.value=null; this.vale=false; } return; } if(this.vale&&++this.nf%(GRAF.k.refc||1)&&this.cp.distanceToSquared(camera.position)<.25){ VG.R.value=this.rt.texture; return; } this.nf=0; this.cp.copy(camera.position); const D=renderer.getDrawingBufferSize(this.v||(this.v=new THREE.Vector2())), w=Math.max(64,Math.min(560,Math.round(D.x*GRAF.k.ref))), h=Math.round(w*D.y/D.x);
     if(!this.rt) this.rt=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,stencilBuffer:false,generateMipmaps:renderer.capabilities.isWebGL2,minFilter:renderer.capabilities.isWebGL2?THREE.LinearMipmapLinearFilter:THREE.LinearFilter}); else if(this.rt.width!==w||this.rt.height!==h) this.rt.setSize(w,h);
     const C=this.cam, m=camera.matrixWorld.elements, P=C.projectionMatrix; camera.updateMatrixWorld();
     C.position.set(m[12],-m[13],m[14]); C.up.set(m[4],-m[5],m[6]); this.d=(this.d||new THREE.Vector3()).set(m[12]-m[8],-(m[13]-m[9]),m[14]-m[10]); C.lookAt(this.d); C.far=camera.far; C.updateMatrixWorld(); C.matrixWorldInverse.copy(C.matrixWorld).invert(); P.copy(camera.projectionMatrix);
     VG.RM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(P).multiply(C.matrixWorldInverse);
     { const q=(this.q||(this.q=new THREE.Plane())).set(UP0,-.004).applyMatrix4(C.matrixWorldInverse), k=new THREE.Vector4(q.normal.x,q.normal.y,q.normal.z,q.constant), e=P.elements, z=new THREE.Vector4((Math.sign(k.x)+e[8])/e[0],(Math.sign(k.y)+e[9])/e[5],-1,(1+e[10])/e[14]); k.multiplyScalar(2/k.dot(z)); e[2]=k.x; e[6]=k.y; e[10]=k.z+1; e[14]=k.w; }
     const O=[], CL=this.claro.map(m=>m.color.clone()); this.claro.forEach((m,i)=>m.color.copy(this.tono[i?1:0])); for(const o of this.oculta.concat(this.paredes)) if(o&&o.visible){ o.visible=false; O.push(o); } const t=renderer.getRenderTarget(), au=renderer.shadowMap.autoUpdate, ti=INK.visible; INK.visible=false; if(this.ink) this.ink.visible=false; renderer.shadowMap.autoUpdate=false; VG.R.value=null; this.en=true;
-    try{ renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene,C); } finally { this.en=false; renderer.setRenderTarget(t); renderer.shadowMap.autoUpdate=au; INK.visible=ti; if(this.ink) this.ink.visible=ti; for(const o of O) o.visible=true; this.claro.forEach((m,i)=>m.color.copy(CL[i])); } VG.R.value=this.rt.texture; } };
+    try{ renderer.setRenderTarget(this.rt); renderer.clear(); renderer.render(scene,C); sobraZ(false); this.vale=true; } finally { this.en=false; renderer.setRenderTarget(t); renderer.shadowMap.autoUpdate=au; INK.visible=ti; if(this.ink) this.ink.visible=ti; for(const o of O) o.visible=true; this.claro.forEach((m,i)=>m.color.copy(CL[i])); } VG.R.value=this.rt.texture; } };
 const UP0=new THREE.Vector3(0,1,0);
 
 const mats={};
@@ -1048,6 +1050,8 @@ const LUCE=(m,suma)=>{ m.blending=THREE.CustomBlending; m.blendSrc=suma?THREE.On
 { const C=THREE.ShaderChunk, a=C.lights_fragment_begin, b=a.replace(/\? (getShadow\([^;]*\)) : 1\.0;/g,'? smoothstep(.42,.58,$1) : 1.0;');
   C.lights_fragment_begin=b;
   C.shadowmap_pars_fragment=C.shadowmap_pars_fragment.replace(/(float getShadow\([^{]*\{)/,'$1 if(shadowMapSize.x<65.) return 1.;');   // perfil MIN: sin leer el mapa de sombras
+  // sombras: 5 lecturas; las otras 16 solo si no coinciden, es decir, junto a un borde
+  C.shadowmap_pars_fragment=C.shadowmap_pars_fragment.replace(/(uv -= f \* texelSize;\s*)shadow = \(/,'$1float e5=texture2DCompare(shadowMap,uv-texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(2.*dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(-dx,2.*dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+2.*texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv,shadowCoord.z); if(e5<.5||e5>4.5) return e5*.2; shadow = (');
   C.gradientmap_pars_fragment='vec3 getGradientIrradiance(vec3 normal,vec3 lightDirection){ float d=dot(normal,lightDirection)-.12, w=max(fwidth(d),.004); return vec3(smoothstep(-w,w,d)); }'; }
 const Toon=o=>new THREE.MeshToonMaterial(Object.assign({},o));
 // Personajes: tres tonos (luz, sombra y sombra profunda), luz de contorno, brillo en las protecciones y aro de luz en el pelo.
@@ -1138,9 +1142,9 @@ float hs(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fra
 #ifdef USE_SHADOWMAP
 float pistaS(sampler2D mp,vec2 sz,float bi,float ra,vec4 c0){ if(vP.x<.01) return smoothstep(.42,.58,getShadow(mp,sz,bi,ra,c0));
   vec4 c=c0; c.xyz/=c.w; c.z+=bi; if(c.x<.01||c.x>.99||c.y<.01||c.y>.99||c.z>1.) return 1.;
-  float du=smoothstep(.42,.58,getShadow(mp,sz,bi,ra,c0)), zb=0., n=0.; for(int i=0;i<14;i++){ float k=float(i), r=sqrt(k/14.)*.0110, a=k*2.39996; float d=unpackRGBAToDepth(texture2D(mp,c.xy+vec2(cos(a),sin(a))*r)); if(d<c.z){ zb+=d; n+=1.; } } if(n<.5) return du; float le=(c.z-zb/n)*59.;
+  float du=smoothstep(.42,.58,getShadow(mp,sz,bi,ra,c0)), zb=0., n=0.; for(int i=0;i<14;i++){ if(i==8&&n<.5&&du>.99) return du; float k=float(13-i), r=sqrt(k/14.)*.0110, a=k*2.39996; float d=unpackRGBAToDepth(texture2D(mp,c.xy+vec2(cos(a),sin(a))*r)); if(d<c.z){ zb+=d; n+=1.; } } if(n<.5) return du; float le=(c.z-zb/n)*59.;
   float w=clamp(le*.045*vP.x,.012,.20)/18., s=0., g=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*.9;
-  for(int i=0;i<20;i++){ float k=float(i), r=sqrt((k+.5)/20.)*w, a=k*2.39996+g; s+=texture2DCompare(mp,c.xy+vec2(cos(a),sin(a))*r,c.z); } s/=20.; return min(mix(s,smoothstep(.10,.90,s),smoothstep(.3,1.2,le)),mix(1.,du,1.-smoothstep(.25,.95,le))); }
+  float m=20.; for(int i=0;i<20;i++){ if(i==9&&(s<.5||s>8.5)){ m=9.; break; } float k=float(19-i), r=sqrt((k+.5)/20.)*w, a=k*2.39996+g; s+=texture2DCompare(mp,c.xy+vec2(cos(a),sin(a))*r,c.z); } s/=m; return min(mix(s,smoothstep(.10,.90,s),smoothstep(.3,1.2,le)),mix(1.,du,1.-smoothstep(.25,.95,le))); }
 #endif
 `).replace('#include <lights_fragment_begin>',C.lights_fragment_begin.replace(/smoothstep\(\.42,\.58,getShadow\(([^;]*?)\)\) : 1\.0;/g,'pistaS($1) : 1.0;')).replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`
   if(vE.x>.01){ vec3 V=normalize(cameraPosition-vWp); vec2 ti=(vec2(hs(li+3.),hs(li.yx+17.))-.5)*.011*step(.01,vE.y); vec4 p=mR*vec4(vWp.x+ti.x*8.,vWp.y,vWp.z+ti.y*8.,1.); vec2 u=p.xy/p.w; float cd=length(cameraPosition-vWp), b=mix(.010,.0035,smoothstep(3.,16.,cd)), lb=mix(2.3,.7,smoothstep(2.5,11.,cd)); vec3 r=vec3(0.); float n=0.;
@@ -4153,7 +4157,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='148', VN='0.9.0', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='149', VN='0.9.1', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4207,10 +4211,13 @@ let lt=performance.now(); const lt0=lt;
 GRAF.lee();
 // ---------- posprocesado: la escena se pinta en una textura con antialias y pasa una sola vez por resplandor, color y viñeta. Apagado en LOW y MIN ----------
 // El resplandor es selectivo: solo brilla lo que emite luz. LUCE() hace que esos materiales bajen el canal alfa de la imagen, y de ahí sale la máscara; la pista crema o una camiseta blanca no brillan nunca
-const POST={f:{brillo:1,color:1,vineta:1},rt:null,b:[],v:new THREE.Vector2(),c:{ex:1,co:.10,sa:1.04,te:0,vi:.07,br:.8},q:null,
+// la profundidad de una imagen intermedia no se vuelve a leer: se le dice a la tarjeta gráfica que no la guarde
+const sobraZ=(()=>{ const gl=renderer.getContext(); if(!renderer.capabilities.isWebGL2) return ()=>{}; const bl=gl.blitFramebuffer.bind(gl); gl.blitFramebuffer=(a,b,c,d,e,f,g,h,m,q)=>{ const z=m&256; if(z) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]); bl(a,b,c,d,e,f,g,h,m&~256,q); if(z) gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0]); }; return ()=>gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]); })();
+const POST={nat:renderer.getContext().getContextAttributes().antialias,f:{brillo:1,color:1,vineta:1},rt:null,b:[],v:new THREE.Vector2(),c:{ex:1,co:.10,sa:1.04,te:0,vi:.07,br:.8},q:null,
   arma(){ const V='varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', S=(u,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:V,fragmentShader:'varying vec2 v; '+f,depthTest:false,depthWrite:false}), T=()=>({value:null});
     this.sc=new THREE.Scene(); this.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1); this.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)); this.q.frustumCulled=false; this.sc.add(this.q);
     this.saca=S({m:T(),p:{value:new THREE.Vector2()}},'uniform sampler2D m; uniform vec2 p; vec3 g(vec2 o){ vec4 c=texture2D(m,v+o*p); return c.rgb*smoothstep(.12,.8,1.-c.a); } void main(){ gl_FragColor=vec4((g(vec2(-1.,-1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.))+g(vec2(1.,1.)))*.25,1.); }');
+    this.copia=S({m:T()},'uniform sampler2D m; void main(){ gl_FragColor=vec4(texture2D(m,v).rgb,1.); }');
     this.borra=S({m:T(),p:{value:new THREE.Vector2()}},'uniform sampler2D m; uniform vec2 p; void main(){ vec3 c=texture2D(m,v).rgb*.227; c+=(texture2D(m,v+p*1.385).rgb+texture2D(m,v-p*1.385).rgb)*.316; c+=(texture2D(m,v+p*3.231).rgb+texture2D(m,v-p*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }');
     this.fin=S({m:T(),a:T(),b:T(),g:{value:new THREE.Vector4()},h:{value:new THREE.Vector4()},i:{value:new THREE.Vector2()}},`uniform sampler2D m,a,b; uniform vec4 g,h; uniform vec2 i;   // g: exposición, contraste, saturación, temperatura · h: viñeta, resplandor, tono
       void main(){ vec3 c=texture2D(m,v).rgb; if(h.y>.001){ vec3 z=(texture2D(a,v).rgb*.36+texture2D(b,v).rgb*.44)*h.y*vec3(1.,.80,.66); c+=z*(1.-c*.7); }
@@ -4221,10 +4228,11 @@ const POST={f:{brillo:1,color:1,vineta:1},rt:null,b:[],v:new THREE.Vector2(),c:{
   // ánimo de la imagen: casi neutra jugando; más contraste en el uno contra uno; cálida en el gol. Si se falla, igual que jugando (el tono frío no le gustó a Xavi)
   animo(dt){ if(this.im&&(this.im.t+=dt)>.12) this.im=null; const fin=mode==='ended'&&S.result, gol=fin&&S.result.goal, d=mode==='duel', C=this.c, o=!gol?(d&&!TUT?{ex:1,co:.17,sa:1.06,te:0,vi:.17,br:.9}:{ex:1,co:.10,sa:1.04,te:0,vi:.07,br:.8}):{ex:1.035,co:.15,sa:1.10,te:.55,vi:.15,br:.85}, e=1-Math.exp(-Math.min(.05,dt)*3); for(const k in C) C[k]+=(o[k]-C[k])*e; },
   paso(m,a){ this.q.material=m; renderer.setRenderTarget(a); renderer.render(this.sc,this.cam); },
-  pinta(){ const f=this.f, on=GRAF.k.post&&renderer.capabilities.isWebGL2&&(f.brillo>0||f.color>0||f.vineta>0); if(!on){ if(!GRAF.k.post) this.quita(); renderer.render(scene,camera); return; }
+  pinta(){ const f=this.f, on=GRAF.k.post&&renderer.capabilities.isWebGL2&&(f.brillo>0||f.color>0||f.vineta>0); if(!on&&(this.nat||!renderer.capabilities.isWebGL2)){ if(!GRAF.k.post) this.quita(); renderer.render(scene,camera); return; }
     if(!this.q) this.arma(); const D=renderer.getDrawingBufferSize(this.v), w=D.x, h=D.y;
-    if(!this.rt||this.rt.width!==w||this.rt.height!==h){ this.quita(); this.rt=new THREE.WebGLMultisampleRenderTarget(w,h,{format:THREE.RGBAFormat,stencilBuffer:false}); this.rt.samples=4; for(const k of [4,8,8,16,16]) this.b.push(new THREE.WebGLRenderTarget(Math.max(8,Math.round(w/k)),Math.max(8,Math.round(h/k)),{depthBuffer:false,stencilBuffer:false})); }
+    const ms=GRAF.k.ms||4; if(!this.rt||this.rt.width!==w||this.rt.height!==h||this.rt.samples!==ms){ this.quita(); this.rt=new THREE.WebGLMultisampleRenderTarget(w,h,{format:THREE.RGBAFormat,stencilBuffer:false}); this.rt.samples=ms; for(const k of [4,8,8,16,16]) this.b.push(new THREE.WebGLRenderTarget(Math.max(8,Math.round(w/k)),Math.max(8,Math.round(h/k)),{depthBuffer:false,stencilBuffer:false})); }
     renderer.setRenderTarget(this.rt); renderer.render(scene,camera);
+    if(!on){ this.copia.uniforms.m.value=this.rt.texture; this.paso(this.copia,null); return; }   // sin efectos: la imagen tal cual, con sus bordes suavizados
     const B=this.b, bl=this.borra.uniforms, C=this.c, g=this.fin.uniforms, bo=(a,b,x,y)=>{ bl.m.value=a.texture; bl.p.value.set(x/a.width,y/a.height); this.paso(this.borra,b); };
     if(f.brillo>0){ this.saca.uniforms.m.value=this.rt.texture; this.saca.uniforms.p.value.set(1/w,1/h); this.paso(this.saca,B[0]); bo(B[0],B[1],1.6,0); bo(B[1],B[2],0,1.2); bo(B[2],B[3],1.6,0); bo(B[3],B[4],0,1.4); }
     g.m.value=this.rt.texture; g.a.value=f.brillo>0?B[2].texture:null; g.b.value=f.brillo>0?B[4].texture:null; g.g.value.set(1+(C.ex-1)*f.color,C.co*f.color,1+(C.sa-1)*f.color,C.te*f.color); g.h.value.set(C.vi*f.vineta,C.br*f.brillo,f.color,0); { const I=this.im; g.i.value.set(I&&I.t<.10?.92*I.k:0,I&&I.t<.05?0:1); } this.paso(this.fin,null); } };
@@ -4327,7 +4335,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.0 (148)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.1 (149)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

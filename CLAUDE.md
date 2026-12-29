@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **148**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **149**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo».
 
@@ -44,6 +44,8 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 ## Calidad gráfica: `GRAF` manda
 
 - Resolución, tamaño de sombras, sombra difusa, reflejo y haces se deciden solo en `GRAF` (perfiles HIGH, MEDIUM, LOW y MIN, con ajuste automático). No llamar a `setPixelRatio` ni cambiar `sun.shadow.mapSize` o `renderer.shadowMap.autoUpdate` en otro sitio.
+- Las sombras leen 5 puntos del mapa y solo leen los demás junto a un borde; el reflejo se pinta uno de cada dos fotogramas (`refc`). No quitarlo: HIGH va justo en un iPhone 17 Pro Max.
+- En HIGH y MEDIUM los bordes los suaviza `POST`, no el lienzo (`POST.nat`). Si algo se dibuja directamente en el lienzo, saldrá con dientes.
 - Todo efecto nuevo que cueste rendimiento lleva su interruptor en `GRAF.P`, apagado en LOW y MIN.
 - Si se toca `GRAF.mide`, pasar `visual/graf_sim.js`: 21 móviles simulados, todos bien (`node visual/graf_sim.js <html>`). Un congelón suelto al montar jugadores no cuenta como lentitud. No comparar nunca tiempos del menú con tiempos de una jugada.
 
