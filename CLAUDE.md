@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **159**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **160**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y dejar `CLUBS={}` (CP Tordera, en espera hasta que avise Xavi).
@@ -104,18 +104,16 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - El gol se apunta en `finish()` con `apunta()`, no en la pantalla de resultado: si se cierra el juego durante la celebración, la racha y las estrellas ya están guardadas y enviadas.
 - `rpc()` corta a los 12 s. El ranking no espera al envío más de 2,5 s y se vuelve a pedir cuando el envío termina: si no, enseñaba para siempre la última lista guardada.
 
-## Cabezas: giran, no saltan (157)
+## Cabezas: saltan, no se deforman (160)
 
-- Los dibujos son los de la lámina, pero el paso de uno a otro es continuo. De frente a perfil, la malla se deforma a la vez que gira la cámara y el dibujo cambia de golpe a mitad de camino. De perfil a espalda es un cilindro (`fielCil`, atributo `ci` de `fiel.json`): cada altura tiene el centro y el radio de las dos siluetas y la costura barre la cabeza.
-- `ci` y `ct` salen de `docs/giro/cilindro.py`; las mallas de la 26 (melena larga), de `docs/giro/mallas.py`. Si se rehace una cabeza hay que volver a pasarlos y subir el `?v=` de `fiel.json`.
-- El moño del 10 es una capa aparte (`FI_MO`). No volver a los márgenes en que la cara no giraba: era lo que Xavi veía plano y a saltos.
-- De frente a perfil, el dibujo solo se mueve, se estrecha y se inclina, y la coleta, la trenza y la melena van atadas a ese mismo movimiento. Lo que doblaría los rasgos (`dob`) no se aplica: solo un 6 % en el instante del cambio. La 157 lo hacía seguido y la 158 a medias, y salían la cara chafada y el moflete en punta.
-- El cambio de dibujo es un corte directo (`o.lm<.5`), sin transparencias: con fundido se veían dos caras.
-- La entrada a pista se mira fotograma a fotograma con `docs/giro/entrada.py`; el instante del corte, con `docs/giro/corte.py`.
-- La oreja está medida en cada lámina (`ore`, de `docs/giro/orejas.py`) y es la misma en el perfil y en la espalda; si no, salen dos.
-- La melena de la 26 no lleva relieve: con relieve sale por delante de la camiseta. Desde atrás va por encima de la espalda (`U.bz`).
-- **Mirar siempre en grande y con cuerpo** (`docs/giro/busto.py`): en miniatura no se ven estos fallos. Orden al rehacer: `cilindro.py`, `mallas.py`, `orejas.py`.
-- Comprobarlo con `docs/giro/giro.py` (todas las vistas) y `docs/giro/saltos.py` (cambio por grado).
+- **Decisión de Xavi (30 dic 2026): «No deformes caras al girar, prefiero un salto a ver que se deforman».** Cada dibujo de la lámina (frente, tres cuartos, perfil, espalda) es rígido: solo se traslada. No volver a estirar, estrechar, inclinar, mezclar ni envolver en un cilindro.
+- El cambio es un corte directo: frente a tres cuartos hacia 19°, a perfil hacia 64° y a espalda hacia 125°, con margen para que no parpadee en el límite.
+- `fielGeo` usa `n4=1` (solo traslado). El relieve `dab` solo decide qué tapa a qué (`gl_Position.z`): si mueve el dibujo, lo abomba y rompe la unión con la melena.
+- `1/Math.cos(e)` compensa la inclinación del plano: desde arriba o desde abajo la cara tampoco se achata.
+- Portero: su cara tampoco se estrecha (`casCara`) ni se funde (`fc`): antes se veían dos caras a la vez.
+- Melena, coleta y trenza: de frente y en tres cuartos, la nuca (`nx`) y las coletas van detrás del cuerpo; de espaldas, por encima (`U.bz`).
+- El 26 de Iniciación (`26n`) ríe en su dibujo de tres cuartos: quieto y al parpadear se le dibuja la boca cerrada en `fielGesto`; al celebrar conserva la abierta.
+- **Mirar siempre en grande y con cuerpo** (`docs/giro/busto.py`, ángulos e inclinación) y la entrada con `docs/giro/entrada.py`. En miniatura no se ven estos fallos.
 
 ## Protecciones OkSamba (157)
 
