@@ -1996,8 +1996,14 @@ function cuerpoG(C,B,bz){ const NZ=nucaZ(B), H=huesos(B), W=B.wst, S=B.sho, F=B.
     const vivo=mergeG([.070,-.062].map(y=>{ const c=new THREE.CatmullRomCurve3([-1,-.66,-.33,0,.33,.66,1].map(u=>V3(u*.052,y-.006*Math.sign(y)*u*u,prK(u*.052,y-.006*Math.sign(y)*u*u)-.0012))); return new THREE.TubeGeometry(c,14,.0021,5,false); }));
     const Kn=T0.clone().multiply(new THREE.Matrix4().makeTranslation(0,-K,0)), mw=[[th,.5],[sh,.5]]; add(rigida(caz,Kn,mw),C.pads,2); add(rigida(vivo,Kn,mw),GRIS2,2); { const esL=g=>bz&&bz.z<0?espejo(g):g; add(rigida(once('logoRod',()=>mergeG([logoG(OXS,.060,0,.034,prK),logoG(ROT,.058,0,.001,prK,0,1055)])),Kn,mw),BLAN,2); } }
   // cuello: sale de los hombros hacia delante y entra bajo la mandíbula
-  { const w=(F?.90:1), ade=r=>{ r[2]+=.026*sua(r[0],.54,.64)*clamp(B.hd/1.22,.9,1.35); return r; }, cu=[[.525,.062,.055,.066,0,-.004],[.548,.054,.050,.058,0,0],[.572,.0495,.047,.054,0,.006],[.60,.0475,.046,.053,0,.013],[.63,.047,.046,.054,0,.021],[.66,.047,.046,.055,0,.029],[.69,.046,.044,.054,0,.035],[.735,.043,.030,.054,0,.035]].map(r=>{ r[1]*=w; r[2]*=w; r[3]=NZ+r[5]; return ade(r); }), pc=p=>{ const h=.9*sua(p.y,.555,.665); return [[1,1-h],[2,h]]; }; add(piel(cu,22,pc),C.skin,3.4); add(piel([[.588,.0485,.0466,.0535,0,.0097],[.6001,.0475,.046,.053,0,.013],[.63,.047,.046,.054,0,.021],[.66,.047,.046,.055,0,.029],[.69,.046,.044,.054,0,.035]].map(r=>{ r[1]*=w; r[2]*=w; r[3]=NZ*.985+r[5]; return ade(r); }),22,pc,null,null,(v,i,a,r)=>{ const s=Math.sin(a), c=Math.cos(a), y=Math.max(r[0]-(i?0:.012*Math.max(0,c)),.604-.028*Math.max(0,c)+.075*Math.max(0,-c)); v.set(r[1]*s*1.05,y,r[5]+(c>0?r[2]:r[3])*c*1.05); }),C.skinS,3.4); }
-  const todo=[[camisa],[pI],[pD],...MGA,...VC.filter(v=>v[1]!==C.skinS&&v[1]!==GRIS&&v[1]!==GRIS2&&v[1]!==BLAN)];
+  // la garganta nace detrás de la barbilla, bajo la mitad de la mandíbula: si se adelanta, la cabeza parece colgada detrás del cuello
+  let CUT, CUT0; { const w=(F?.90:1), Fr=[[.525,.050],[.553,.0565],[.572,.057],[.60,.0545],[.63,.055],[.66,.058],[.69,.062],[.735,.062]], zf=y=>{ let a=0; while(a<Fr.length-2&&Fr[a+1][0]<y) a++; return Fr[a][1]+(Fr[a+1][1]-Fr[a][1])*clamp((y-Fr[a][0])/(Fr[a+1][0]-Fr[a][0]),0,1); }, An=[[.525,.058,-.004],[.553,.054,0],[.572,.0505,.004],[.60,.0475,.008],[.63,.047,.012],[.66,.047,.016],[.69,.046,.018],[.735,.043,.018]], fila=y=>{ let a=0; while(a<An.length-2&&An[a+1][0]<y) a++; const t=clamp((y-An[a][0])/(An[a+1][0]-An[a][0]),0,1), m=k=>An[a][k]+(An[a+1][k]-An[a][k])*t, z=m(2); return [y,m(1)*w,(zf(y)-z)*(F?.96:1),NZ+z,0,z]; }, pc=p=>[[1,1-.9*sua(p.y,.55,.675)],[2,.9*sua(p.y,.55,.675)]];
+    const ys=[.525,.54,.555,.57,.585,.60,.615,.63,.645,.66,.68,.705,.735]; add(piel(ys.map(fila),26,pc),C.skin,3.4);
+    // la tinta del cuello entra encogida en la camiseta: su línea no asoma por el escote
+    CUT=piel(ys.map(y=>{ const q=fila(y), e=.0075*(1-sua(y,.572,.594)); q[1]-=e; q[2]-=e; q[3]-=e; return q; }),26,pc); CUT0=VC[VC.length-1][0];
+    // sombra de la mandíbula: ceñida, para que no tape la línea del cuello
+    add(piel([.585,.60,.615,.63,.645,.66,.68,.70].map(fila),26,pc,null,null,(v,i,a)=>{ const s=Math.sin(a), c=Math.cos(a), y=Math.max([.585,.60,.615,.63,.645,.66,.68,.70][i],.612-.030*Math.max(0,c)+.080*Math.max(0,-c)), q=fila(y); v.set(q[1]*s*1.012,y,q[5]+(c>0?q[2]:q[3])*c*1.012); }),C.skinS,3.4); }
+  const todo=[[camisa],[pI],[pD],...MGA,...VC.filter(v=>v[1]!==C.skinS&&v[1]!==GRIS&&v[1]!==GRIS2&&v[1]!==BLAN).map(v=>v[0]===CUT0?[CUT,v[1],v[2]]:v)];
   return {manga:MGA.length?unePiel(MGA):null,camisa:unePiel([[camisa]]),pI:unePiel([[pI]]),pD:unePiel([[pD]]),vc:unePiel(VC),tinta:unePiel(todo,true),inv:H.map(m=>m.clone().invert())}; }
 // bota: horma redondeada, con puntera, empeine y caña
 { const gb=(R,N=24)=>{ const m=piel(R,N,()=>[[0,1]]), g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(m.P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(m.N,3)); g.setIndex(m.I); return g; }, e=.86;
@@ -4198,7 +4204,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='160', VN='0.9.12', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='161', VN='0.9.13', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4382,7 +4388,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.12 (160)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.13 (161)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

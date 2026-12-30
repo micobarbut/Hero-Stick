@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **160**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **161**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y dejar `CLUBS={}` (CP Tordera, en espera hasta que avise Xavi).
@@ -114,6 +114,14 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - Melena, coleta y trenza: de frente y en tres cuartos, la nuca (`nx`) y las coletas van detrás del cuerpo; de espaldas, por encima (`U.bz`).
 - El 26 de Iniciación (`26n`) ríe en su dibujo de tres cuartos: quieto y al parpadear se le dibuja la boca cerrada en `fielGesto`; al celebrar conserva la abierta.
 - **Mirar siempre en grande y con cuerpo** (`docs/giro/busto.py`, ángulos e inclinación) y la entrada con `docs/giro/entrada.py`. En miniatura no se ven estos fallos.
+
+## Cuello y mandíbula (161)
+
+- La garganta (`Fr`, en `cuerpoG()`) nace detrás de la barbilla, bajo la mitad de la mandíbula. Si se adelanta, la cabeza parece colgada detrás del cuello: lo vio Xavi en la 160.
+- La sombra de la mandíbula va ceñida (1,2 %): si es más ancha, tapa la línea negra del cuello.
+- La tinta del cuello usa una copia encogida en la base (`CUT`): así no asoma por el escote. La base del cuello no puede ser más estrecha que el escote, o se ve una media luna negra.
+- La línea de la mandíbula de los dibujos se rehizo entera con `docs/giro/mandibula.py`, y el pelo tras el cuello de la 26 y la barba del 26, con `docs/giro/nuca.py`. Parten siempre de los dibujos anteriores a la 161: no pasarlos dos veces sobre el mismo archivo.
+- Si entra un personaje nuevo, recortar el cuello de la lámina sin dejar restos ni escalones y mirarlo con `docs/giro/cuello.py` (0, 25, 45, 62, 80 y 110°, a la altura y desde arriba).
 
 ## Protecciones OkSamba (157)
 
