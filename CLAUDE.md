@@ -111,7 +111,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - `fielGeo` usa `n4=1` (solo traslado). El relieve `dab` solo decide qué tapa a qué (`gl_Position.z`): si mueve el dibujo, lo abomba y rompe la unión con la melena.
 - `1/Math.cos(e)` compensa la inclinación del plano: desde arriba o desde abajo la cara tampoco se achata.
 - Portero: su cara tampoco se estrecha (`casCara`) ni se funde (`fc`): antes se veían dos caras a la vez.
-- Melena, coleta y trenza: de frente y en tres cuartos, la nuca (`nx`) y las coletas van detrás del cuerpo; de espaldas, por encima (`U.bz`).
+- Coleta y trenza: de frente y en tres cuartos van detrás del cuerpo; de espaldas, por encima (`U.bz`). La melena, en «Cuello y mandíbula».
 - El 26 de Iniciación (`26n`) ríe en su dibujo de tres cuartos: quieto y al parpadear se le dibuja la boca cerrada en `fielGesto`; al celebrar conserva la abierta.
 - **Mirar siempre en grande y con cuerpo** (`docs/giro/busto.py`, ángulos e inclinación) y la entrada con `docs/giro/entrada.py`. En miniatura no se ven estos fallos.
 
@@ -121,7 +121,8 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - La sombra de la mandíbula va ceñida (1,2 %): si es más ancha, tapa la línea negra del cuello.
 - La tinta del cuello usa una copia encogida en la base (`CUT`): así no asoma por el escote. La base del cuello no puede ser más estrecha que el escote, o se ve una media luna negra.
 - La línea de la mandíbula de los dibujos se rehizo entera con `docs/giro/mandibula.py`, y el pelo tras el cuello de la 26 y la barba del 26, con `docs/giro/nuca.py`. Parten siempre de los dibujos anteriores a la 161: no pasarlos dos veces sobre el mismo archivo.
-- Si entra un personaje nuevo, recortar el cuello de la lámina sin dejar restos ni escalones y mirarlo con `docs/giro/cuello.py` (0, 25, 45, 62, 80 y 110°, a la altura y desde arriba).
+- Melena de la 26: de frente, en tres cuartos y de perfil el pelo cae por delante del hombro; la franja de la nuca (`FI_NU`, en mm, medida en cada dibujo) va detrás. La cara la recorta siempre (`mapH`, `ho`): el pelo no se pinta donde está dibujada la cabeza.
+- Si entra un personaje nuevo, recortar el cuello de la lámina sin dejar restos ni escalones y mirarlo con `docs/giro/cuello.py` (0, 25, 45, 62, 80 y 110°, **a los dos lados**, a la altura y desde arriba).
 
 ## Protecciones OkSamba (157)
 

@@ -40,6 +40,7 @@ for id in d:
       for k in range(1,n2+1):
         q=np.where(L2==k)[0]
         if (len(q)<15 and abs(X[q].mean()-xc)<72) or g[q].max()<21: g[max(0,q[0]-2):q[-1]+3]=5
+      if id=='126n': g[:]=np.minimum(g,5)   # llevaba pegada la sombra del cuello
       g[np.abs(X-xc)<44]=np.minimum(g[np.abs(X-xc)<44],5)
     MEC=MEC or v=='F'; hecho.append((v,len(X),int(g.max()),float(np.median(g))))
     # curva suave: polinomio con peso robusto

@@ -18,14 +18,17 @@ def ver(a):
   a=a.astype(float); t=np.clip((a[...,3]-128)/12*2+.5,0,1)[...,None]; return Image.fromarray((a[...,:3]*t+np.array([150,175,165])*(1-t)).astype(np.uint8))
 o=Image.new('RGB',(2560,1024)); o.paste(ver(a[:512,512:]),(0,0)); o.paste(ver(a[512:,:512]),(512,0))
 for i,id in enumerate(('126n','126m','12615j','126j','126a')):
-  t=np.asarray(Image.open(A+f't{id}.webp').convert('RGBA')).copy(); c=t[0:512,512:].copy(); s=c[...,3]>=128
-  lo=np.array([ (np.where(s[:,x])[0][-1] if s[:,x].any() else 0) for x in range(512)]); best=(0,0,0); x=215
-  while x<320:
-    e=x
-    while e<330 and abs(int(lo[e+1])-int(lo[e]))<=1: e+=1
-    if e-x>best[0]: best=(e-x,x,e)
-    x=e+1
-  _,x0,x1=best; x0-=3; x1+=3; yb=max(lo[x0:x1]); h=44; print(id,x0,x1,yb)
-  arco=lambda X,Y:(X>x0)&(X<x1)&(Y>yb+3-h*np.power(np.clip(np.sin(np.pi*np.clip((X-x0)/(x1-x0),0,1)),0,1),.55))&(Y<yb+8)
-  c=borra(c,arco,1); t[0:512,512:]=c; Image.fromarray(t).save(S+f't{id}.webp',quality=94,method=6,exact=True); o.paste(ver(c),(i*512,512))
+  t=np.asarray(Image.open(A+f't{id}.webp').convert('RGBA')).copy()
+  for v,ox in (('F',0),('Q',512)):
+    c=t[0:512,ox:ox+512].copy(); s=c[...,3]>=128
+    lo=np.array([ (np.where(s[:,x])[0][-1] if s[:,x].any() else 0) for x in range(512)]); best=(0,0,0); x=215
+    while x<320:
+      e=x
+      while e<330 and abs(int(lo[e+1])-int(lo[e]))<=1: e+=1
+      if e-x>best[0]: best=(e-x,x,e)
+      x=e+1
+    _,x0,x1=best; x0-=3; x1+=3; yb=max(lo[x0:x1]); h=44; print(id,v,x0,x1,yb)
+    arco=lambda X,Y:(X>x0)&(X<x1)&(Y>yb+3-h*np.power(np.clip(np.sin(np.pi*np.clip((X-x0)/(x1-x0),0,1)),0,1),.55))&(Y<yb+8)
+    c=borra(c,arco,1); t[0:512,ox:ox+512]=c; o.paste(ver(c),(i*512,512 if v=='Q' else 0))
+  Image.fromarray(t).save(S+f't{id}.webp',quality=94,method=6,exact=True)
 o.save('/tmp/s.png')
