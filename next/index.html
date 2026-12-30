@@ -1479,11 +1479,11 @@ function clubCarga(e){ if(!CLUBS[e]) return Promise.resolve(); const c=clubIm[e]
 function clubTela(g,w,h,e,esc){ const K=CLUBS[e], c=clubIm[e]; g.fillStyle=K.k; g.fillRect(0,0,w,h); if(!c||!c.t) return; const T=w/(esc||K.esc), A=T*c.t.height/c.t.width; g.save(); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; for(let y=0;y<h;y+=A) for(let x=0;x<w-1;x+=T) g.drawImage(c.t,x,y,T,A); g.restore(); }
 // el patrón del cuerpo estira y encoge por zonas: se dibuja ya compensado para que la tela salga pareja de la cintura al hombro
 const CORTE=[-.064,-.062,-.05,0,.05,.1,.16,.25,.33,.385,.43,.46,.488,.512];
-const ESC_X=58;   // el escudo cae en vertical bajo el borde del cuello
+const ESC_X=55;   // el escudo cae en vertical bajo el borde del cuello; sitio y tamaño, medidos en una foto de la camiseta real
 const CPX=1080, CTOP=.512;   // píxeles por metro y altura del hombro
 function clubCuerpo(g,w,h,C){ const K=C.cl, e=C.e, H=Math.ceil(.576*CPX), o=document.createElement('canvas'); o.width=w; o.height=H; const c=o.getContext('2d'); clubTela(c,w,H,e);
   // espalda: el nombre del usuario arriba y el dorsal debajo, los dos con cerco del color de la tela para que se lean sobre el dibujo
-  const Y=m=>(CTOP-m)*CPX; dorsalK(c,C.n,w/2,Y(C.nom?.150:.185),304,K.num,K.cer,.63); clubEsc(c,ESC_X,Y(.315),96); if(C.nom) clubNombre(c,C.nom,w/2,Y(.338),K);
+  const Y=m=>(CTOP-m)*CPX; dorsalK(c,C.n,w/2,Y(C.nom?.150:.185),304,K.num,K.cer,.63); clubEsc(c,ESC_X,Y(.331),88,.84); if(C.nom) clubNombre(c,C.nom,w/2,Y(.338),K);
   const F=y=>{ const v=clamp((1-y/h)*13,0,13), a=Math.min(12,Math.floor(v)); return (CTOP-(CORTE[a]+(CORTE[a+1]-CORTE[a])*(v-a)))*CPX; }; g.imageSmoothingQuality='high'; for(let y=0;y<h;y++){ const a=F(y), b=F(y+1); g.drawImage(o,0,clamp(a,0,H-.2),w,Math.max(.2,Math.min(b,H)-a),0,y,w,1); } if(K.rib){ g.fillStyle=K.rib; g.fillRect(0,0,w,26); } }
 // el nombre cabe siempre: primero se estrecha un poco y, si aún no entra, baja de tamaño
 function clubNombre(g,t,x,y,K){ g.save(); g.textAlign='center'; g.textBaseline='alphabetic'; g.lineJoin='round'; const M=300; let q=70; g.font='800 '+q+'px Kanit,sans-serif'; let an=g.measureText(t).width, sx=Math.min(1,M/an); if(sx<.78){ q=Math.max(26,q*sx/.78); g.font='800 '+q+'px Kanit,sans-serif'; an=g.measureText(t).width; sx=Math.min(1,M/an); } g.translate(x,y+q*.35); g.scale(sx,1); g.strokeStyle=K.cer; g.lineWidth=q*.36; g.strokeText(t,0,0); g.fillStyle=K.num; g.fillText(t,0,0); g.restore(); }
@@ -4247,7 +4247,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='168', VN='0.9.19', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='169', VN='0.9.20', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4431,7 +4431,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.19 (168)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.20 (169)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

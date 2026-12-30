@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **168**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **169**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -153,5 +153,5 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 
 ## Escudo y números en la equipación (168)
 
-- El escudo del pecho cae en vertical bajo el borde del cuello (`ESC_X`). Más afuera lo tapa la manga.
+- El escudo del pecho va en el sitio y al tamaño de la camiseta real, medidos en una foto que dio Xavi (169): en el lado izquierdo del jugador, en vertical bajo el borde del cuello (`ESC_X`), con una altura del 22,6 % del ancho del pecho. La marca del fabricante, en el otro lado, no se pone.
 - Pantalón, con cualquier equipación: **número en la pierna izquierda del jugador y escudo en la derecha**, con su borde inferior a 4 cm del borde del pantalón (`PB4`). Regla de Xavi (30 dic 2026), también para los clubs que se añadan.
