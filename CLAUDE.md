@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **161**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **162**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y añadir `k<id>e` y `k<id>t` de cada club a `CAB` en `sw.js` y a `cab/`. El CP Tordera (100) es público desde la 161, con el aviso de Xavi del 30 dic 2026. Cualquier otro club necesita su permiso y su visto bueno antes de salir en la pública.
@@ -106,13 +106,14 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 
 ## Cabezas: saltan, no se deforman (160)
 
-- **Decisión de Xavi (30 dic 2026): «No deformes caras al girar, prefiero un salto a ver que se deforman».** Cada dibujo de la lámina (frente, tres cuartos, perfil, espalda) es rígido: solo se traslada. No volver a estirar, estrechar, inclinar, mezclar ni envolver en un cilindro.
+- **Decisión de Xavi (30 dic 2026): «No deformes caras al girar, prefiero un salto a ver que se deforman».** Cada dibujo de la lámina (frente, tres cuartos, perfil, espalda) es rígido y va en su sitio exacto: su centro (x = 0) es el eje del cuello. No volver a estirar, estrechar, inclinar, mezclar, envolver en un cilindro **ni deslizar para casar los rasgos entre vistas** (la 160 y la 161 lo hacían y la cabeza quedaba unos 4 cm detrás del cuello).
 - El cambio es un corte directo: frente a tres cuartos hacia 19°, a perfil hacia 64° y a espalda hacia 125°, con margen para que no parpadee en el límite.
-- `fielGeo` usa `n4=1` (solo traslado). El relieve `dab` solo decide qué tapa a qué (`gl_Position.z`): si mueve el dibujo, lo abomba y rompe la unión con la melena.
+- En el sombreador, leer siempre la textura y descartar después: con un `return` delante, el iPhone pintaba una raya fina en el borde del recuadro del dibujo. El relieve `dab` solo decide qué tapa a qué (`gl_Position.z`): si mueve el dibujo, lo abomba y rompe la unión con la melena.
 - `1/Math.cos(e)` compensa la inclinación del plano: desde arriba o desde abajo la cara tampoco se achata.
 - Portero: su cara tampoco se estrecha (`casCara`) ni se funde (`fc`): antes se veían dos caras a la vez.
 - Coleta y trenza: de frente y en tres cuartos van detrás del cuerpo; de espaldas, por encima (`U.bz`). La melena, en «Cuello y mandíbula».
 - El 26 de Iniciación (`26n`) ríe en su dibujo de tres cuartos: quieto y al parpadear se le dibuja la boca cerrada en `fielGesto`; al celebrar conserva la abierta.
+- **Mirar también el menú** (`docs/giro/menu.py`): cuerpo casi recto que gira despacio. Ahí se ven los fallos de colocación que no se notan jugando.
 - **Mirar siempre en grande y con cuerpo** (`docs/giro/busto.py`, ángulos e inclinación) y la entrada con `docs/giro/entrada.py`. En miniatura no se ven estos fallos.
 
 ## Cuello y mandíbula (161)
@@ -127,6 +128,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 ## Protecciones OkSamba (157)
 
 - Emblema `OXS` y rótulo `ROT` son geometría (`logoG`), cosidos a la superficie. Van en `BLAN`, que no lleva tinta. En los guantes, el logo va con `E()` y sin escala, para que en los zurdos no salga al revés.
+- El rótulo OkSamba va en las cuatro caras del puño del guante, para que se lea desde cualquier lado. El de la trasera del pantalón va también con equipación de club.
 - El portero lleva el peto debajo de la camiseta (`petoBajo`) y hombreras en cúpula. Es solo dibujo: los choques usan `gkFinal()`.
 
 ## Finales: el plano sigue al cuerpo
