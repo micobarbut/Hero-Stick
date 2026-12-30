@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **167**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **168**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -108,7 +108,9 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 ## Cabezas: saltan, no se deforman (160)
 
 - **Decisión de Xavi (30 dic 2026): «No deformes caras al girar, prefiero un salto a ver que se deforman».** Cada dibujo de la lámina (frente, tres cuartos, perfil, espalda) es rígido y va en su sitio exacto: su centro (x = 0) es el eje del cuello. No volver a estirar, estrechar, inclinar, mezclar, envolver en un cilindro **ni deslizar para casar los rasgos entre vistas** (la 160 y la 161 lo hacían y la cabeza quedaba unos 4 cm detrás del cuello).
-- El cambio es un corte directo: frente a tres cuartos hacia 19°, a perfil hacia 64° y a espalda hacia 125°, con margen para que no parpadee en el límite.
+- **Doce posiciones (168), pedidas por Xavi:** a las cuatro de la lámina se suman ocho intermedias (`FI_V`: 13, 27, 52, 67, 106, 121, 149 y 165°). Cada una es un dibujo fijo que se calcula una vez (`fielV()`) a partir de la vista más cercana y sus puntos comunes; el cambio sigue siendo un corte directo, con 3° de margen. No volver a mezclar por fotograma.
+- Entre 52° y 67° cambia del dibujo de tres cuartos al de perfil: más allá de 52° el ojo lejano se rompe. A 67°, la 107, la 5 y la 26 van más cerca del perfil (`per`) o se les parten los labios. De espaldas (149 y 165°) solo se desplaza la nuca (`FI_RB`): los puntos comunes manchan el borde.
+- Un personaje nuevo necesita su fila en `FI_RB` y mirar las doce posiciones a los dos lados, en las cuatro edades. El portero no usa este método.
 - En el sombreador, leer siempre la textura y descartar después: con un `return` delante, el iPhone pintaba una raya fina en el borde del recuadro del dibujo. El relieve `dab` solo decide qué tapa a qué (`gl_Position.z`): si mueve el dibujo, lo abomba y rompe la unión con la melena.
 - `1/Math.cos(e)` compensa la inclinación del plano: desde arriba o desde abajo la cara tampoco se achata.
 - Portero: su cara tampoco se estrecha (`casCara`) ni se funde (`fc`): antes se veían dos caras a la vez.
@@ -148,3 +150,8 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 - Manda `palmaD()` (hacia dónde mira cada palma); `empuna()` gira la mano alrededor del mango y `codo()` coloca el codo de arriba.
 - El giro va limitado por fotograma (`r.zp`, `r.qa`), también con la mano suelta: sin ese tope, en las celebraciones la mano da la vuelta de golpe.
 - Si se toca, mirar de cerca las dos manos en menú, carrera, chut, pase y las 35 celebraciones y derrotas, con un diestro y un zurdo.
+
+## Escudo y números en la equipación (168)
+
+- El escudo del pecho cae en vertical bajo el borde del cuello (`ESC_X`). Más afuera lo tapa la manga.
+- Pantalón, con cualquier equipación: **número en la pierna izquierda del jugador y escudo en la derecha**, con su borde inferior a 4 cm del borde del pantalón (`PB4`). Regla de Xavi (30 dic 2026), también para los clubs que se añadan.
