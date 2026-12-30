@@ -4,8 +4,9 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **165**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **166**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
+   `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y añadir `k<id>e` y `k<id>t` de cada club a `CAB` en `sw.js` y a `cab/`. El CP Tordera (100) es público desde la 161, con el aviso de Xavi del 30 dic 2026. Cualquier otro club necesita su permiso y su visto bueno antes de salir en la pública.
    También: quitar `<base href="../">` y `noindex`, poner el manifiesto. La 154 salió con `<base>` y se publicó sin caras, logo, letra ni icono. **La candidata se prueba siempre servida en `/Hero-Stick/`, nunca en la raíz del servidor**, y sin un solo 404.
