@@ -7,8 +7,8 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **161**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
-5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y dejar `CLUBS={}` (CP Tordera, en espera hasta que avise Xavi).
-   También: quitar `<base href="../">` y `noindex`, poner el manifiesto y quitar la pestaña «Clubs» y su columna. La 154 salió con `<base>` y se publicó sin caras, logo, letra ni icono. **La candidata se prueba siempre servida en `/Hero-Stick/`, nunca en la raíz del servidor**, y sin un solo 404.
+5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y añadir `k<id>e` y `k<id>t` de cada club a `CAB` en `sw.js` y a `cab/`. El CP Tordera (100) es público desde la 161, con el aviso de Xavi del 30 dic 2026. Cualquier otro club necesita su permiso y su visto bueno antes de salir en la pública.
+   También: quitar `<base href="../">` y `noindex`, poner el manifiesto. La 154 salió con `<base>` y se publicó sin caras, logo, letra ni icono. **La candidata se prueba siempre servida en `/Hero-Stick/`, nunca en la raíz del servidor**, y sin un solo 404.
 
 ## Memoria: no quitar `liberaMemoria()`
 
