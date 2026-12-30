@@ -2,7 +2,7 @@
 import cv2,json,sys,numpy as np
 from PIL import Image
 from scipy import ndimage as N
-ID='12615j'; U='/mnt/user-data/uploads/'; R='/home/claude/hero-stick/'; L=lambda f:np.array(Image.open(U+f+'-image.png').convert('RGB'))
+ID='126m'; U='/mnt/user-data/uploads/'; R='/home/claude/hero-stick/'; L=lambda f:np.array(Image.open(U+f+'-image.png').convert('RGB'))
 G=L('848447f2'); BB=dict(F=(31,126,432,627),Q=(468,130,835,623),S=(895,132,1277,624),D=(1331,129,1694,625),B=(1769,128,2140,630)); GS=dict(F='9d49702b',Q='00d0749f',S='3a017157')
 XN=['serio','ojos','medio','sonrisa','feliz','grito','foco','fuerza','susto','rabia','pena','guino']
 def lim(a):   # recorte del verde: alfa y color sin verde

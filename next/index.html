@@ -1876,10 +1876,10 @@ const CAB_DIR='next/cab/', cabTex={}, cabMats={};
 // ---------- cabezas fieles a la lámina: los cuatro dibujos (frente, tres cuartos, perfil y espalda) sobre una malla con relieve que se transforma de uno a otro según desde dónde se mira ----------
 const FIEL={}, FIEL_X=Object.fromEntries(['126n','126m','12615j','126j','126a'].map(i=>[i,['n','ojos','feliz','grito','susto','pena','fuerza','dolor','guino']])), FIEL_S=new Set(['1n','1m','1j','1a'].concat(...[7,14,4,9,11,107,3,8,10,5].map(i=>['n','m','j','a'].map(e=>i+e))).filter(i=>!['8j','14j','14a','9a'].includes(i))), FIEL_IDS=new Set([].concat(...[7,14,4,9,11,107,3,8,10,5].map(i=>['n','m','j','a'].map(e=>i+e)),['1n','1m','1j','1a','26n','26m','2615j','26j','26a','126n','126m','12615j','126j','126a'])), FIEL_T=['3','8'], fiEsp=[], FI_S=1.6, FI_N=22, FI_A={F:[0,0],Q:[512,0],S:[0,512],B:[512,512]}, FI_P={FQ:['F','Q',1,1],GQ:['F','Q',-1,1],QS:['Q','S',1,1],SB:['S','B',1,1],SC:['S','B',1,-1]}, fiIm={}, fiTx={}, fieles=[];
 // cabezas con giro dibujado: cinco vistas enteras (d: cabeza, e: melena) y doce gestos dibujados en tres vistas (y). Ningún punto se mueve: cada vista es un dibujo plano y rígido
-const FI_D=new Set(['12615j']);
+const FI_D=new Set(['126m']);
 // los datos (mallas y rasgos) van en un archivo aparte; mientras llegan, la cabeza espera
 const fielBaja=fi=>new Promise(ok=>{ const id=fi.slice(1), i=new Image(); let n=0; i.onload=()=>{ fiIm[fi]=i; for(const k in fiTx) if(k.startsWith((fi[0]==='x'?id.match(/^\d+[nmja]/)[0]:id)+'/')) fiTx[k].pinta(); ok(); }; i.onerror=()=>{ if(++n<4) setTimeout(()=>{ i.src=CAB_DIR+fi+'.webp?r='+n; },400*n); else ok(); }; i.src=CAB_DIR+fi+'.webp?v='+(/^h10[mj]$/.test(fi)?157:/^[cgks]1[nmja]$/.test(fi)?122:118); });
-const fielDatos=(n=0)=>fetch(CAB_DIR+'fiel.json?v=172').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(J=>{ Object.assign(FIEL,J); for(const [f,id] of fiEsp.splice(0)) try{ fielPon(f,id); }catch(e){} }).catch(e=>n<4?new Promise(r=>setTimeout(r,500*(n+1))).then(()=>fielDatos(n+1)):0);
+const fielDatos=(n=0)=>fetch(CAB_DIR+'fiel.json?v=173').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(J=>{ Object.assign(FIEL,J); for(const [f,id] of fiEsp.splice(0)) try{ fielPon(f,id); }catch(e){} }).catch(e=>n<4?new Promise(r=>setTimeout(r,500*(n+1))).then(()=>fielDatos(n+1)):0);
 const fielesOk=Promise.all([fielDatos(),...[...FIEL_IDS].flatMap(id=>FI_D.has(id)?['d'+id,'e'+id,'y'+id]:[...(/^1[nmja]$/.test(id)?['c'+id,'k'+id]:['h'+id]),...(FIEL_X[id]?FIEL_X[id].map(x=>'x'+id+x):['g'+id]),...(FIEL_S.has(id)?['s'+id]:[]),...(/^([38]|126(15)?)[nmja]$/.test(id)?['t'+id]:[])]).map(fielBaja)]);
 const cabezas=Promise.all([...Object.keys(CAB3).filter(id=>!FIEL_IDS.has(id)).map(id=>'q'+id),...Object.keys(CAB3).filter(id=>CAB3[id].pl&&!FIEL_IDS.has(id)).map(id=>'p'+id)].map(fi=>new Promise(ok=>{ const id=fi[0]==='q'?fi.slice(1):fi, i=new Image(); i.onload=()=>{ cabTex[id]=i; for(const k in cabMats) if(k.startsWith('c3'+id+'/')) cabMats[k].pinta(); ok(); }; let n=0; i.onerror=()=>{ if(++n<4) setTimeout(()=>{ i.src=CAB_DIR+fi+'.webp?r='+n; },400*n); else ok(); }; i.src=CAB_DIR+fi+'.webp?v=118'; })));
 const VACIO='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; addEventListener('webglcontextrestored',()=>{ for(const k in cabMats) cabMats[k].pinta(); },true);
@@ -4270,7 +4270,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='172', VN='0.9.22', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='173', VN='0.9.23', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4454,7 +4454,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.22 (172)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.23 (173)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

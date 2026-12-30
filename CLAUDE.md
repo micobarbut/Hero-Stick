@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **172**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **173**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -119,12 +119,12 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 
 ## Giro dibujado (172): el método bueno
 
-- Piloto: la 26 de Juvenil (`12615j`). Láminas de ChatGPT que dio Xavi el 30 dic 2026: una hoja de giro (0, 45, 90, 135 y 180°) y tres hojas de 12 gestos (frente, tres cuartos y perfil). Cada vista es un dibujo entero y rígido: `FI_D`, `fielPonD()`, `fielW()`. Ningún punto se mueve.
+- Piloto: la 26 de 12 años (`126m`, Alevín e Infantil). En la 172 se puso por error en la de 15; lo corrigió Xavi. Láminas de ChatGPT que dio Xavi el 30 dic 2026: una hoja de giro (0, 45, 90, 135 y 180°) y tres hojas de 12 gestos (frente, tres cuartos y perfil). Cada vista es un dibujo entero y rígido: `FI_D`, `fielPonD()`, `fielW()`. Ningún punto se mueve.
 - Archivos por cabeza: `d<id>` (cabeza), `e<id>` (melena; `Fb` y `Qb` van detrás del cuello) e `y<id>` (gestos). Se hacen con `docs/giro/dibujado.py`; los ejes, los polígonos de los mechones y las cejas se trazan a mano en cada lámina. Los datos van en `dib`, dentro de `fiel.json`.
 - El gesto se cambia con `o.ex`, sin tocar el material. `gestoD()` los varía para que la cara no quede fija, y parpadea pasando por `medio`.
 - El interior de la cara sale de la hoja de gestos; el contorno, siempre de la de giro.
 - Al publicar: añadir `d`, `e` e `y` de cada id a `CAB` en `sw.js` y a `cab/`, y subir también `cab/fiel.json`.
-- Falta: la foto del selector (`f12615j`) sigue siendo la antigua.
+- Falta: la foto del selector (`f126m`) sigue siendo la antigua. La sénior del juego (`126a`) no sale de la lámina sénior de Xavi: hay que rehacerla con sus hojas.
 
 ## Cuello y mandíbula (161)
 
