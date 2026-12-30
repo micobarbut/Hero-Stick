@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **158**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **159**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
 5. Al publicar, el número va en `VER`, `VN` y la etiqueta `PRUEBA` de `index.html`, en `version.json` y en `sw.js` (`CACHE`, `FIS` y `listo-`). Si uno no coincide, el juego sin conexión deja de estar «listo». Además hay que cambiar las cinco rutas `'next/cab/` por `'cab/` y dejar `CLUBS={}` (CP Tordera, en espera hasta que avise Xavi).
@@ -106,10 +106,12 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 
 ## Cabezas: giran, no saltan (157)
 
-- Los dibujos son los de la lámina, pero el paso de uno a otro es continuo. De frente a perfil, la malla se deforma a la vez que gira la cámara y el dibujo cambia con un fundido de 0,1 s (`o.lm`), nunca parado a medias. De perfil a espalda es un cilindro (`fielCil`, atributo `ci` de `fiel.json`): cada altura tiene el centro y el radio de las dos siluetas y la costura barre la cabeza.
+- Los dibujos son los de la lámina, pero el paso de uno a otro es continuo. De frente a perfil, la malla se deforma a la vez que gira la cámara y el dibujo cambia de golpe a mitad de camino. De perfil a espalda es un cilindro (`fielCil`, atributo `ci` de `fiel.json`): cada altura tiene el centro y el radio de las dos siluetas y la costura barre la cabeza.
 - `ci` y `ct` salen de `docs/giro/cilindro.py`; las mallas de la 26 (melena larga), de `docs/giro/mallas.py`. Si se rehace una cabeza hay que volver a pasarlos y subir el `?v=` de `fiel.json`.
 - El moño del 10 es una capa aparte (`FI_MO`). No volver a los márgenes en que la cara no giraba: era lo que Xavi veía plano y a saltos.
-- De frente a perfil, el dibujo solo se mueve, se estrecha y se inclina. Lo que doblaría los rasgos (`dob`) se guarda para el fundido: la 157 lo hacía seguido y chafaba la cara hacia los 60°.
+- De frente a perfil, el dibujo solo se mueve, se estrecha y se inclina, y la coleta, la trenza y la melena van atadas a ese mismo movimiento. Lo que doblaría los rasgos (`dob`) no se aplica: solo un 6 % en el instante del cambio. La 157 lo hacía seguido y la 158 a medias, y salían la cara chafada y el moflete en punta.
+- El cambio de dibujo es un corte directo (`o.lm<.5`), sin transparencias: con fundido se veían dos caras.
+- La entrada a pista se mira fotograma a fotograma con `docs/giro/entrada.py`; el instante del corte, con `docs/giro/corte.py`.
 - La oreja está medida en cada lámina (`ore`, de `docs/giro/orejas.py`) y es la misma en el perfil y en la espalda; si no, salen dos.
 - La melena de la 26 no lleva relieve: con relieve sale por delante de la camiseta. Desde atrás va por encima de la espalda (`U.bz`).
 - **Mirar siempre en grande y con cuerpo** (`docs/giro/busto.py`): en miniatura no se ven estos fallos. Orden al rehacer: `cilindro.py`, `mallas.py`, `orejas.py`.
