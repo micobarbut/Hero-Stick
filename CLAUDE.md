@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **166**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **167**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -136,11 +136,13 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 
 - `cuerpoP()` centra la cámara entre la cabeza y los pies. No compensar a mano en `PLANO` a quien se cae o se desplaza. Mirarlos todos con `docs/giro/verfin.py` en Iniciación y en Júnior.
 
-## Cómo se coge el stick (163 a 165)
+## Cómo se coge el stick (163 a 167)
 
 Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su corrección del 30 dic 2026. Cada mano tiene su propia malla de guante (`G.ga` arriba, `G.gb` abajo) y su propio agarre:
 
-- **Arriba (empuñadura):** envuelve el mango con la mano entera, en horizontal, con la **palma hacia abajo**. El mango la cruza **recto**, con muy poca diagonal (`DIAG` .12, `OBLI[1]`). El pulgar cierra sobre los dedos. El antebrazo llega desde atrás, con el codo bajo: no subirlo.
+- **Arriba (empuñadura):** envuelve el mango con la mano entera, palma hacia abajo de partida, y el mango la cruza casi recto (`DIAG` .12). El pulgar cierra sobre los dedos.
+- **El codo de arriba va SIEMPRE hacia fuera, nunca hacia dentro.** Regla de Xavi (30 dic 2026): la 165 y la 166 lo metían hasta 24 cm para forzar la palma hacia abajo. Manda `afuera()`; con el brazo cruzado por delante, «fuera» es separarse del pecho. Primero se coloca el codo y **después** la mano gira sobre el eje del mango (`JUEGO`, `empuna()`) y se inclina unos grados (`OBLI[1]`) para que la muñeca vaya cómoda.
+- El brazo de arriba va más estirado (`cerca`, .84 de su largo): con la mano pegada al hombro no hay postura natural posible.
 - **Abajo:** palma hacia delante y hacia dentro, dedos por detrás, pulgar tendido hacia la pala y mango en diagonal (`DIAG` .60, `OBLI[-1]`).
 - **El puño (`r.pu`) gira con la mano** cuando se gira la muñeca; solo cede un tercio hacia el antebrazo para que este entre recto.
 - Manda `palmaD()` (hacia dónde mira cada palma); `empuna()` gira la mano alrededor del mango y `codo()` coloca el codo de arriba.
