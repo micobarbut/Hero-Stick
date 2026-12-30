@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **169**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **170**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -108,9 +108,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 ## Cabezas: saltan, no se deforman (160)
 
 - **Decisión de Xavi (30 dic 2026): «No deformes caras al girar, prefiero un salto a ver que se deforman».** Cada dibujo de la lámina (frente, tres cuartos, perfil, espalda) es rígido y va en su sitio exacto: su centro (x = 0) es el eje del cuello. No volver a estirar, estrechar, inclinar, mezclar, envolver en un cilindro **ni deslizar para casar los rasgos entre vistas** (la 160 y la 161 lo hacían y la cabeza quedaba unos 4 cm detrás del cuello).
-- **Doce posiciones (168), pedidas por Xavi:** a las cuatro de la lámina se suman ocho intermedias (`FI_V`: 13, 27, 52, 67, 106, 121, 149 y 165°). Cada una es un dibujo fijo que se calcula una vez (`fielV()`) a partir de la vista más cercana y sus puntos comunes; el cambio sigue siendo un corte directo, con 3° de margen. No volver a mezclar por fotograma.
-- Entre 52° y 67° cambia del dibujo de tres cuartos al de perfil: más allá de 52° el ojo lejano se rompe. A 67°, la 107, la 5 y la 26 van más cerca del perfil (`per`) o se les parten los labios. De espaldas (149 y 165°) solo se desplaza la nuca (`FI_RB`): los puntos comunes manchan el borde.
-- Un personaje nuevo necesita su fila en `FI_RB` y mirar las doce posiciones a los dos lados, en las cuatro edades. El portero no usa este método.
+- **Nada de vistas calculadas a partir de otras.** La 168 y la 169 sacaban ocho intermedias estirando los cuatro dibujos y Xavi las rechazó (30 dic 2026): «has deformado caras». Vuelven las cuatro de la lámina (`FI_V`: 0, 40, 90 y 180°) hasta que haya vistas **dibujadas**. Al llegar, cada una será un dibujo entero, sin `fielV()` moviendo puntos.
 - En el sombreador, leer siempre la textura y descartar después: con un `return` delante, el iPhone pintaba una raya fina en el borde del recuadro del dibujo. El relieve `dab` solo decide qué tapa a qué (`gl_Position.z`): si mueve el dibujo, lo abomba y rompe la unión con la melena.
 - `1/Math.cos(e)` compensa la inclinación del plano: desde arriba o desde abajo la cara tampoco se achata.
 - Portero: su cara tampoco se estrecha (`casCara`) ni se funde (`fc`): antes se veían dos caras a la vez.
