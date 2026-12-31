@@ -1,0 +1,9 @@
+Edita la imagen adjunta. No crees una imagen nueva.
+
+Son 12 copias de la misma cabeza, en 3 filas de 4. En cada copia cambia SOLO los ojos, las cejas y la boca, para que tenga este gesto:
+
+Fila 1: neutra | ojos cerrados | ojos medio cerrados | sonrisa con la boca cerrada
+Fila 2: risa con la boca abierta | grito de gol | concentración | dientes apretados
+Fila 3: sorpresa | rabia | tristeza | guiño
+
+No cambies nada más: la misma persona, la misma edad, el mismo ángulo, el mismo pelo, el mismo contorno, el mismo tamaño y la misma posición en las 12. No gires ninguna cabeza. No añadas cuello, ropa, lágrimas, sudor ni texto. Fondo verde igual. Devuelve la imagen con la misma proporción.

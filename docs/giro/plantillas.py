@@ -1,6 +1,6 @@
 import json,cv2,os,sys,numpy as np
 from PIL import Image
-R='/home/claude/hero-stick/next/cab/'; J=json.load(open(R+'fiel.json')); G=np.array([0,177,64],np.float32); HI=np.array([66,40,25],np.float32)
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../next/cab/'); J=json.load(open(R+'fiel.json')); G=np.array([0,177,64],np.float32); HI=np.array([66,40,25],np.float32)
 OF=dict(F=(0,0),Q=(512,0),S=(0,512),B=(512,512)); C={}
 def cab(f):
     if f not in C: C[f]=np.array(Image.open(R+f+'.webp').convert('RGBA')).astype(np.float32)

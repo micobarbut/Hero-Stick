@@ -1,0 +1,22 @@
+# Genera las hojas de cabezas con la API de OpenAI. Solo arranca al cambiar laminas/pedido.txt en la rama «laminas».
+name: Láminas de cabezas
+on:
+  push:
+    branches: [laminas]
+    paths: ['laminas/pedido.txt']
+permissions:
+  contents: write
+concurrency: { group: laminas, cancel-in-progress: false }
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy pillow scipy opencv-python-headless
+      - run: git config user.name "Láminas Ok Hero" && git config user.email "actions@github.com"
+      - run: python laminas/generar.py
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

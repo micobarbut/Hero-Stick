@@ -1,0 +1,9 @@
+Edita la imagen adjunta. No crees una imagen nueva.
+
+Es la misma cabeza girando: frente, tres cuartos, perfil, UN HUECO VACÍO y espalda.
+
+Haz solo esto:
+1. En el hueco vacío, dibuja la cabeza que falta: la misma persona vista en tres cuartos por detrás (135°), girada hacia la derecha. Se ven la nuca, la oreja y el borde de la mejilla. No se ven ojos, nariz ni boca.
+2. Si a alguna cabeza le falta pelo por abajo, complétalo igual que en la de espaldas.
+
+No cambies nada más: ni caras, ni peinado, ni colores, ni tamaño, ni posición, ni fondo verde. No añadas cuello, ropa ni texto. Devuelve la imagen con la misma proporción.
