@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **173**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **174**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -124,6 +124,8 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - El gesto se cambia con `o.ex`, sin tocar el material. `gestoD()` los varía para que la cara no quede fija, y parpadea pasando por `medio`.
 - El interior de la cara sale de la hoja de gestos; el contorno, siempre de la de giro.
 - Al publicar: añadir `d`, `e` e `y` de cada id a `CAB` en `sw.js` y a `cab/`, y subir también `cab/fiel.json`.
+- **Proceso para las demás cabezas (174, probado con el 26 de 12 años, `26m`):** `docs/giro/plantillas.py` saca cuatro plantillas por cabeza con los dibujos del juego (giro con el hueco de 135° y tres rejillas de 12 copias); Xavi las pasa por ChatGPT con dos prompts fijos («edita, no crees»); `docs/giro/montar.py <id> <giro> <frente> <trescuartos> <perfil>` las casa y recorta solo, y `docs/giro/meter.py <build> <VN> <id>...` las pone en `/next/`. Pelo corto: sin `e` (`FI_DP` son las que llevan melena suelta). Las de coleta, trenza o melena (3, 8 y 26 chica) aún necesitan su capa `e`.
+- El parche de cada gesto se calcula por diferencia entre las 12 caras: con flequillo, buscar la piel dejaba restos de la ceja anterior.
 - Falta: la foto del selector (`f126m`) sigue siendo la antigua. La sénior del juego (`126a`) no sale de la lámina sénior de Xavi: hay que rehacerla con sus hojas.
 
 ## Cuello y mandíbula (161)
