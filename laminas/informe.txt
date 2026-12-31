@@ -1,0 +1,3 @@
+FALTA LA CLAVE: secreto OPENAI_API_KEY. Lo demás funciona: 26n
+modelo gpt-image-2.6-sunburst, calidad high, gastado 0.00 $ de 2.00 $
+
