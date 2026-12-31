@@ -86,7 +86,7 @@ for a in range(0,len(IDS),2):   # de dos en dos cabezas: se guarda según salen
     with cf.ThreadPoolExecutor(4) as ex:
         for q in cf.as_completed([ex.submit(hoja,i,k) for i in IDS[a:a+2] for k in (1,2,3,4)]):
             try: q.result()
-            except Exception as e: est='PARADO: '+str(e); print(est,flush=True)
+            except Exception as e: est='PARADO: '+(str(e) if str(e)!='parado' else 'tope de gasto') if est=='TERMINADO' else est; print(est,flush=True)
     if para.is_set() and est=='TERMINADO': est='PARADO: tope de gasto'
     informe(est if para.is_set() or a+2>=len(IDS) else 'EN MARCHA'); sube('Láminas '+' '.join(IDS[a:a+2]))
     if para.is_set(): break
