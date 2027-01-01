@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **174**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **175**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -165,3 +165,12 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 
 - El escudo del pecho va en el sitio y al tamaño de la camiseta real, medidos en una foto que dio Xavi (169): en el lado izquierdo del jugador, en vertical bajo el borde del cuello (`ESC_X`), con una altura del 22,6 % del ancho del pecho. La marca del fabricante, en el otro lado, no se pone.
 - Pantalón, con cualquier equipación: **número en la pierna izquierda del jugador y escudo en la derecha**, con su borde inferior a 4 cm del borde del pantalón (`PB4`). Regla de Xavi (30 dic 2026), también para los clubs que se añadan.
+
+## Cuerpo, brazos y chut (175, solo en `/next/`, pendiente del visto bueno de Xavi)
+
+- **Ninguna parte del cuerpo atraviesa otra.** Regla de Xavi (1 ene 2027). `TB` es la silueta del tronco medida en la malla; `enTronco()` y `sacaPunto()` la usan, y `prueba()` penaliza el choque al colocar los brazos. Si cambia la forma del tronco (`G.torso`), hay que volver a medir `TB`.
+- **Topes de las articulaciones:** codo 146°, muñeca 52°, rotación interna del hombro frenada desde unos 90° (`TB.ri`). El hombro avanza con el omóplato cuando el brazo cruza (`escapula()`, `f.es`).
+- La mano de arriba gira el stick; la de abajo se desliza y gira sobre él. En el lado no dominante se juega con la parte exterior de la pala. Al acabar el chut, la pala gira hacia atrás y la mano de abajo se relaja.
+- El jugador se coloca al lado de la bola al apuntar (`f.ofv`): es solo dibujo, los choques del juego no cambian. La bola sale cuando la pala llega (`golpePend`, `kickYa`).
+- El cuerpo manda sobre la bola: si no caben los dos, la pala cede unos centímetros.
+- Medidas al subir: en el chut, brazo de arriba dentro del tronco 1-2 % de los fotogramas (antes 69 %). Falta: roce con el muslo en el duelo (hasta 5 %), giro del antebrazo en jugada y duelo (6-10 %), «remo» y «guitarra», y probarlo en móviles reales: cada fotograma cuesta algo más que en la 174.
