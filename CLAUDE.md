@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **184**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **185**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
