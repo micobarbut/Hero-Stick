@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **181**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **182**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -182,6 +182,23 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 - El hombro puede subir detrás de la mano, nunca bajar (`escapula()`).
 - La mano de arriba va 6 cm más lejos de la barriga (`sacaPunto`, fuera de los finales): con el brazo corto rozaba.
 - La camiseta del portero conserva su hombro anterior (`CAMGK`): con el nuevo, el cuello asomaba a trozos.
+
+## Luz sobre los cuerpos (182, en prueba)
+
+- La tela lleva dos tonos limpios, luz y sombra, sin bandas intermedias. Lo pidió Xavi el 2 ene 2027: las sombras de los cuerpos «no las veo normales».
+- En la camiseta la luz la manda el tronco (`nW`, `N0`): si la normal gira con el brazo, salen manchas rotas bajo la axila. Calcular la normal exacta de la tela doblada tampoco sirve: saca más manchas.
+- Solo la piel del escote se libra de la sombra (`ESCOTE`). Antes era un rectángulo y se veía un babero claro en el pecho.
+- No pintar pliegues que nazcan en la axila: con el brazo en alto se estiran.
+
+## Nadie se hunde en la pista (182, en prueba)
+
+- `sobrePista()` va al final de `applyHero()`, también con las caídas de Jolt: sube el cuerpo lo que le falte y recoloca botas y guantes. `baja4()` mide la bota entera (`PIEH`), no solo las ruedas. El portero, al acabar la jugada, con `gkSobre()`.
+- Comprobarlo con `docs/suelo/finales.js` y `caidas.js` (resumen con `resumen.py`): todo a menos de 1,5 cm, salvo «hoyo», que es un agujero, y unos 4 cm de rodilla un instante al levantarse de una caída.
+- Quien se ha caído empieza el gesto de celebrar desde el principio al levantarse: si entra a mitad, puede aparecer de golpe en el aire.
+
+## Portero al acabar: sin saltos (182, en prueba)
+
+- En `ended`, la subida de la cadera (`S.gk.su`) y el hueco libre del brazo (`r.so`, en `gkBrazo()`) van con muelle (`amorti()`): antes cambiaban de un fotograma a otro. Solo al acabar; durante la jugada no cambia nada.
 
 ## Sombras de los jugadores (181, en prueba)
 
