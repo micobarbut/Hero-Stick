@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **180**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **181**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -182,6 +182,17 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 - El hombro puede subir detrás de la mano, nunca bajar (`escapula()`).
 - La mano de arriba va 6 cm más lejos de la barriga (`sacaPunto`, fuera de los finales): con el brazo corto rozaba.
 - La camiseta del portero conserva su hombro anterior (`CAMGK`): con el nuevo, el cuello asomaba a trozos.
+
+## Sombras de los jugadores (181, en prueba)
+
+- Las piezas del cuerpo son tubos abiertos: `Toon` y `ToonP` llevan `shadowSide:THREE.DoubleSide`. Sin eso, la sombra sale con agujeros en rodillas, brazos y pantalón.
+- La cabeza da la sombra del contorno de su dibujo, con el pelo (`SOMC`, `somGeo()`, `somMira()`): frente, perfil o espalda, mirando siempre al foco. Una cabeza nueva o rehecha necesita su contorno: sin él proyecta una bola lisa. Se sacan con `docs/giro/contornos.js`.
+- En los bancos de prueba no fijar `Math.random` a una semilla que se repite entre jugadas: three.js saca de ahí los nombres de las mallas, se cruzan y salen brazos negros que en el juego no existen.
+
+## La bola y la red (181, en prueba)
+
+- Ya dentro, la bola no pasa de `anchoB()` hacia los lados: la red interior es más estrecha que la portería. Con el ancho entero (`anchoP`), junto al palo se salía por su borde y se cruzaba con la red de fuera, en directo y en la repetición. El motor de físicas recibe `anchoB` con el nombre `anchoP`.
+- En la repetición la red se interpola igual que la bola: si va un cuadro por detrás, la bola la atraviesa.
 
 ## Brazos del portero (176)
 
