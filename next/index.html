@@ -189,6 +189,24 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--orange1);outl
 @keyframes cEntra{from{transform:scale(.7);opacity:0}}
 @keyframes cFrase{from{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#carga img,#carga p.in{animation:none}}
+/* portada de un evento: sale al irse la pantalla de carga, solo mientras dura (EVENTO) */
+#evento{position:fixed;inset:0;z-index:150;overflow:hidden;background:var(--green2);color:var(--cream);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));transition:opacity .25s;outline:none}
+#evento.fuera{opacity:0;pointer-events:none}
+#evento>picture{position:absolute;inset:0}#evento>picture img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+#evento::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(18,32,27,.94) 0,rgba(18,32,27,.84) 27%,rgba(18,32,27,0) 46%,rgba(26,26,26,0) 68%,rgba(26,26,26,.9) 86%,var(--ink) 100%)}
+#evento>div{position:relative;z-index:2;width:100%;max-width:400px}
+#evento h1{font:italic 800 min(30vw,16.5vh,140px)/.78 var(--fk);letter-spacing:-.03em;color:var(--cream)}
+#evento h1 svg{display:block;width:min(66vw,37vh,310px);height:auto;margin:.13em auto 0;overflow:visible}
+#evento h1 b{display:block;font-size:.37em;line-height:1;letter-spacing:-.01em;color:#f2a3b5;margin-top:.22em}
+#evento .fe{font:800 clamp(16px,2.6vh,22px)/1.2 var(--fk);margin-top:min(12px,1.4vh)}
+#evento .lo{display:block;width:min(30vw,15vh,128px);height:auto;margin:0 auto min(18px,2vh)}
+#evento .btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;min-height:56px;margin:9px 0 0;font-size:20px;text-decoration:none}
+#evento .ig{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-top:2px;color:var(--cream);font:500 15px/1 var(--fk);text-decoration:none}
+#evento .btn:focus-visible,#evento .ig:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+@media (max-height:700px) and (orientation:portrait){#evento{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(2px + env(safe-area-inset-bottom))}#evento h1{font-size:min(26vw,14vh)}#evento h1 svg{width:min(58vw,32vh)}#evento .lo{width:88px;margin-bottom:8px}#evento .fe{margin-top:4px}#evento .btn{min-height:46px;font-size:18px;margin-top:6px}#evento .ig{min-height:40px}#evento>picture img{object-position:50% 42%}}
+@media (min-aspect-ratio:13/20){#evento>picture img{object-position:80% 50%}}
+@media (min-aspect-ratio:1/1){#evento{justify-content:center;align-items:flex-start;text-align:left;gap:min(26px,4vh);padding-left:calc(6vw + env(safe-area-inset-left));padding-right:50vw}#evento>picture img{object-position:88% 50%}#evento::before{background:linear-gradient(90deg,rgba(18,32,27,.97) 0,rgba(18,32,27,.9) 36%,rgba(18,32,27,0) 62%)}#evento h1{font-size:min(27vh,13vw,210px)}#evento h1 svg{width:min(56vh,27vw,440px);margin-left:0}#evento .lo{margin-left:0;width:min(20vh,128px)}#evento .ac{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}#evento .ac .btn{flex:1 1 auto;width:auto;padding:8px 20px;white-space:nowrap}#evento .ig{padding-left:0}}
+@media (prefers-reduced-motion:no-preference){#evento h1,#evento .fe{animation:cFrase .5s .1s ease-out both}}
 .copy{font:800 12px/1.2 var(--fk);text-align:center}
 .spo{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;min-height:44px;margin:4px auto -6px;padding:0 14px;color:var(--cream);text-decoration:none;font:500 14px/1 var(--fk)}
 .spo span{color:var(--mute)}
@@ -4461,15 +4479,24 @@ function novPinta(){ const X=NOV[lang]||NOV.es, c=k=>{ const [t,q,d]=X.g[k]; ret
    :novT==='nuevo'?`<ul class="no">${X.n.map(([t,d])=>`<li><b>${t}</b><p>${d}</p></li>`).join('')}</ul>`:`<ul class="no re">${X.r.map(t=>`<li><p>${t}</p></li>`).join('')}</ul>`; }
 function novAbre(auto){ novAuto=!!auto; novT=auto===2?'nuevo':'gestos'; novViene=auto===2; novPinta(); $('nov').classList.add('show'); $('novC').scrollTop=0; $('nov').focus({preventScroll:true}); }
 function novCierra(){ $('nov').classList.remove('show'); if(novAuto) try{ almacen.setItem('okhero-novedades',NOV_V); }catch(e){} novAuto=false; }
+// ---------- portada de un evento: tras la carga, una vez cada vez que se abre el juego y solo hasta "fin". Para otro evento, cambiar EVENTO y los dos dibujos ----------
+// en /next/, con ?evento se ve aunque haya terminado
+const EVENTO={fin:Date.parse('2027-01-04T00:00:00+01:00'),web:'https://3x3.oksamba.es/',ig:'https://www.instagram.com/oksambaa',im:'next/cab/oxs',
+ t:{es:['2 y 3 de enero','Partidos y resultados'],ca:['2 i 3 de gener','Partits i resultats'],en:['2 and 3 January','Matches and results'],pt:['2 e 3 de janeiro','Jogos e resultados'],gl:['2 e 3 de xaneiro','Partidos e resultados'],eu:['Urtarrilaren 2an eta 3an','Partidak eta emaitzak']}};
+function eventoPon(){ let v=null; try{ v=sessionStorage.getItem('okhero-evento'); }catch(e){} const fuerza=PRUEBA&&/[?&]evento/.test(location.search); if(!fuerza&&(v||Date.now()>=EVENTO.fin)||!document.getElementById('carga')) return;
+  const [fe,ver]=EVENTO.t[lang]||EVENTO.t.es, e=document.createElement('section'), app=$('app'), q='.webp?v=184'; e.id='evento'; e.tabIndex=-1; e.setAttribute('role','dialog'); e.setAttribute('aria-modal','true'); e.setAttribute('aria-label','3x3 OkSamba All Stars');
+  e.innerHTML=`<picture><source media="(min-aspect-ratio:13/20)" srcset="${EVENTO.im}h${q}"><img src="${EVENTO.im}v${q}" alt=""></picture><div><img class="lo" src="logo.svg" width="908" height="336" alt="OkHero!"><h1 translate="no" aria-label="3x3 OkSamba All Stars">3x3<svg viewBox="0 0 1055 172" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${document.querySelector('.spo svg path').getAttribute('d')}"/></svg><b>All Stars</b></h1><p class="fe">${fe}</p></div><div class="ac"><a class="btn go" href="${EVENTO.web}" target="_blank" rel="noopener">${ver}</a><button class="btn rd">${_('Jugar')}</button><a class="ig" href="${EVENTO.ig}" target="_blank" rel="noopener" translate="no" aria-label="Instagram @oksambaa">@oksambaa</a></div>`;
+  const cierra=()=>{ if(e.ya) return; e.ya=1; try{ sessionStorage.setItem('okhero-evento','1'); }catch(x){} app.inert=false; e.classList.add('fuera'); setTimeout(()=>e.remove(),260); if(e.luego) e.luego(); };
+  e.querySelector('button').onclick=cierra; e.addEventListener('keydown',x=>{ if(x.key==='Escape') cierra(); }); app.inert=true; document.body.append(e); e.focus({preventScroll:true}); }
 // justo al irse la pantalla de carga, una vez por versión
-function novTrasCarga(){ let v=null; try{ v=almacen.getItem('okhero-novedades'); }catch(e){} if(v===NOV_V) return; const c=document.getElementById('carga'), abre=()=>{ if(!S.lv) novAbre(v?2:1); }; if(!c) return abre(); const o=new MutationObserver(()=>{ if(c.classList.contains('fuera')||!c.isConnected){ o.disconnect(); abre(); } }); o.observe(c,{attributes:true,attributeFilter:['class']}); o.observe(document.body,{childList:true}); }
+function novTrasCarga(){ let v=null; try{ v=almacen.getItem('okhero-novedades'); }catch(e){} if(v===NOV_V) return; const c=document.getElementById('carga'), abre=()=>{ const ya=()=>{ if(!S.lv) novAbre(v?2:1); }, e=$('evento'); if(e&&!e.ya) e.luego=ya; else ya(); }; if(!c) return abre(); const o=new MutationObserver(()=>{ if(c.classList.contains('fuera')||!c.isConnected){ o.disconnect(); abre(); } }); o.observe(c,{attributes:true,attributeFilter:['class']}); o.observe(document.body,{childList:true}); }
 $('novX').onclick=$('novOk').onclick=novCierra; $('novS').onclick=e=>{ const b=e.target.closest('[data-t]'); if(b){ novT=b.dataset.t; novPinta(); $('novC').scrollTop=0; } };
 $('nov').addEventListener('keydown',e=>{ if(e.key==='Escape') novCierra(); if(e.key==='Tab'){ const F=[...$('nov').querySelectorAll('button')], i=F.indexOf(document.activeElement); if(e.shiftKey?i<=0:i===F.length-1){ e.preventDefault(); F[e.shiftKey?F.length-1:0].focus(); } } });
 $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='182', VN='0.9.30', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='184', VN='0.9.31', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4555,7 +4582,7 @@ function loop(t){ if(t-Math.max(lt,cargaT)>1200&&S.lv) sale(); const dt=Math.min
   el.addEventListener('webglcontextlost',()=>{ if(TUT) paused=true; else pause(); mira(); });
   el.addEventListener('webglcontextrestored',()=>{ clearInterval(t); REF.vale=false; POST.quita(); for(const o of [...Object.values(fiTx),...Object.values(cabMats)]) if(o.pinta) o.pinta(); if(TUT) paused=false; }); }
 new ResizeObserver(resize).observe(stage);
-applyLang(); resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); novTrasCarga(); requestAnimationFrame(loop);
+applyLang(); resize(); showMe(); menu(); if(ONLINE&&!me.name) askName(); push(); loadInbox(); eventoPon(); novTrasCarga(); requestAnimationFrame(loop);
 document.querySelectorAll('.yr').forEach(e=>e.textContent=Math.max(2026,new Date().getFullYear()));
 // ---------- actualizaciones: version.json se pregunta siempre al servidor ----------
 // Al abrir el juego o volver a él desde otra app, si hay versión nueva y estás en el inicio, se actualiza sola.
@@ -4653,7 +4680,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.30 (182)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.31 (184)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };
