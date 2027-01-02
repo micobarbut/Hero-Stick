@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **175**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **176**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -31,7 +31,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - Hay 22 celebraciones y 13 derrotas de jugador, 8 y 8 de portero. No quitar ninguna sin permiso de Xavi: si una falla con los cuerpos nuevos, se arregla.
 - Las que se desplazan tienen su hueco en `SITIO`; si se añade otra, darle el suyo.
 - El stick que se suelta (`f.suelta`) queda anclado a la pista con `f.sM` (`suelto()`): el jugador gira y el stick no. Comprobarlo con `visual/stick_suelo.py`: 0 cm por fotograma.
-- Al fondo, cada equipo hace un único gesto y a la vez (`S.anim.eq`: atacantes y defensas). El portero va por su cuenta.
+- Al fondo, el equipo que **gana** hace un único gesto y a la vez (`S.anim.eq`). En el que **pierde**, cada jugador hace uno distinto (regla de Xavi, 2 ene 2027): los reparte `repartePena()` sin repetir el del protagonista ni uno parecido al del portero, y empiezan con una décima de diferencia (`pierde()`). Los gestos de fondo están en `PENL`; los nuevos, en `PENF`: se hacen en el sitio y sin objetos.
 
 ## Portero: la pala tapa entre las piernas
 
@@ -174,3 +174,10 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 - El jugador se coloca al lado de la bola al apuntar (`f.ofv`): es solo dibujo, los choques del juego no cambian. La bola sale cuando la pala llega (`golpePend`, `kickYa`).
 - El cuerpo manda sobre la bola: si no caben los dos, la pala cede unos centímetros.
 - Medidas al subir: en el chut, brazo de arriba dentro del tronco 1-2 % de los fotogramas (antes 69 %). Falta: roce con el muslo en el duelo (hasta 5 %), giro del antebrazo en jugada y duelo (6-10 %), «remo» y «guitarra», y probarlo en móviles reales: cada fotograma cuesta algo más que en la 174.
+
+## Brazos del portero (176)
+
+- Nada atraviesa nada tampoco en el portero: `gkBrazo()` gira el codo hasta un hueco libre y, si no cabe, aparta el guante. Las siluetas salen de las propias mallas (`gkSil`); la guarda es una caja (`caja`, en `gkCuerpos`): si cambia su tamaño, cambiarla ahí.
+- `gkRol()` limita cuánto gira cada pieza sobre su eje por fotograma: sin él, guantes y muslos daban la vuelta de golpe.
+- Si se toca, comprobar que la dificultad no cambia: con 330 tiros iguales entran 44,8 % antes y 44,8 % después.
+- Al medir finales, poner `S.espera=0`: si no, el juego espera el primer toque y se mide un cuerpo parado.
