@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **179**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **180**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -175,7 +175,7 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 - El cuerpo manda sobre la bola: si no caben los dos, la pala cede unos centímetros.
 - Medidas al subir: en el chut, brazo de arriba dentro del tronco 1-2 % de los fotogramas (antes 69 %). Falta: roce con el muslo en el duelo (hasta 5 %), giro del antebrazo en jugada y duelo (6-10 %), «remo» y «guitarra», y probarlo en móviles reales: cada fotograma cuesta algo más que en la 174.
 
-## Largo del brazo y hombros (179, en prueba)
+## Largo del brazo y hombros (179; en la pública desde la 180, con el visto bueno de Xavi del 2 ene 2027)
 
 - Lo pidió Xavi el 2 ene 2027: el brazo de hombro a codo era irreal de largo y los hombros estaban caídos. Ahora el brazo mide 1,28 veces el antebrazo (antes 1,83); el alcance total es el mismo. Manda `ARM` (hombro a codo, codo a agarre) y `FB` (codo a muñeca): no volver a escribir `.15*B.arm` para el antebrazo.
 - La altura del hombro es `hoy(B)` (algo más baja en los pequeños de cabeza grande, para que no parezcan encogidos) y su medio ancho, `HOX`. No escribir `.45` ni `.18` a mano.
