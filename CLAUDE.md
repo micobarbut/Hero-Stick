@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **176**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **177**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -123,7 +123,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - Archivos por cabeza: `d<id>` (cabeza), `e<id>` (melena; `Fb` y `Qb` van detrás del cuello) e `y<id>` (gestos). Se hacen con `docs/giro/dibujado.py`; los ejes, los polígonos de los mechones y las cejas se trazan a mano en cada lámina. Los datos van en `dib`, dentro de `fiel.json`.
 - El gesto se cambia con `o.ex`, sin tocar el material. `gestoD()` los varía para que la cara no quede fija, y parpadea pasando por `medio`.
 - El interior de la cara sale de la hoja de gestos; el contorno, siempre de la de giro.
-- Al publicar: añadir `d`, `e` e `y` de cada id a `CAB` en `sw.js` y a `cab/`, y subir también `cab/fiel.json`.
+- Al publicar: añadir `d`, `e` e `y` de cada id a `CAB` en `sw.js` y a `cab/`, y subir también `cab/fiel.json`. El `?v=` de cada archivo en `sw.js` tiene que ser el mismo que pide `index.html` (también `fiel.json`, `h10` y los clubs): si no, sin conexión no lo encuentra.
 - **Proceso para las demás cabezas (174, probado con el 26 de 12 años, `26m`):** `docs/giro/plantillas.py` saca cuatro plantillas por cabeza con los dibujos del juego (giro con el hueco de 135° y tres rejillas de 12 copias); Xavi las pasa por ChatGPT con dos prompts fijos («edita, no crees»); `docs/giro/montar.py <id> <giro> <frente> <trescuartos> <perfil>` las casa y recorta solo, y `docs/giro/meter.py <build> <VN> <id>...` las pone en `/next/`. Pelo corto: sin `e` (`FI_DP` son las que llevan melena suelta). Las de coleta, trenza o melena (3, 8 y 26 chica) aún necesitan su capa `e`.
 - **Generación automática (rama `laminas`, 31 dic 2026):** Xavi pidió no pasar más hojas a mano. `laminas/pedido.txt` (tope en dólares y un id por línea) arranca en GitHub Actions `laminas/generar.py`: hace las plantillas, llama a la API de OpenAI con el secreto `OPENAI_API_KEY`, compara cada hoja con su plantilla, repite solo las malas (máximo 3) y guarda en `laminas/hechas/`. `laminas/informe.txt` dice qué ha salido y cuánto ha costado. Cada pedido gasta dinero de Xavi: no lanzar ninguno sin su visto bueno a esas cabezas y a ese tope. La clave nunca va en el chat ni en un archivo.
 - El parche de cada gesto se calcula por diferencia entre las 12 caras: con flequillo, buscar la piel dejaba restos de la ceja anterior.
@@ -166,7 +166,7 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 - El escudo del pecho va en el sitio y al tamaño de la camiseta real, medidos en una foto que dio Xavi (169): en el lado izquierdo del jugador, en vertical bajo el borde del cuello (`ESC_X`), con una altura del 22,6 % del ancho del pecho. La marca del fabricante, en el otro lado, no se pone.
 - Pantalón, con cualquier equipación: **número en la pierna izquierda del jugador y escudo en la derecha**, con su borde inferior a 4 cm del borde del pantalón (`PB4`). Regla de Xavi (30 dic 2026), también para los clubs que se añadan.
 
-## Cuerpo, brazos y chut (175, solo en `/next/`, pendiente del visto bueno de Xavi)
+## Cuerpo, brazos y chut (175; en la pública desde la 177, con el visto bueno de Xavi del 2 ene 2027)
 
 - **Ninguna parte del cuerpo atraviesa otra.** Regla de Xavi (1 ene 2027). `TB` es la silueta del tronco medida en la malla; `enTronco()` y `sacaPunto()` la usan, y `prueba()` penaliza el choque al colocar los brazos. Si cambia la forma del tronco (`G.torso`), hay que volver a medir `TB`.
 - **Topes de las articulaciones:** codo 146°, muñeca 52°, rotación interna del hombro frenada desde unos 90° (`TB.ri`). El hombro avanza con el omóplato cuando el brazo cruza (`escapula()`, `f.es`).
