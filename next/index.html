@@ -3009,8 +3009,8 @@ function gestos(dt){ const f=figs.team[0], end=cine(), g=end&&S.result.goal, t=f
   S.riv.forEach((r,i)=>gesto(figs.riv[i],r.ko&&r.ko.t<1.95?(r.ko.t<.18?'susto':r.ko.t<1.2?'dolor':'pena'):end?(g?'pena':'feliz'):r.lunge===1?'fuerza':r.gone&&mode==='run'?'susto':'n',dt));
   S.team.forEach((m,i)=>{ if(i) gesto(figs.team[i],end?(g?'feliz':'pena'):figs.team[i].paT<.4?'fuerza':'n',dt); });
   if(k.caraM) gesto(k,end?(g?(t<.5?'susto':'pena'):'feliz'):G.down>0||G.hand?'fuerza':'n',dt); }
-// se dibujan con calma al empezar, para que el primer gesto no dé un tirón
-let precola=[]; function preparaCaras(){ precola=[]; const F=[[figs.team[0],['ojos','fuerza','grito','susto','feliz','pena','dolor']],[figs.gk,['ojos','fuerza','susto','feliz','pena']],...OTROS().map(f=>[f,['ojos','fuerza','susto','dolor','feliz','pena']])]; for(const [f,L] of F) if(f&&f.caraM) for(const x of L) precola.push([f,x]); if(!preparaCaras.on){ preparaCaras.on=true; const paso=()=>{ const q=precola.shift(); if(q){ try{ const m=q[0].caraM(q[1]); if(m.map&&!m.lista){ m.lista=true; if(renderer.initTexture) renderer.initTexture(m.map); } }catch(e){} } if(precola.length) setTimeout(paso,45); else preparaCaras.on=false; }; setTimeout(paso,120); } }
+// se dibujan con calma al empezar, para que el primer gesto no dé un tirón. Las cabezas fieles (f.fiel) tapan la antigua: sus gestos viejos no se ven y no se preparan
+let precola=[]; function preparaCaras(){ precola=[]; const F=[[figs.team[0],['ojos','fuerza','grito','susto','feliz','pena','dolor']],[figs.gk,['ojos','fuerza','susto','feliz','pena']],...OTROS().map(f=>[f,['ojos','fuerza','susto','dolor','feliz','pena']])]; for(const [f,L] of F) if(f&&f.caraM) for(const x of L) precola.push([f,x]); if(!preparaCaras.on){ preparaCaras.on=true; const paso=()=>{ const q=precola.shift(); if(q&&!q[0].fiel){ try{ const m=q[0].caraM(q[1]); if(m.map&&!m.lista){ m.lista=true; if(renderer.initTexture) renderer.initTexture(m.map); } }catch(e){} } if(precola.length) setTimeout(paso,45); else preparaCaras.on=false; }; setTimeout(paso,120); } }
 function poseHero(f,p,dt0){
   const slow=(mode==='run'||mode==='duel'||mode==='play'||mode==='ended')?S.ts:1, dt=dt0*(S.gp?1:slow), vx=(p.x-f.lx)/Math.max(dt0,1e-3), vy=(p.y-f.ly)/Math.max(dt0,1e-3); f.lx=p.x; f.ly=p.y;
   const sp0=Math.min(hyp(vx,vy)/Math.max(slow,.2),8), sp=suave(f,'sp',sp0,7,dt), k=clamp(sp/4.6,0,1), sc=S.lv.sc||1; f.t+=dt; const spq=ANI.patin&&mode==='play'&&S.ctrl?Math.max(sp,S.vl||0):sp, esf=suave(f,'esf',ANI.patin&&mode!=='ended'?clamp((spq-(f.spa===undefined?spq:f.spa))/Math.max(dt,1e-3)/7,0,1):0,8,dt0); f.spa=spq; if(ANI.patin&&spq>.3&&!f.arr) f.ph=Math.floor(f.ph)+(f.ph%1<.5?.42:.92); f.arr=spq>.3||(f.arr&&spq>.12); f.ph+=ANI.patin&&mode!=='ended'?(spq>.25?dt0*(cadencia(spq,slow,sc)+.35*esf):0):dt*(sp>.25?.5+sp*.075:.0)*(1.25-.25*sc);
@@ -4427,7 +4427,7 @@ $('bRules').onclick=()=>novAbre(false);
 try{ $('fb').value=almacen.getItem('stickhero-beta-fb')||''; }catch(e){}
 $('fb').addEventListener('input',()=>{ try{almacen.setItem('stickhero-beta-fb',$('fb').value)}catch(e){} });
 // VN: versión que ve el jugador (0.x mientras sea beta) · VER: compilación interna, sube en cada subida y nunca se reinicia
-const VER='176', VN='0.9.26', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
+const VER='178', VN='0.9.27', PRUEBA=/\/next\//.test(location.pathname);   // /next/: versión de prueba, no avisa de versiones ni guarda copia
 function resultsText(){
   const lines=[];
   CATEG.forEach((k,c)=>LEVELS.forEach((l,i)=>{ const x=stats[bk(c,i)]; if(!x||!x.intentos) return;
@@ -4611,7 +4611,7 @@ if(!ENSAYO) (async()=>{   // física de Jolt en la beta: se descarga con el jueg
     setTimeout(ok,15000);
   }catch(e){ ok(); console.warn('Jolt no ha podido arrancar:',e); }
 })();
-if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.26 (176)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
+if(PRUEBA){ const e=document.createElement('div'); e.textContent='PRUEBA 0.9.27 (178)'; e.style.cssText='position:fixed;right:4px;bottom:2px;z-index:99;font:800 9px Kanit,sans-serif;color:#efe8cb;background:#d0391b;padding:3px 8px;border-radius:7px;pointer-events:none'; document.body.append(e); }
 if(!PRUEBA && 'serviceWorker' in navigator && location.protocol==='https:' && location.hostname.endsWith('github.io')){
   let dicho='', tm=0; const say=t=>{ if(t===dicho) return; dicho=t; const m=$('offMsg'); m.textContent=t; m.style.display='block'; clearTimeout(tm); tm=setTimeout(()=>m.style.display='none',4500); };
   const ready=async()=>{ try{ return !!(await caches.match('./listo-'+VER) && await caches.match('./index.html',{ignoreVary:true}) && await caches.match('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',{ignoreVary:true})); }catch(e){ return false; } };

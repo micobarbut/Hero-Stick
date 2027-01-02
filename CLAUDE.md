@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **177**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **178**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -21,7 +21,7 @@ Desde la 0.3.11 (131) y la 0.4.0-v7 (132). Los jugadores en `memo` y `fiTx` no s
 - Las texturas de caras vacían su lienzo al subir a la tarjeta gráfica: se borran de `fiTx` y de `memo` a la vez, nunca solo con `dispose()`.
 - Las luces, sombras, escenas o texturas de render que crees por jugada también hay que soltarlas con `dispose()`.
 - Las caras no guardan su dibujo: si el móvil pierde la tarjeta gráfica hay que repintarlas (`webglcontextrestored`, al final de `index.html`). Una textura nueva que vacíe su lienzo necesita `pinta()` y estar en `fiTx` o `cabMats`.
-- Prueba antes de subir: racha de 0 a 12 mirando `renderer.info.memory`. Las texturas deben quedarse por debajo de unas 90 y no crecer jugada tras jugada.
+- Prueba antes de subir: racha de 0 a 12 mirando `renderer.info.memory`. Las texturas deben quedarse por debajo de unas 90 y no crecer jugada tras jugada. Mirar también los MB reales, no solo el número: hasta la 177 subía a 278 por copias de 4×4 píxeles de las caras antiguas, que nadie ve y casi no ocupan; desde la 178 `preparaCaras()` no las prepara si la cabeza es fiel (`f.fiel`). De referencia, racha de 0 a 18: entre 51 y 99 texturas y un tope de unos 310 MB con más jugadores en pista.
 - `liberaMemoria()` también vacía `fieles` de los jugadores que se montaron y se cambiaron antes de dibujarse, y `inkCache` y `bolasS` son `WeakMap`: si guardas mallas en una lista o un `Map`, retienes al jugador entero.
 
 ## Finales: un protagonista por plano
