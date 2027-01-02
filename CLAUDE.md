@@ -4,7 +4,7 @@ Hay varios chats trabajando a la vez. Antes de editar y antes de subir:
 
 1. `git fetch origin` y parte de lo último de `main` y de tu rama. No copies encima un `index.html` o `next/index.html` guardado de antes: borrarías cambios de otro chat.
 2. Si `main` ha avanzado, mézclalo en tu rama (`git merge origin/main`). Nunca `push --force`.
-3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **182**.
+3. El número de compilación es único para todo el repositorio: usa el siguiente al mayor que haya en `index.html` y `next/index.html`. Último usado: **183**.
 4. `index.html` es la versión pública: solo se publica con el visto bueno de Xavi. `next/index.html` es la de prueba.
    `sw.js` no toca nada de `/next/`: antes, con la red lenta, abría allí la copia de la pública. No quitar esa línea.
    Al subir a `/next/`, poner el mismo número en `next/version.json`: así avisa a quien tenga abierta una versión de prueba antigua.
@@ -183,30 +183,30 @@ Referencia de Xavi: el vídeo de Gaby Cairo (https://youtu.be/xpS1suN_ei8) y su 
 - La mano de arriba va 6 cm más lejos de la barriga (`sacaPunto`, fuera de los finales): con el brazo corto rozaba.
 - La camiseta del portero conserva su hombro anterior (`CAMGK`): con el nuevo, el cuello asomaba a trozos.
 
-## Luz sobre los cuerpos (182, en prueba)
+## Luz sobre los cuerpos (182; en la pública desde la 183, con el visto bueno de Xavi del 2 ene 2027)
 
 - La tela lleva dos tonos limpios, luz y sombra, sin bandas intermedias. Lo pidió Xavi el 2 ene 2027: las sombras de los cuerpos «no las veo normales».
 - En la camiseta la luz la manda el tronco (`nW`, `N0`): si la normal gira con el brazo, salen manchas rotas bajo la axila. Calcular la normal exacta de la tela doblada tampoco sirve: saca más manchas.
 - Solo la piel del escote se libra de la sombra (`ESCOTE`). Antes era un rectángulo y se veía un babero claro en el pecho.
 - No pintar pliegues que nazcan en la axila: con el brazo en alto se estiran.
 
-## Nadie se hunde en la pista (182, en prueba)
+## Nadie se hunde en la pista (182; en la pública desde la 183, con el visto bueno de Xavi del 2 ene 2027)
 
 - `sobrePista()` va al final de `applyHero()`, también con las caídas de Jolt: sube el cuerpo lo que le falte y recoloca botas y guantes. `baja4()` mide la bota entera (`PIEH`), no solo las ruedas. El portero, al acabar la jugada, con `gkSobre()`.
 - Comprobarlo con `docs/suelo/finales.js` y `caidas.js` (resumen con `resumen.py`): todo a menos de 1,5 cm, salvo «hoyo», que es un agujero, y unos 4 cm de rodilla un instante al levantarse de una caída.
 - Quien se ha caído empieza el gesto de celebrar desde el principio al levantarse: si entra a mitad, puede aparecer de golpe en el aire.
 
-## Portero al acabar: sin saltos (182, en prueba)
+## Portero al acabar: sin saltos (182; en la pública desde la 183, con el visto bueno de Xavi del 2 ene 2027)
 
 - En `ended`, la subida de la cadera (`S.gk.su`) y el hueco libre del brazo (`r.so`, en `gkBrazo()`) van con muelle (`amorti()`): antes cambiaban de un fotograma a otro. Solo al acabar; durante la jugada no cambia nada.
 
-## Sombras de los jugadores (181, en prueba)
+## Sombras de los jugadores (181; en la pública desde la 183, con el visto bueno de Xavi del 2 ene 2027)
 
 - Las piezas del cuerpo son tubos abiertos: `Toon` y `ToonP` llevan `shadowSide:THREE.DoubleSide`. Sin eso, la sombra sale con agujeros en rodillas, brazos y pantalón.
 - La cabeza da la sombra del contorno de su dibujo, con el pelo (`SOMC`, `somGeo()`, `somMira()`): frente, perfil o espalda, mirando siempre al foco. Una cabeza nueva o rehecha necesita su contorno: sin él proyecta una bola lisa. Se sacan con `docs/giro/contornos.js`.
 - En los bancos de prueba no fijar `Math.random` a una semilla que se repite entre jugadas: three.js saca de ahí los nombres de las mallas, se cruzan y salen brazos negros que en el juego no existen.
 
-## La bola y la red (181, en prueba)
+## La bola y la red (181; en la pública desde la 183, con el visto bueno de Xavi del 2 ene 2027)
 
 - Ya dentro, la bola no pasa de `anchoB()` hacia los lados: la red interior es más estrecha que la portería. Con el ancho entero (`anchoP`), junto al palo se salía por su borde y se cruzaba con la red de fuera, en directo y en la repetición. El motor de físicas recibe `anchoB` con el nombre `anchoP`.
 - En la repetición la red se interpola igual que la bola: si va un cuadro por detrás, la bola la atraviesa.
